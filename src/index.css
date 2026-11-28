@@ -3765,6 +3765,1610 @@ h3 {
   cursor: wait;
 }
 
+/* Admin WhatsApp Vertical Lot Card Buttons & Preview Modal */
+.btn-wa-card {
+  padding: 5px 11px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--guayusa-emerald);
+  background: var(--guayusa-emerald);
+  color: #FFFFFF;
+  border-radius: var(--radius-sharp);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-wa-card:hover:not(:disabled) {
+  background: #047857;
+  border-color: #047857;
+}
+
+.btn-wa-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-wa-preview {
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--guayusa-emerald);
+  background: rgba(6, 95, 70, 0.08);
+  color: var(--guayusa-emerald);
+  border-radius: var(--radius-sharp);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-wa-preview:hover {
+  background: var(--guayusa-emerald);
+  color: #FFFFFF;
+}
+
+.wa-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(18, 16, 22, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.wa-modal-dialog {
+  width: 100%;
+  max-width: 960px;
+  max-height: 92vh;
+  background: var(--bg-alabaster);
+  border: 1px solid var(--border-strong);
+  border-top: 4px solid var(--guayusa-emerald);
+  border-radius: var(--radius-sharp);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(18, 16, 22, 0.42);
+}
+
+.wa-modal-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-porcelain);
+}
+
+.wa-modal-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.wa-modal-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wa-lang-switch {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sharp);
+  overflow: hidden;
+}
+
+.wa-lang-btn {
+  border: none;
+  background: #FFFFFF;
+  color: var(--ink-primary);
+  padding: 6px 12px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.wa-lang-btn.is-active {
+  background: var(--bg-obsidian);
+  color: var(--ink-on-dark);
+}
+
+.wa-modal-close {
+  border: 1px solid var(--border-medium);
+  background: #FFFFFF;
+  color: var(--ink-primary);
+  padding: 6px 11px;
+  font-size: 0.74rem;
+  border-radius: var(--radius-sharp);
+}
+
+.wa-modal-close:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-obsidian);
+  color: #FFFFFF;
+}
+
+.wa-modal-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+@media (min-width: 760px) {
+  .wa-modal-body {
+    grid-template-columns: minmax(280px, 390px) 1fr;
+    align-items: start;
+  }
+}
+
+.wa-preview-stage {
+  background: #1B1822;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sharp);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 460px;
+}
+
+.wa-preview-img {
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: 2px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.wa-preview-loading {
+  color: var(--chrome-silver);
+  font-size: 0.82rem;
+}
+
+.wa-preview-error {
+  color: #FCA5A5;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.wa-modal-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wa-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  padding: 8px 12px;
+  background: var(--bg-porcelain);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sharp);
+}
+
+.wa-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wa-action-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.wa-status-notice {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--guayusa-emerald);
+  font-weight: 700;
+}
+
+.wa-caption-box {
+  border: 1px solid var(--border-medium);
+  background: #FFFFFF;
+  border-radius: var(--radius-sharp);
+  padding: 12px;
+}
+
+.wa-caption-label {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--purple-raw);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.wa-caption-pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: var(--ink-primary);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+/* Admin Daily WhatsApp Statuses Banner & 3-Card Studio Modal */
+.admin-daily-status-bar {
+  margin: 0 0 24px;
+  padding: 16px 20px;
+  background: linear-gradient(120deg, rgba(59, 7, 100, 0.08) 0%, rgba(6, 95, 70, 0.09) 100%);
+  border: 1px solid var(--border-strong);
+  border-left: 5px solid var(--purple-raw);
+  border-radius: var(--radius-sharp);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.admin-daily-status-info {
+  flex: 1 1 320px;
+}
+
+.admin-daily-status-tag {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--purple-raw);
+  margin-bottom: 4px;
+}
+
+.admin-daily-status-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-primary);
+  line-height: 1.45;
+}
+
+.btn-daily-status {
+  padding: 11px 18px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: none;
+  border-radius: var(--radius-sharp);
+  background: linear-gradient(125deg, #3B0764 0%, #7C3AED 55%, #0F766E 100%);
+  color: #FFFFFF;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px -10px rgba(59, 7, 100, 0.65);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.btn-daily-status:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.daily-status-dialog {
+  max-width: 1160px;
+  border-top-color: var(--purple-raw);
+}
+
+.daily-status-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: #FFFFFF;
+}
+
+.daily-status-toolbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.daily-status-body {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.daily-status-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 820px) {
+  .daily-status-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.daily-status-card {
+  background: var(--bg-porcelain);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sharp);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.daily-status-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.daily-status-pillar {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--purple-raw);
+  text-transform: uppercase;
+}
+
+.daily-status-swap {
+  border: 1px solid var(--border-medium);
+  background: #FFFFFF;
+  color: var(--ink-primary);
+  font-size: 0.7rem;
+  padding: 4px 8px;
+  border-radius: var(--radius-sharp);
+}
+
+.daily-status-swap:hover {
+  border-color: var(--purple-raw);
+  color: var(--purple-raw);
+}
+
+.daily-status-stage {
+  background: #14111B;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.daily-status-stage-loading {
+  background: #14111B;
+  color: var(--chrome-silver);
+  border-radius: 3px;
+  aspect-ratio: 9 / 16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+}
+
+.daily-status-img {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+  border-radius: 2px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+}
+
+.daily-status-card-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.daily-status-btn-grow {
+  flex: 1 1 120px;
+  text-align: center;
+}
+
+/* =========================================================
+   Daily Working Office (Tabbed Command Center & Analytics)
+   ========================================================= */
+.office-page {
+  padding-top: 28px;
+}
+
+.office-hero-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.office-h1 {
+  font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+  line-height: 1.08;
+}
+
+.office-pulse-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.office-pulse-pill {
+  background: var(--bg-alabaster);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sharp);
+  padding: 7px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.office-pulse-k {
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.office-pulse-v {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.office-pulse-v.is-emerald,
+.is-emerald {
+  color: var(--guayusa-emerald);
+}
+
+.office-pulse-v.is-purple,
+.is-purple {
+  color: var(--purple-raw);
+}
+
+.is-danger {
+  color: #B91C1C;
+}
+
+/* Tab Navigation Bar */
+.office-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--border-strong);
+  scrollbar-width: thin;
+}
+
+.office-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 3px 3px 0 0;
+  background: transparent;
+  color: var(--ink-muted);
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.office-tab:hover {
+  background: rgba(59, 7, 100, 0.06);
+  color: var(--ink-primary);
+}
+
+.office-tab.is-active {
+  background: var(--bg-obsidian);
+  color: var(--ink-on-dark);
+  border-color: var(--bg-obsidian);
+}
+
+.office-tab-badge {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: rgba(18, 16, 22, 0.08);
+  color: var(--ink-primary);
+}
+
+.office-tab.is-active .office-tab-badge {
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+
+.office-tab-badge.is-warn {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.office-tab.is-active .office-tab-badge.is-warn {
+  background: #F59E0B;
+  color: #121016;
+}
+
+/* Analytics Tab */
+.office-analytics-stack,
+.office-marketing-stack,
+.office-settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.office-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.office-quick-btn {
+  padding: 10px 14px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-alabaster);
+  color: var(--ink-primary);
+  border-radius: var(--radius-sharp);
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.office-quick-btn:hover {
+  background: var(--bg-obsidian);
+  color: #FFFFFF;
+}
+
+.office-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.office-kpi-card {
+  background: var(--bg-alabaster);
+  border: 1px solid var(--border-strong);
+  border-top: 4px solid var(--border-strong);
+  border-radius: var(--radius-sharp);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.office-kpi-emerald {
+  border-top-color: var(--guayusa-emerald);
+}
+
+.office-kpi-purple {
+  border-top-color: var(--purple-raw);
+}
+
+.office-kpi-gold {
+  border-top-color: #B45309;
+}
+
+.office-kpi-neutral {
+  border-top-color: var(--ink-muted);
+}
+
+.office-kpi-label {
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.office-kpi-value {
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.1;
+}
+
+.office-kpi-sub {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.office-mid-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 860px) {
+  .office-mid-grid {
+    grid-template-columns: 1.15fr 1fr;
+  }
+}
+
+.office-panel-head {
+  margin-bottom: 16px;
+}
+
+.office-panel-title {
+  font-size: 1.05rem;
+}
+
+.office-chart-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--ink-primary);
+  margin-bottom: 8px;
+}
+
+.office-bar-track {
+  width: 100%;
+  height: 22px;
+  background: var(--bg-porcelain);
+  border: 1px solid var(--border-medium);
+  border-radius: 2px;
+  overflow: hidden;
+  display: flex;
+}
+
+.office-bar-track-sm {
+  height: 14px;
+}
+
+.office-bar-seg {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+.office-bar-sold {
+  background: linear-gradient(90deg, #065F46 0%, #10B981 100%);
+}
+
+.office-bar-stock {
+  background: linear-gradient(90deg, #3B0764 0%, #7C3AED 100%);
+}
+
+.office-bar-cost {
+  background: linear-gradient(90deg, #92400E 0%, #D97706 100%);
+}
+
+.office-bar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.office-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+  margin-right: 4px;
+}
+
+.office-dot-sold {
+  background: var(--guayusa-emerald);
+}
+
+.office-dot-stock {
+  background: var(--purple-raw);
+}
+
+/* Insights */
+.office-insights-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.office-insight-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sharp);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--purple-raw);
+  background: #FFFFFF;
+}
+
+.office-insight-emerald {
+  border-left-color: var(--guayusa-emerald);
+}
+
+.office-insight-amber {
+  border-left-color: #D97706;
+  background: #FFFBEB;
+}
+
+.office-insight-purple {
+  border-left-color: var(--purple-raw);
+}
+
+.office-insight-title {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--ink-primary);
+  margin-bottom: 2px;
+}
+
+.office-insight-detail {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.office-insight-btn {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--border-strong);
+  background: #FFFFFF;
+  color: var(--ink-primary);
+  border-radius: var(--radius-sharp);
+}
+
+.office-insight-btn:hover {
+  background: var(--bg-obsidian);
+  color: #FFFFFF;
+}
+
+/* Per-Lot P&L Cards (Analytics Tab) */
+.office-table-hint {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.office-pnl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.office-pnl-card {
+  background: var(--bg-porcelain);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sharp);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.office-pnl-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.office-pnl-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.office-pnl-title {
+  font-size: 0.94rem;
+}
+
+.office-pnl-sellthrough {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 200px;
+}
+
+.office-mini-track {
+  width: 100%;
+  height: 7px;
+  background: rgba(18, 16, 22, 0.12);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.office-mini-fill {
+  height: 100%;
+  border-radius: 99px;
+}
+
+.office-pnl-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.office-pnl-cost-editor {
+  grid-column: span 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+@media (min-width: 900px) {
+  .office-pnl-metrics {
+    grid-template-columns: 260px repeat(4, 1fr);
+  }
+}
+
+.office-pnl-metric-k {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.office-cost-input-row {
+  display: flex;
+  gap: 6px;
+}
+
+.office-cost-input {
+  padding: 7px 10px;
+  font-size: 0.84rem;
+}
+
+.office-cost-save {
+  padding: 7px 11px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--border-strong);
+  background: #FFFFFF;
+  color: var(--ink-primary);
+  border-radius: var(--radius-sharp);
+  white-space: nowrap;
+}
+
+.office-cost-save.is-dirty,
+.office-cost-save:hover {
+  background: var(--purple-cta);
+  border-color: var(--purple-cta);
+  color: #FFFFFF;
+}
+
+.office-cost-per-kg {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.office-pnl-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.office-pnl-num {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.office-pnl-sub {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.office-breakeven-pill {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 2px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.office-breakeven-pill.is-covered {
+  background: rgba(6, 95, 70, 0.12);
+  color: var(--guayusa-emerald);
+  border: 1px solid rgba(6, 95, 70, 0.32);
+}
+
+.office-breakeven-pill.is-pending {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid rgba(217, 119, 6, 0.35);
+}
+
+/* Stock Tab Filter Bar & Inline Lot Cost Bar */
+.office-stock-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.office-search-input {
+  flex: 1 1 260px;
+  padding: 9px 12px;
+  font-size: 0.88rem;
+}
+
+.office-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.office-filter-pill {
+  padding: 7px 11px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--border-medium);
+  background: #FFFFFF;
+  color: var(--ink-muted);
+  border-radius: var(--radius-sharp);
+}
+
+.office-filter-pill.is-active {
+  background: var(--bg-obsidian);
+  border-color: var(--bg-obsidian);
+  color: #FFFFFF;
+}
+
+.lot-cost-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-medium);
+  border-left: 4px solid #B45309;
+  border-radius: var(--radius-sharp);
+}
+
+.lot-cost-editor-group {
+  flex: 1 1 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lot-cost-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #92400E;
+}
+
+.lot-cost-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.lot-cost-num {
+  width: 124px;
+  padding: 7px 10px;
+  font-size: 0.84rem;
+}
+
+.lot-cost-note {
+  flex: 1 1 180px;
+  padding: 7px 10px;
+  font-size: 0.82rem;
+}
+
+.lot-cost-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 0.74rem;
+}
+
+.lot-cost-kpis > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lot-cost-kpis span {
+  font-size: 0.62rem;
+  color: var(--ink-muted);
+}
+
+.lot-cost-kpis strong {
+  font-size: 0.84rem;
+}
+
+/* Production Draft Profitability Preview */
+.office-draft-econ {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-medium);
+  border-left: 4px solid var(--guayusa-emerald);
+  border-radius: var(--radius-sharp);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 0.78rem;
+}
+
+/* Marketing Tab */
+.office-marketing-hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(120deg, rgba(59, 7, 100, 0.06) 0%, rgba(6, 95, 70, 0.08) 100%);
+}
+
+.office-marketing-hero-copy {
+  flex: 1 1 380px;
+}
+
+.office-marketing-desc {
+  margin: 8px 0 0;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  max-width: 660px;
+}
+
+.office-wa-lots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 14px;
+}
+
+.office-wa-lot-card {
+  background: var(--bg-porcelain);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sharp);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.office-wa-lot-top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.office-wa-lot-thumb {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.office-wa-lot-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.office-wa-lot-title {
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.office-wa-lot-stock {
+  font-size: 0.72rem;
+  color: var(--guayusa-emerald);
+}
+
+.office-wa-lot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Backup / Settings Tab */
+.office-backup-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.office-reset-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #FEF2F2;
+  border: 1px solid #FCA5A5;
+  border-radius: var(--radius-sharp);
+}
+
+.office-utility-right {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Mobile Fixed Bottom Tab Bar (hidden on desktop >= 768px) */
+.office-mobile-dock {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .office-page {
+    padding-top: 14px;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .office-page .container {
+    padding: 0 12px;
+  }
+
+  /* Compact single-bar top utility row */
+  .office-utility-bar {
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .office-utility-bar .btn-back-home,
+  .office-utility-bar .admin-source-pill {
+    padding: 6px 9px;
+    font-size: 0.7rem;
+    min-height: 34px;
+  }
+
+  .office-utility-right {
+    gap: 6px;
+  }
+
+  .office-hero-bar {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .office-h1 {
+    font-size: 1.24rem;
+    line-height: 1.12;
+  }
+
+  /* Always-visible 3-column compact pulse bar */
+  .office-pulse-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  .office-pulse-pill {
+    padding: 7px 8px;
+  }
+
+  .office-pulse-k {
+    font-size: 0.56rem;
+  }
+
+  .office-pulse-v {
+    font-size: 0.74rem;
+    line-height: 1.2;
+  }
+
+  /* Replace scrolling top tabs with native fixed bottom dock */
+  .office-tabs {
+    display: none;
+  }
+
+  .office-mobile-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: var(--bg-obsidian);
+    border-top: 2px solid var(--purple-cta);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -8px 28px rgba(18, 16, 22, 0.34);
+  }
+
+  .office-dock-btn {
+    position: relative;
+    border: none;
+    background: transparent;
+    color: rgba(244, 242, 247, 0.72);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 52px;
+    padding: 4px 2px;
+    border-radius: 4px;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+
+  .office-dock-btn.is-active {
+    background: rgba(124, 58, 237, 0.34);
+    color: #FFFFFF;
+  }
+
+  .office-dock-icon {
+    font-size: 1.12rem;
+    line-height: 1;
+  }
+
+  .office-dock-label {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .office-dock-count {
+    position: absolute;
+    top: 3px;
+    right: 10px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #10B981;
+    color: #052E16;
+    font-size: 0.58rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .office-dock-dot.is-warn {
+    position: absolute;
+    top: 6px;
+    right: 16px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #F59E0B;
+  }
+
+  /* Prevent iOS Safari zoom on inputs & improve touch targets */
+  .office-page .admin-input,
+  .office-page select.admin-input,
+  .office-page textarea.admin-input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .admin-card {
+    padding: 14px;
+  }
+
+  .admin-card-head {
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+
+  .admin-tools-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .admin-tools-row > button {
+    width: 100%;
+    min-height: 42px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  /* Quick actions full-width friendly */
+  .office-quick-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .btn-daily-status,
+  .office-quick-btn {
+    width: 100%;
+    min-height: 44px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  /* Compact 2x2 KPI grid so all 4 numbers fit on one phone screen */
+  .office-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .office-kpi-card {
+    padding: 12px;
+    gap: 4px;
+  }
+
+  .office-kpi-label {
+    font-size: 0.6rem;
+    line-height: 1.25;
+  }
+
+  .office-kpi-value {
+    font-size: 1.24rem;
+  }
+
+  .office-kpi-sub {
+    font-size: 0.66rem;
+  }
+
+  /* Per-Lot P&L Card: Full-width cost editor + 2x2 metrics grid */
+  .office-pnl-card {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .office-pnl-sellthrough {
+    width: 100%;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .office-pnl-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .office-pnl-cost-editor {
+    grid-column: 1 / -1;
+  }
+
+  .office-cost-save {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+
+  /* Stock tab filters & lot cards */
+  .office-filter-pills {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .office-filter-pill {
+    min-height: 38px;
+    padding: 6px 6px;
+    text-align: center;
+    font-size: 0.68rem;
+  }
+
+  .admin-lot-group {
+    padding: 12px;
+  }
+
+  .admin-lot-title-wrap {
+    align-items: flex-start;
+  }
+
+  /* Clean 2x2 grid for lot action buttons on phones */
+  .admin-lot-header-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .admin-lot-header-actions > button {
+    width: 100%;
+    min-height: 40px;
+    text-align: center;
+    padding: 6px 8px;
+    font-size: 0.7rem;
+  }
+
+  /* Per-lot inline cost bar on mobile */
+  .lot-cost-bar {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .lot-cost-inputs {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  .lot-cost-num {
+    width: 100%;
+  }
+
+  .lot-cost-note {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .lot-cost-kpis {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  /* Block rows: clean top info + full-width 2-button action row */
+  .admin-block-row {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .admin-block-info {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .admin-block-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .admin-block-actions > button {
+    width: 100%;
+    min-height: 42px;
+    font-size: 0.72rem;
+    text-align: center;
+  }
+
+  /* Marketing WA tab on mobile */
+  .office-wa-lots-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .office-wa-lot-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .office-wa-lot-actions > button {
+    width: 100%;
+    min-height: 42px;
+  }
+
+  /* Insights stack cleanly on narrow phones */
+  .office-insight-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .office-insight-btn {
+    width: 100%;
+    min-height: 38px;
+    text-align: center;
+  }
+
+  /* Backup buttons stack full-width */
+  .office-backup-row > button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  /* Full-screen compact sheets for WA Preview & Daily Status Modals */
+  .wa-modal-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .wa-modal-dialog,
+  .daily-status-dialog {
+    max-width: 100%;
+    max-height: 100dvh;
+    height: 100dvh;
+    border: none;
+    border-top: 4px solid var(--guayusa-emerald);
+    border-radius: 0;
+  }
+
+  .daily-status-dialog {
+    border-top-color: var(--purple-raw);
+  }
+
+  .wa-modal-header {
+    padding: 10px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .wa-modal-header .admin-step-tag {
+    display: none;
+  }
+
+  .wa-modal-title {
+    font-size: 0.88rem;
+    line-height: 1.2;
+  }
+
+  .wa-modal-header-right {
+    flex-shrink: 0;
+    gap: 6px;
+  }
+
+  .wa-lang-btn,
+  .wa-modal-close {
+    min-height: 36px;
+    padding: 5px 9px;
+  }
+
+  .daily-status-toolbar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .daily-status-toolbar-left {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .daily-status-toolbar-left > button {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 10px;
+    font-size: 0.74rem;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .daily-status-body,
+  .wa-modal-body {
+    padding: 12px;
+    gap: 14px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .wa-preview-stage {
+    min-height: 320px;
+    padding: 10px;
+  }
+
+  .wa-preview-img {
+    max-height: 50dvh;
+  }
+
+  .daily-status-card-actions > button {
+    min-height: 42px;
+  }
+}
+
 @media print {
   @page {
     size: 100mm 100mm;

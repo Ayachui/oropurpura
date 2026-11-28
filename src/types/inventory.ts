@@ -47,6 +47,8 @@ export interface InventoryLot {
   lotId: string;
   active: boolean;
   pricePerKgUsd?: number;
+  productionCostUsd?: number;
+  costNotes?: string;
   category?: LotCategoryId;
   imageUrl?: string;
   imagePromptSummary?: string;

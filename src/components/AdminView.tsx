@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CONTENT } from '../data/content';
 import type {
   IncaTrailLotLink,
   InventoryBlock,
   InventoryData,
   InventoryLot,
+  Lang,
   LotCategoryId,
 } from '../types/inventory';
 import {
@@ -16,6 +17,12 @@ import {
   signInAdminWithWallet,
   signOutAdminSession,
 } from '../utils/adminAuth';
+import {
+  computeBusinessSummary,
+  computeLotEconomics,
+  formatKg,
+  formatUsd,
+} from '../utils/adminAnalytics';
 import { fetchIncaTrailLots, generateOroLotImage } from '../utils/incaTrailLots';
 import {
   LOT_CATEGORIES,
@@ -28,10 +35,13 @@ import {
 import {
   DEFAULT_WHATSAPP_TEMPLATES,
   formatBlockPrice,
-  resolveLotPricePerGram,
   resolveLotPricePerKg,
 } from '../utils/whatsapp';
 import { downloadBlockLabelPng } from '../utils/labelPng';
+import { downloadLotWhatsAppPng } from '../utils/lotSummaryPng';
+import { AdminAnalyticsTab, type AdminTabId } from './AdminAnalyticsTab';
+import { DailyStatusModal } from './DailyStatusModal';
+import { LotWhatsAppCardModal } from './LotWhatsAppCardModal';
 
 interface AdminViewProps {
   inventory: InventoryData;
@@ -67,6 +77,17 @@ export function AdminView({
   const [authError, setAuthError] = useState<string>('');
   const [walletDetected] = useState<boolean>(() => hasInjectedWallet());
 
+  // Office navigation tabs
+  const [activeTab, setActiveTab] = useState<AdminTabId>('resumen');
+  const [stockSearch, setStockSearch] = useState<string>('');
+  const [stockFilter, setStockFilter] = useState<'all' | 'available' | 'soldout'>('all');
+
+  // Inline per-lot cost editor state (for Stock & Ventas tab)
+  const [lotCostDrafts, setLotCostDrafts] = useState<Record<string, string>>({});
+  const [lotCostNoteDrafts, setLotCostNoteDrafts] = useState<Record<string, string>>({});
+  const [lotCostSavedId, setLotCostSavedId] = useState<string>('');
+
+  // Production tab state
   const [incaLots, setIncaLots] = useState<IncaTrailLotLink[]>([]);
   const [lotsSource, setLotsSource] = useState<'loading' | 'api' | 'empty' | 'error'>('loading');
   const [lotsError, setLotsError] = useState<string>('');
@@ -76,6 +97,8 @@ export function AdminView({
   const [lotPricePerKgInput, setLotPricePerKgInput] = useState<string>(
     String(Math.round(inventory.config.pricePerGramUsd * 1000)),
   );
+  const [lotProductionCostInput, setLotProductionCostInput] = useState<string>('');
+  const [lotCostNotesInput, setLotCostNotesInput] = useState<string>('');
   const [categoryOverride, setCategoryOverride] = useState<LotCategoryId | 'auto'>('auto');
   const [recipeText, setRecipeText] = useState<string>(
     inventory.lots[0]?.formula.es ||
@@ -93,7 +116,7 @@ export function AdminView({
   const [extraWeights, setExtraWeights] = useState<string[]>([]);
   const [feedbackMsg, setFeedbackMsg] = useState<string>('');
 
-  // Section 03: Variables & Settings state
+  // Settings tab state
   const [whatsappPhone, setWhatsappPhone] = useState(inventory.config.whatsappPhone);
   const [pricePerGram, setPricePerGram] = useState(String(inventory.config.pricePerGramUsd));
   const [b2bDiscount, setB2bDiscount] = useState(
@@ -131,8 +154,21 @@ export function AdminView({
     inventory.config.logistics?.paymentsSummaryEn || CONTENT.en.logistics.paymentsSummary,
   );
   const [settingsSavedMsg, setSettingsSavedMsg] = useState('');
+  const [dataNoticeMsg, setDataNoticeMsg] = useState('');
+  const [confirmReset, setConfirmReset] = useState(false);
+  const importFileRef = useRef<HTMLInputElement | null>(null);
 
+  // PNG & Modal states
   const [pngBusyKey, setPngBusyKey] = useState<string>('');
+  const [waCardBusyKey, setWaCardBusyKey] = useState<string>('');
+  const [waBulkBusy, setWaBulkBusy] = useState<boolean>(false);
+  const [waPreviewLotId, setWaPreviewLotId] = useState<string>('');
+  const [dailyStatusOpen, setDailyStatusOpen] = useState<boolean>(false);
+
+  const businessSummary = useMemo(
+    () => computeBusinessSummary(inventory.lots, inventory.config),
+    [inventory.lots, inventory.config],
+  );
 
   const handleSaveBlockPng = async (lot: InventoryLot, block: InventoryBlock) => {
     const key = `${lot.lotId}-${block.blockId}`;
@@ -143,6 +179,89 @@ export function AdminView({
       setPngBusyKey('');
     }
   };
+
+  const handleDownloadLotWaCard = async (lot: InventoryLot, lang: Lang = 'es') => {
+    const key = `${lot.lotId}-${lang}`;
+    setWaCardBusyKey(key);
+    try {
+      await downloadLotWhatsAppPng(lot, inventory.config, { lang });
+    } finally {
+      setWaCardBusyKey('');
+    }
+  };
+
+  const handleDownloadAllWaCards = async () => {
+    const targetLots = inventory.lots.filter((lot) =>
+      lot.blocks.some((b) => b.status === 'disponible'),
+    );
+    if (targetLots.length === 0 || waBulkBusy) return;
+    setWaBulkBusy(true);
+    try {
+      for (const lot of targetLots) {
+        await downloadLotWhatsAppPng(lot, inventory.config, { lang: 'es' });
+        await new Promise((r) => window.setTimeout(r, 280));
+      }
+    } finally {
+      setWaBulkBusy(false);
+    }
+  };
+
+  const handleUpdateLotCost = (
+    lotId: string,
+    productionCostUsd: number | undefined,
+    costNotes?: string,
+  ) => {
+    onSaveInventory({
+      ...inventory,
+      lots: inventory.lots.map((lot) => {
+        if (lot.lotId !== lotId) return lot;
+        return {
+          ...lot,
+          productionCostUsd,
+          costNotes: costNotes !== undefined ? costNotes.trim() || undefined : lot.costNotes,
+        };
+      }),
+    });
+  };
+
+  const handleCommitInlineStockCost = (lot: InventoryLot) => {
+    const rawCost = (
+      lot.lotId in lotCostDrafts
+        ? lotCostDrafts[lot.lotId]
+        : lot.productionCostUsd !== undefined
+          ? String(lot.productionCostUsd)
+          : ''
+    ).trim();
+    const rawNotes =
+      lot.lotId in lotCostNoteDrafts ? lotCostNoteDrafts[lot.lotId] : lot.costNotes || '';
+
+    let nextCost: number | undefined;
+    if (rawCost !== '') {
+      const parsed = Number.parseFloat(rawCost.replace(',', '.'));
+      if (!Number.isFinite(parsed) || parsed < 0) return;
+      nextCost = Math.round(parsed * 100) / 100;
+    }
+
+    handleUpdateLotCost(lot.lotId, nextCost, rawNotes);
+    setLotCostDrafts((prev) => {
+      const next = { ...prev };
+      delete next[lot.lotId];
+      return next;
+    });
+    setLotCostNoteDrafts((prev) => {
+      const next = { ...prev };
+      delete next[lot.lotId];
+      return next;
+    });
+    setLotCostSavedId(lot.lotId);
+    window.setTimeout(() => {
+      setLotCostSavedId((prev) => (prev === lot.lotId ? '' : prev));
+    }, 2200);
+  };
+
+  const previewLot = waPreviewLotId
+    ? inventory.lots.find((l) => l.lotId === waPreviewLotId) ?? null
+    : null;
 
   useEffect(() => {
     let cancelled = false;
@@ -211,6 +330,28 @@ export function AdminView({
     return Number.isFinite(n) && n > 0 ? n : inventory.config.pricePerGramUsd * 1000;
   })();
   const lotPricePerGramPreview = parsedLotPricePerKg / 1000;
+  const parsedDraftCost = (() => {
+    const raw = lotProductionCostInput.trim();
+    if (!raw) return undefined;
+    const n = Number.parseFloat(raw.replace(',', '.'));
+    return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : undefined;
+  })();
+
+  const draftTotalGrams = parsedWeights.reduce((sum, w) => sum + w, 0);
+  const draftPotentialRevenue = Math.round(draftTotalGrams * lotPricePerGramPreview * 100) / 100;
+  const draftCostPerKg =
+    parsedDraftCost !== undefined && draftTotalGrams > 0
+      ? Math.round((parsedDraftCost / (draftTotalGrams / 1000)) * 100) / 100
+      : null;
+  const draftProjectedProfit =
+    parsedDraftCost !== undefined
+      ? Math.round((draftPotentialRevenue - parsedDraftCost) * 100) / 100
+      : null;
+  const draftMarginPct =
+    draftProjectedProfit !== null && draftPotentialRevenue > 0
+      ? Math.round((draftProjectedProfit / draftPotentialRevenue) * 100)
+      : null;
+
   const resolvedCategoryId: LotCategoryId =
     categoryOverride === 'auto'
       ? resolveLotCategoryIdByPrice(parsedLotPricePerKg)
@@ -222,7 +363,7 @@ export function AdminView({
 
   const requestDraftLotImage = async (lotTitle: string, altitudeText: string) => {
     if (!selectedIncaLot || !recipeText.trim()) return null;
-    const res = await generateOroLotImage({
+    return generateOroLotImage({
       lotId: nextLotId,
       title: lotTitle,
       categoryId: resolvedCategoryId,
@@ -247,7 +388,6 @@ export function AdminView({
       },
       adminToken: readStoredAdminToken() || undefined,
     });
-    return res;
   };
 
   const handleGeneratePreviewImage = async () => {
@@ -350,7 +490,7 @@ export function AdminView({
         finalPromptSummary = gen.promptSummary || '';
         imageNote = ' · imagen IA generada';
       } else {
-        imageNote = ' · imagen por defecto (puedes regenerarla con IA en el listado)';
+        imageNote = ' · imagen por defecto (puedes regenerarla con IA en Stock & Ventas)';
         if (gen?.error) setImageGenError(gen.error);
       }
     }
@@ -370,6 +510,8 @@ export function AdminView({
       lotId: nextLotId,
       active: true,
       pricePerKgUsd: parsedLotPricePerKg,
+      productionCostUsd: parsedDraftCost,
+      costNotes: lotCostNotesInput.trim() || undefined,
       category: resolvedCategoryId,
       imageUrl: finalImageUrl || undefined,
       imagePromptSummary: finalPromptSummary || undefined,
@@ -407,6 +549,8 @@ export function AdminView({
     setWeightsCsv('');
     setExtraWeights([]);
     setCustomTitle('');
+    setLotProductionCostInput('');
+    setLotCostNotesInput('');
     setTastingNotesInput('');
     setPreviewImageUrl('');
     setPreviewPromptSummary('');
@@ -454,10 +598,51 @@ export function AdminView({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'inventory.json';
+    a.download = `oro-purpura-inventory-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    setDataNoticeMsg('✓ Respaldo inventory.json descargado (incluye costos y bloques).');
+    window.setTimeout(() => setDataNoticeMsg(''), 4000);
   };
+
+  const handleImportJsonFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as InventoryData;
+      if (!parsed || !Array.isArray(parsed.lots) || !parsed.config) {
+        setDataNoticeMsg('Archivo inválido: debe tener estructura { config, lots }.');
+        return;
+      }
+      onSaveInventory(parsed);
+      setDataNoticeMsg(`✓ Inventario importado (${parsed.lots.length} lotes restaurados).`);
+      window.setTimeout(() => setDataNoticeMsg(''), 4500);
+    } catch {
+      setDataNoticeMsg('No se pudo leer el archivo JSON.');
+    } finally {
+      if (importFileRef.current) importFileRef.current.value = '';
+    }
+  };
+
+  const filteredStockLots = useMemo(() => {
+    const q = stockSearch.trim().toLowerCase();
+    return inventory.lots.filter((lot) => {
+      const avail = lot.blocks.filter((b) => b.status === 'disponible').length;
+      if (stockFilter === 'available' && avail === 0) return false;
+      if (stockFilter === 'soldout' && avail > 0) return false;
+      if (!q) return true;
+      const inLot =
+        lot.lotId.toLowerCase().includes(q) ||
+        lot.title.es.toLowerCase().includes(q) ||
+        lot.origin.es.toLowerCase().includes(q) ||
+        lot.formula.es.toLowerCase().includes(q);
+      const inBlocks = lot.blocks.some(
+        (b) => b.blockId.toLowerCase().includes(q) || String(b.weight_g).includes(q),
+      );
+      return inLot || inBlocks;
+    });
+  }, [inventory.lots, stockFilter, stockSearch]);
 
   if (authChecking || !sessionWallet) {
     return (
@@ -483,16 +668,23 @@ export function AdminView({
           >
             <span className="mono admin-step-tag">UNIFIED BASE L2 ADMIN AUTH</span>
             <h1 className="admin-card-title" style={{ marginTop: '10px', fontSize: '1.6rem' }}>
-              Acceso restringido · Admin Oro Púrpura
+              Acceso restringido · Oficina Oro Púrpura
             </h1>
             <p className="section-subtitle" style={{ margin: '12px auto 24px', maxWidth: '420px' }}>
               {authChecking
                 ? 'Verificando sesión administrativa de Base L2...'
-                : 'Conecta la misma billetera administrativa de Base L2 usada en Campo y Tzunki (rol creador o administrador) para gestionar stock, etiquetas y variables.'}
+                : 'Conecta la misma billetera administrativa de Base L2 usada en Campo y Tzunki (rol creador o administrador) para abrir tu oficina diaria.'}
             </p>
 
             {!authChecking && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                  alignItems: 'center',
+                }}
+              >
                 {walletDetected ? (
                   <button
                     type="button"
@@ -501,7 +693,9 @@ export function AdminView({
                     onClick={() => void handleWalletSignIn()}
                     style={{ width: '100%' }}
                   >
-                    {authBusy ? 'Esperando firma de billetera...' : 'Conectar y firmar con billetera Base L2'}
+                    {authBusy
+                      ? 'Esperando firma de billetera...'
+                      : 'Conectar y firmar con billetera Base L2'}
                   </button>
                 ) : null}
 
@@ -512,11 +706,16 @@ export function AdminView({
                   onClick={openBaseAdminSso}
                   style={{ width: '100%' }}
                 >
-                  {walletDetected ? 'Entrar vía Base SSO (Tzunki) ↗' : 'Iniciar sesión con Base SSO (Tzunki) ↗'}
+                  {walletDetected
+                    ? 'Entrar vía Base SSO (Tzunki) ↗'
+                    : 'Iniciar sesión con Base SSO (Tzunki) ↗'}
                 </button>
 
                 {authError && (
-                  <p className="mono" style={{ color: '#f87171', fontSize: '0.8rem', marginTop: '4px' }}>
+                  <p
+                    className="mono"
+                    style={{ color: '#f87171', fontSize: '0.8rem', marginTop: '4px' }}
+                  >
                     {authError}
                   </p>
                 )}
@@ -528,14 +727,22 @@ export function AdminView({
     );
   }
 
+  const handleSelectTab = (tab: AdminTabId) => {
+    setActiveTab(tab);
+    if (typeof window !== 'undefined' && window.scrollY > 140) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   return (
-    <section className="section admin-page">
+    <section className="section admin-page office-page">
       <div className="container">
-        <div className="storefront-page-bar">
+        {/* Top utility bar */}
+        <div className="storefront-page-bar office-utility-bar">
           <button type="button" className="btn-back-home mono" onClick={onBackToHome}>
-            ← Volver al inicio
+            ← Inicio
           </button>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="office-utility-right">
             <span className="mono admin-source-pill">
               ● {sessionWallet.slice(0, 6)}…{sessionWallet.slice(-4)}
             </span>
@@ -544,752 +751,1384 @@ export function AdminView({
               className="btn-back-home mono"
               onClick={() => void handleWalletSignOut()}
             >
-              Cerrar sesión
+              Salir
             </button>
             <button type="button" className="btn-back-home mono" onClick={onGoToShop}>
-              Ver tienda (/bloques) →
+              Tienda ↗
             </button>
           </div>
         </div>
 
-        <div className="section-header">
-          <p className="eyebrow">PANEL DE PRODUCCIÓN • ORO PÚRPURA</p>
-          <h1 className="storefront-h1">Admin de Stock, Lotes y Etiquetas 10×10</h1>
-          <p className="section-subtitle">
-            Agrega nuevos bloques desde los lotes de Inca Trail Foods, marca bloques vendidos y
-            imprime etiquetas 10×10 cm con QR de trazabilidad.
-          </p>
-        </div>
-
-        {/* SECTION 1: Agregar Producción al Stock */}
-        <form className="admin-card" onSubmit={handleAddProduction}>
-          <div className="admin-card-head">
-            <div>
-              <span className="mono admin-step-tag">01 // AGREGAR PRODUCCIÓN AL STOCK</span>
-              <h2 className="admin-card-title">Nuevo lote de bloques ({nextLotId})</h2>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <span className="mono admin-source-pill">
-                {lotsSource === 'api'
-                  ? `● ${incaLots.length} lotes publicados con NFT (Almacén)`
-                  : lotsSource === 'loading'
-                    ? 'Cargando lotes con NFT...'
-                    : lotsSource === 'empty'
-                      ? 'Sin lotes publicados con NFT'
-                      : 'Error al conectar con Inca Trail'}
-              </span>
-              <button
-                type="button"
-                className="btn-back-home mono"
-                onClick={handleRefreshIncaLots}
-                disabled={lotsSource === 'loading'}
-              >
-                ↻ Actualizar
-              </button>
-            </div>
+        {/* Office Header + Always-Visible Live Pulse Strip */}
+        <header className="office-hero-bar">
+          <div>
+            <p className="eyebrow" style={{ marginBottom: '4px' }}>
+              OFICINA DIARIA • ORO PÚRPURA
+            </p>
+            <h1 className="office-h1">Centro de Control Comercial y Producción</h1>
           </div>
 
-          <div className="admin-form-grid">
-            <div className="admin-field">
-              <label htmlFor="inca-lot-select" className="mono admin-label">
-                1. Lote publicado con NFT (Almacén / Inca Trail Foods)
-              </label>
-              <select
-                id="inca-lot-select"
-                className="admin-input"
-                value={selectedIncaId}
-                onChange={(e) => setSelectedIncaId(e.target.value)}
-                disabled={incaLots.length === 0}
-                required
-              >
-                {incaLots.length === 0 ? (
-                  <option value="">
-                    {lotsSource === 'loading'
-                      ? 'Cargando lotes publicados con NFT...'
-                      : lotsSource === 'error'
-                        ? 'Error al cargar lotes desde Inca Trail / Almacén'
-                        : 'No hay lotes publicados con NFT en Almacén'}
-                  </option>
-                ) : (
-                  incaLots.map((lot) => {
-                    const stockTag =
-                      typeof lot.availableKg === 'number'
-                        ? lot.availableKg > 0
-                          ? ` · ${lot.availableKg} kg disp.`
-                          : ' · Distribuido (0 kg)'
-                        : '';
-                    return (
-                      <option key={lot.sourceBatchId} value={lot.sourceBatchId}>
-                        {lot.sourceBatchId} • NFT #{lot.nftTokenId} — {lot.title}
-                        {lot.community ? ` (${lot.community})` : ''}
-                        {stockTag}
-                      </option>
-                    );
-                  })
-                )}
-              </select>
-
-              {selectedIncaLot && (
-                <div
-                  className="mono"
-                  style={{
-                    marginTop: '6px',
-                    fontSize: '0.75rem',
-                    color: 'var(--text-secondary)',
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: '8px',
-                    alignItems: 'center',
-                  }}
-                >
-                  <span>NFT #{selectedIncaLot.nftTokenId}</span>
-                  {selectedIncaLot.farmerName && <span>· {selectedIncaLot.farmerName}</span>}
-                  {selectedIncaLot.community && <span>· {selectedIncaLot.community}</span>}
-                  <a
-                    href={selectedIncaLot.traceUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ color: 'var(--accent-gold)', textDecoration: 'underline' }}
-                  >
-                    Ver en Inca Trail ↗
-                  </a>
-                </div>
-              )}
-
-              {lotsSource === 'empty' && (
-                <p className="mono" style={{ marginTop: '6px', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                  Solo aparecen lotes cerrados con NFT acuñado en Almacén y publicados en Inca Trail Foods.
-                </p>
-              )}
-              {lotsSource === 'error' && (
-                <p className="mono" style={{ marginTop: '6px', fontSize: '0.75rem', color: '#f87171' }}>
-                  No se pudo cargar /api/itf/showcase ({lotsError || 'error de red'}). Pulsa Actualizar.
-                </p>
-              )}
+          <div className="office-pulse-strip mono">
+            <div className="office-pulse-pill">
+              <span className="office-pulse-k">DISPONIBLE</span>
+              <strong className="office-pulse-v">
+                {businessSummary.availableBlocks} blq ·{' '}
+                {formatUsd(businessSummary.availableStockValueUsd)}
+              </strong>
             </div>
+            <div className="office-pulse-pill">
+              <span className="office-pulse-k">VENDIDO</span>
+              <strong className="office-pulse-v is-emerald">
+                {formatUsd(businessSummary.soldRevenueUsd)}
+              </strong>
+            </div>
+            <div className="office-pulse-pill">
+              <span className="office-pulse-k">MARGEN EST.</span>
+              <strong className="office-pulse-v is-purple">
+                {businessSummary.costedProjectedMarginPct !== null
+                  ? `${businessSummary.costedProjectedMarginPct}%`
+                  : 'Sin costos'}
+              </strong>
+            </div>
+          </div>
+        </header>
 
-            <div className="admin-field">
-              <label htmlFor="lot-price-kg" className="mono admin-label">
-                2. Precio por kg de este lote ($ USD / kg)
-              </label>
-              <input
-                id="lot-price-kg"
-                type="number"
-                step="1"
-                min="1"
-                className="admin-input mono"
-                value={lotPricePerKgInput}
-                onChange={(e) => setLotPricePerKgInput(e.target.value)}
-                placeholder="100"
-                required
-              />
-              <div className="admin-category-row">
-                <span
-                  className="admin-category-pill mono"
-                  style={{
-                    background: resolvedCategoryMeta.gradient,
-                    color: resolvedCategoryMeta.textOnGradient,
-                  }}
-                >
-                  {resolvedCategoryMeta.stars} {resolvedCategoryMeta.name.es} · $
-                  {parsedLotPricePerKg}/kg
+        {/* Office Tab Navigation (Desktop / Tablet) */}
+        <nav className="office-tabs" role="tablist" aria-label="Secciones de oficina">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'resumen'}
+            className={`office-tab mono ${activeTab === 'resumen' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('resumen')}
+          >
+            <span>📊 Resumen &amp; Finanzas</span>
+            {businessSummary.lotsMissingCost > 0 && (
+              <span className="office-tab-badge is-warn">
+                {businessSummary.lotsMissingCost} sin costo
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'stock'}
+            className={`office-tab mono ${activeTab === 'stock' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('stock')}
+          >
+            <span>📦 Stock &amp; Ventas</span>
+            <span className="office-tab-badge">{businessSummary.availableBlocks} disp.</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'marketing'}
+            className={`office-tab mono ${activeTab === 'marketing' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('marketing')}
+          >
+            <span>📲 Marketing WA</span>
+            <span className="office-tab-badge">9:16</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'produccion'}
+            className={`office-tab mono ${activeTab === 'produccion' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('produccion')}
+          >
+            <span>🏭 Producción (+ Lote)</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'ajustes'}
+            className={`office-tab mono ${activeTab === 'ajustes' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('ajustes')}
+          >
+            <span>⚙️ Ajustes &amp; Datos</span>
+          </button>
+        </nav>
+
+        {/* TAB 1: RESUMEN & FINANZAS */}
+        {activeTab === 'resumen' && (
+          <AdminAnalyticsTab
+            summary={businessSummary}
+            config={inventory.config}
+            onUpdateLotCost={handleUpdateLotCost}
+            onNavigateTab={handleSelectTab}
+            onOpenDailyStatuses={() => setDailyStatusOpen(true)}
+          />
+        )}
+
+        {/* TAB 2: STOCK & VENTAS */}
+        {activeTab === 'stock' && (
+          <div className="admin-card">
+            <div className="admin-card-head">
+              <div>
+                <span className="mono admin-step-tag">
+                  GESTIÓN DIARIA · BLOQUES, COSTOS, TARJETAS WA Y ETIQUETAS 10×10
                 </span>
-                <select
-                  aria-label="Categoría de rareza"
-                  className="admin-input admin-category-select mono"
-                  value={categoryOverride}
-                  onChange={(e) =>
-                    setCategoryOverride(e.target.value as LotCategoryId | 'auto')
-                  }
-                >
-                  <option value="auto">Auto según $/kg</option>
-                  {LOT_CATEGORY_ORDER.map((id) => (
-                    <option key={id} value={id}>
-                      {LOT_CATEGORIES[id].stars} {LOT_CATEGORIES[id].name.es} (
-                      {LOT_CATEGORIES[id].priceRangeLabel})
-                    </option>
-                  ))}
-                </select>
+                <h2 className="admin-card-title">Stock y control de ventas por lote</h2>
               </div>
-            </div>
-
-            <div className="admin-field">
-              <label htmlFor="lot-custom-title" className="mono admin-label">
-                Nombre de la partida (opcional)
-              </label>
-              <input
-                id="lot-custom-title"
-                type="text"
-                className="admin-input"
-                placeholder={selectedIncaLot?.title || 'Ej. Cosecha Napurak — Sinergia INCA'}
-                value={customTitle}
-                onChange={(e) => setCustomTitle(e.target.value)}
-              />
-            </div>
-
-            <div className="admin-field">
-              <label htmlFor="lot-tasting-notes" className="mono admin-label">
-                Notas de cata / Perfil de sabor (opcional)
-              </label>
-              <input
-                id="lot-tasting-notes"
-                type="text"
-                className="admin-input"
-                placeholder="Ej. Mora silvestre, flores blancas, vainilla amazónica y sal marina"
-                value={tastingNotesInput}
-                onChange={(e) => setTastingNotesInput(e.target.value)}
-              />
-            </div>
-
-            <div className="admin-field admin-field-full">
-              <label htmlFor="recipe-input" className="mono admin-label">
-                3. Receta / Fórmula (copiar desde calculadora — se usa también para la imagen IA)
-              </label>
-              <textarea
-                id="recipe-input"
-                rows={3}
-                className="admin-input"
-                value={recipeText}
-                onChange={(e) => setRecipeText(e.target.value)}
-                placeholder="Pega aquí la receta exacta de la calculadora..."
-                required
-              />
-            </div>
-
-            {/* Artwork generation block */}
-            <div className="admin-field admin-field-full">
-              <div className="admin-artwork-box">
-                <div className="admin-artwork-head">
-                  <div>
-                    <span className="mono admin-label">
-                      4. Imagen artística del lote (IA · categoría + ingredientes + datos Almacén)
-                    </span>
-                    <label className="admin-checkbox-label">
-                      <input
-                        type="checkbox"
-                        checked={autoGenerateImage}
-                        onChange={(e) => setAutoGenerateImage(e.target.checked)}
-                      />
-                      <span>
-                        Generar automáticamente al crear el lote si no hay vista previa
-                      </span>
-                    </label>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    disabled={!selectedIncaLot || !recipeText.trim() || imageGenBusy || creatingLotBusy}
-                    onClick={() => void handleGeneratePreviewImage()}
-                  >
-                    {imageGenBusy
-                      ? 'Generando imagen IA...'
-                      : previewImageUrl
-                        ? '↻ Regenerar vista previa IA'
-                        : '✨ Generar vista previa ahora'}
-                  </button>
-                </div>
-
-                <div className="admin-artwork-preview-row">
-                  <div className="admin-artwork-thumb-box">
-                    <img
-                      src={previewImageUrl || resolvedCategoryMeta.fallbackImage}
-                      alt="Vista previa de imagen del lote"
-                      className="admin-artwork-thumb"
-                    />
-                    <span className="admin-artwork-thumb-tag mono">
-                      {previewImageUrl ? 'IMAGEN IA LISTA' : 'FALLBACK CATEGORÍA'}
-                    </span>
-                  </div>
-                  <div className="admin-artwork-meta">
-                    <label htmlFor="lot-image-url" className="mono admin-label">
-                      URL de imagen (se llena automáticamente con IA o pega una URL propia)
-                    </label>
-                    <input
-                      id="lot-image-url"
-                      type="url"
-                      className="admin-input mono"
-                      placeholder="Se generará automáticamente al crear el lote..."
-                      value={previewImageUrl}
-                      onChange={(e) => setPreviewImageUrl(e.target.value)}
-                    />
-                    {previewPromptSummary && (
-                      <p className="mono admin-artwork-summary">
-                        Contexto usado: {previewPromptSummary}
-                      </p>
-                    )}
-                    {imageGenError && (
-                      <p className="mono admin-artwork-error">{imageGenError}</p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="admin-field admin-field-full">
-              <label htmlFor="weights-csv" className="mono admin-label">
-                5. Gramaje de los bloques (separados por coma, ej: 178, 186, 150)
-              </label>
-              <div className="admin-weights-row">
-                <input
-                  id="weights-csv"
-                  type="text"
-                  className="admin-input"
-                  placeholder="178, 186, 150, 340"
-                  value={weightsCsv}
-                  onChange={(e) => setWeightsCsv(e.target.value)}
-                />
+              <div className="admin-tools-row">
                 <button
                   type="button"
-                  className="btn btn-secondary"
-                  onClick={() => setExtraWeights((prev) => [...prev, ''])}
+                  className="btn-wa-card mono"
+                  disabled={
+                    waBulkBusy ||
+                    !inventory.lots.some((l) => l.blocks.some((b) => b.status === 'disponible'))
+                  }
+                  onClick={() => void handleDownloadAllWaCards()}
                 >
-                  + Campo individual
+                  {waBulkBusy ? 'Generando tarjetas...' : '📲 Descargar todas WA ↓'}
+                </button>
+                <button
+                  type="button"
+                  className="btn-back-home mono"
+                  onClick={() => setActiveTab('produccion')}
+                >
+                  + Nuevo lote
+                </button>
+              </div>
+            </div>
+
+            {/* Search & Availability Filter Bar */}
+            <div className="office-stock-filters">
+              <input
+                type="search"
+                className="admin-input office-search-input"
+                placeholder="Buscar lote, bloque (#01-02), comunidad o ingrediente..."
+                value={stockSearch}
+                onChange={(e) => setStockSearch(e.target.value)}
+              />
+              <div className="office-filter-pills" role="group" aria-label="Filtrar lotes">
+                <button
+                  type="button"
+                  className={`office-filter-pill mono ${stockFilter === 'all' ? 'is-active' : ''}`}
+                  onClick={() => setStockFilter('all')}
+                >
+                  Todos ({inventory.lots.length})
+                </button>
+                <button
+                  type="button"
+                  className={`office-filter-pill mono ${stockFilter === 'available' ? 'is-active' : ''}`}
+                  onClick={() => setStockFilter('available')}
+                >
+                  Con disponibles
+                </button>
+                <button
+                  type="button"
+                  className={`office-filter-pill mono ${stockFilter === 'soldout' ? 'is-active' : ''}`}
+                  onClick={() => setStockFilter('soldout')}
+                >
+                  Agotados
+                </button>
+              </div>
+            </div>
+
+            {feedbackMsg && (
+              <p className="admin-feedback mono" style={{ marginBottom: '14px' }}>
+                {feedbackMsg}
+              </p>
+            )}
+            {imageGenError && (
+              <p className="mono admin-artwork-error" style={{ marginBottom: '14px' }}>
+                {imageGenError}
+              </p>
+            )}
+
+            <div className="admin-lots-list">
+              {filteredStockLots.length === 0 ? (
+                <p className="mono" style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+                  No se encontraron lotes con ese filtro.
+                </p>
+              ) : (
+                filteredStockLots.map((lot) => {
+                  const econ = computeLotEconomics(lot, inventory.config);
+                  const lotCat = resolveLotCategory(lot, inventory.config);
+                  const lotImg = resolveLotImageUrl(lot, inventory.config);
+                  const isRegenerating = regenLotId === lot.lotId;
+                  const isWaBusy = waCardBusyKey === `${lot.lotId}-es`;
+                  const costInputVal =
+                    lot.lotId in lotCostDrafts
+                      ? lotCostDrafts[lot.lotId]
+                      : lot.productionCostUsd !== undefined
+                        ? String(lot.productionCostUsd)
+                        : '';
+                  const noteInputVal =
+                    lot.lotId in lotCostNoteDrafts
+                      ? lotCostNoteDrafts[lot.lotId]
+                      : lot.costNotes || '';
+                  const isCostDirty =
+                    lot.lotId in lotCostDrafts || lot.lotId in lotCostNoteDrafts;
+                  const costSaved = lotCostSavedId === lot.lotId;
+
+                  return (
+                    <div key={lot.lotId} className="admin-lot-group">
+                      <div className="admin-lot-header">
+                        <div className="admin-lot-title-wrap">
+                          <img
+                            src={lotImg}
+                            alt={lot.title.es}
+                            className="admin-lot-mini-thumb"
+                          />
+                          <div>
+                            <div className="admin-lot-badges-inline">
+                              <span className="lot-id-badge">{lot.lotId}</span>
+                              <span
+                                className="admin-category-pill mono"
+                                style={{
+                                  background: lotCat.gradient,
+                                  color: lotCat.textOnGradient,
+                                }}
+                              >
+                                {lotCat.stars} {lotCat.name.es} · ${econ.pricePerKgUsd}/kg
+                              </span>
+                              <span className="mono admin-lot-count">
+                                ({econ.availableBlocks}/{econ.totalBlocks} disp. ·{' '}
+                                {formatKg(econ.availableGrams)})
+                              </span>
+                            </div>
+                            <strong className="admin-lot-title">{lot.title.es}</strong>
+                          </div>
+                        </div>
+                        <div className="admin-lot-header-actions">
+                          <button
+                            type="button"
+                            className="btn-wa-card mono"
+                            disabled={Boolean(waCardBusyKey) || waBulkBusy}
+                            title="Descargar imagen vertical 9:16 lista para enviar por WhatsApp"
+                            onClick={() => void handleDownloadLotWaCard(lot, 'es')}
+                          >
+                            {isWaBusy ? 'Generando PNG...' : '📲 Tarjeta WA ↓'}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-wa-preview mono"
+                            title="Ver vista previa, cambiar ES/EN o copiar para WhatsApp Web"
+                            onClick={() => setWaPreviewLotId(lot.lotId)}
+                          >
+                            👁 Vista previa WA
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-regen-img mono"
+                            disabled={Boolean(regenLotId)}
+                            onClick={() => void handleRegenerateExistingLotImage(lot)}
+                          >
+                            {isRegenerating ? 'Generando IA...' : '✨ Imagen IA'}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-delete-lot mono"
+                            onClick={() => handleDeleteLot(lot.lotId)}
+                          >
+                            Eliminar
+                          </button>
+                        </div>
+                      </div>
+
+                      <p className="admin-lot-formula">{lot.formula.es}</p>
+
+                      {/* Per-lot Cost & Margin Bar */}
+                      <div className="lot-cost-bar">
+                        <div className="lot-cost-editor-group">
+                          <label
+                            htmlFor={`stock-cost-${lot.lotId}`}
+                            className="mono lot-cost-label"
+                          >
+                            COSTO DEL LOTE ($ USD)
+                          </label>
+                          <div className="lot-cost-inputs">
+                            <input
+                              id={`stock-cost-${lot.lotId}`}
+                              type="number"
+                              inputMode="decimal"
+                              step="0.01"
+                              min="0"
+                              className="admin-input lot-cost-num mono"
+                              placeholder="Ej. 120.00"
+                              value={costInputVal}
+                              onChange={(e) =>
+                                setLotCostDrafts((prev) => ({
+                                  ...prev,
+                                  [lot.lotId]: e.target.value,
+                                }))
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  handleCommitInlineStockCost(lot);
+                                }
+                              }}
+                            />
+                            <input
+                              type="text"
+                              className="admin-input lot-cost-note"
+                              placeholder="Nota opcional (cacao + envases + labor)"
+                              value={noteInputVal}
+                              onChange={(e) =>
+                                setLotCostNoteDrafts((prev) => ({
+                                  ...prev,
+                                  [lot.lotId]: e.target.value,
+                                }))
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  handleCommitInlineStockCost(lot);
+                                }
+                              }}
+                            />
+                            <button
+                              type="button"
+                              className={`office-cost-save mono ${isCostDirty ? 'is-dirty' : ''}`}
+                              onClick={() => handleCommitInlineStockCost(lot)}
+                            >
+                              {costSaved ? '✓ Guardado' : 'Guardar costo'}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="lot-cost-kpis mono">
+                          <div>
+                            <span>VENDIDO</span>
+                            <strong className="is-emerald">
+                              {formatUsd(econ.soldRevenueUsd)}
+                            </strong>
+                          </div>
+                          <div>
+                            <span>STOCK</span>
+                            <strong>{formatUsd(econ.availableStockValueUsd)}</strong>
+                          </div>
+                          <div>
+                            <span>COSTO/KG</span>
+                            <strong>
+                              {econ.costPerKgUsd !== null ? formatUsd(econ.costPerKgUsd) : '—'}
+                            </strong>
+                          </div>
+                          <div>
+                            <span>MARGEN PROY.</span>
+                            <strong
+                              className={
+                                econ.projectedMarginPct !== null
+                                  ? econ.projectedMarginPct >= 0
+                                    ? 'is-purple'
+                                    : 'is-danger'
+                                  : ''
+                              }
+                            >
+                              {econ.projectedMarginPct !== null
+                                ? `${econ.projectedMarginPct}% (${formatUsd(econ.projectedProfitUsd ?? 0)})`
+                                : '—'}
+                            </strong>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Blocks table */}
+                      <div className="admin-blocks-table">
+                        {lot.blocks.map((block) => {
+                          const isAvail = block.status === 'disponible';
+                          return (
+                            <div
+                              key={`${lot.lotId}-${block.blockId}`}
+                              className={`admin-block-row ${isAvail ? '' : 'is-sold'}`}
+                            >
+                              <div className="admin-block-info">
+                                <span className="mono admin-block-id">{block.blockId}</span>
+                                <span className="admin-block-weight">{block.weight_g} g</span>
+                                <span className="mono admin-block-price">
+                                  {formatBlockPrice(block.weight_g, econ.pricePerGramUsd)}
+                                </span>
+                                <span
+                                  className={`block-status-badge mono ${
+                                    isAvail ? 'status-available' : 'status-sold'
+                                  }`}
+                                >
+                                  {isAvail ? 'DISPONIBLE' : 'VENDIDO'}
+                                </span>
+                              </div>
+
+                              <div className="admin-block-actions">
+                                <button
+                                  type="button"
+                                  className={`btn-toggle-status mono ${isAvail ? '' : 'is-sold'}`}
+                                  onClick={() => handleToggleBlockStatus(lot.lotId, block.blockId)}
+                                >
+                                  {isAvail ? 'Marcar vendido' : 'Marcar disponible'}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn-print-label mono"
+                                  disabled={pngBusyKey === `${lot.lotId}-${block.blockId}`}
+                                  onClick={() => void handleSaveBlockPng(lot, block)}
+                                >
+                                  {pngBusyKey === `${lot.lotId}-${block.blockId}`
+                                    ? 'Guardando...'
+                                    : 'Etiqueta 10×10 ↓'}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: MARKETING WHATSAPP */}
+        {activeTab === 'marketing' && (
+          <div className="office-marketing-stack">
+            {/* Daily 3-Status Studio Card */}
+            <section className="admin-card office-marketing-hero">
+              <div className="office-marketing-hero-copy">
+                <span className="mono admin-step-tag">
+                  ESTADOS DIARIOS DE WHATSAPP · 3 IMÁGENES 9:16 (1080×1920)
+                </span>
+                <h2 className="admin-card-title">
+                  Generador de 3 estados diarios sobre Producto, Beneficios y Zamora-Chinchipe
+                </h2>
+                <p className="office-marketing-desc">
+                  Cada día genera 3 imágenes distintas, coloridas y limpias (con zonas seguras para
+                  Estados de WhatsApp). Puedes cambiar la combinación, alternar ES/EN, copiar
+                  directo a WhatsApp Web o descargar las 3 en un clic.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn-daily-status mono"
+                onClick={() => setDailyStatusOpen(true)}
+              >
+                ✨ Abrir estudio de 3 estados diarios →
+              </button>
+            </section>
+
+            {/* Per-lot Vertical Price Cards Grid */}
+            <section className="admin-card">
+              <div className="admin-card-head">
+                <div>
+                  <span className="mono admin-step-tag">
+                    TARJETAS VERTICALES DE VENTA DIRECTA POR LOTE (9:16)
+                  </span>
+                  <h2 className="admin-card-title">
+                    Resumen visual + lista con precios de bloques disponibles
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  className="btn-wa-card mono"
+                  disabled={
+                    waBulkBusy ||
+                    !inventory.lots.some((l) => l.blocks.some((b) => b.status === 'disponible'))
+                  }
+                  onClick={() => void handleDownloadAllWaCards()}
+                >
+                  {waBulkBusy ? 'Generando...' : '📲 Descargar todas las tarjetas ↓'}
                 </button>
               </div>
 
-              {extraWeights.length > 0 && (
-                <div className="admin-extra-weights">
-                  {extraWeights.map((val, i) => (
-                    <div key={i} className="admin-extra-weight-chip">
-                      <input
-                        type="number"
-                        min={1}
-                        className="admin-input admin-input-sm"
-                        placeholder="g"
-                        value={val}
-                        onChange={(e) => {
-                          const next = [...extraWeights];
-                          next[i] = e.target.value;
-                          setExtraWeights(next);
-                        }}
-                      />
-                      <button
-                        type="button"
-                        className="btn-remove-sm"
-                        aria-label="Quitar"
-                        onClick={() =>
-                          setExtraWeights((prev) => prev.filter((_, idx) => idx !== i))
-                        }
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <div className="office-wa-lots-grid">
+                {inventory.lots.map((lot) => {
+                  const econ = computeLotEconomics(lot, inventory.config);
+                  const lotCat = resolveLotCategory(lot, inventory.config);
+                  const lotImg = resolveLotImageUrl(lot, inventory.config);
+                  const isWaBusy = waCardBusyKey === `${lot.lotId}-es`;
 
-              {parsedWeights.length > 0 && (
-                <div className="admin-preview-chips">
-                  {parsedWeights.map((w, idx) => (
-                    <span key={`${w}-${idx}`} className="admin-preview-chip mono">
-                      #{String(nextLotNumber).padStart(2, '0')}-{String(idx + 1).padStart(2, '0')} •{' '}
-                      {w} g • {formatBlockPrice(w, lotPricePerGramPreview)}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="admin-form-footer">
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={
-                !selectedIncaLot ||
-                parsedWeights.length === 0 ||
-                !recipeText.trim() ||
-                creatingLotBusy ||
-                imageGenBusy
-              }
-            >
-              {creatingLotBusy
-                ? autoGenerateImage && !previewImageUrl
-                  ? 'Generando imagen IA y creando lote...'
-                  : 'Creando lote...'
-                : `Agregar ${parsedWeights.length || ''} bloques al stock →`}
-            </button>
-            {feedbackMsg && <span className="admin-feedback mono">{feedbackMsg}</span>}
-          </div>
-        </form>
-
-        {/* SECTION 2: Lista de Inventario, Vendidos & Etiquetas 10x10 */}
-        <div className="admin-card" style={{ marginTop: '28px' }}>
-          <div className="admin-card-head">
-            <div>
-              <span className="mono admin-step-tag">02 // STOCK ACTUAL Y ETIQUETAS 10×10 CM</span>
-              <h2 className="admin-card-title">Todos los lotes y bloques</h2>
-            </div>
-            <div className="admin-tools-row">
-              <button type="button" className="btn-back-home mono" onClick={handleExportJson}>
-                Exportar inventory.json
-              </button>
-              <button type="button" className="btn-back-home mono" onClick={onResetToDefault}>
-                Restaurar base
-              </button>
-            </div>
-          </div>
-
-          <div className="admin-lots-list">
-            {inventory.lots.map((lot) => {
-              const availCount = lot.blocks.filter((b) => b.status === 'disponible').length;
-              const lotPricePerKg = resolveLotPricePerKg(lot, inventory.config);
-              const lotPricePerGram = resolveLotPricePerGram(lot, inventory.config);
-              const lotCat = resolveLotCategory(lot, inventory.config);
-              const lotImg = resolveLotImageUrl(lot, inventory.config);
-              const isRegenerating = regenLotId === lot.lotId;
-              return (
-                <div key={lot.lotId} className="admin-lot-group">
-                  <div className="admin-lot-header">
-                    <div className="admin-lot-title-wrap">
-                      <img
-                        src={lotImg}
-                        alt={lot.title.es}
-                        className="admin-lot-mini-thumb"
-                      />
-                      <div>
-                        <div className="admin-lot-badges-inline">
-                          <span className="lot-id-badge">{lot.lotId}</span>
-                          <span
-                            className="admin-category-pill mono"
-                            style={{
-                              background: lotCat.gradient,
-                              color: lotCat.textOnGradient,
-                            }}
-                          >
-                            {lotCat.stars} {lotCat.name.es} · ${lotPricePerKg}/kg
-                          </span>
-                          <span className="mono admin-lot-count">
-                            ({availCount}/{lot.blocks.length} disp.)
-                          </span>
-                        </div>
-                        <strong className="admin-lot-title">{lot.title.es}</strong>
-                      </div>
-                    </div>
-                    <div className="admin-lot-header-actions">
-                      <button
-                        type="button"
-                        className="btn-regen-img mono"
-                        disabled={Boolean(regenLotId)}
-                        onClick={() => void handleRegenerateExistingLotImage(lot)}
-                      >
-                        {isRegenerating ? 'Generando IA...' : '✨ Generar imagen IA'}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-delete-lot mono"
-                        onClick={() => handleDeleteLot(lot.lotId)}
-                      >
-                        Eliminar lote
-                      </button>
-                    </div>
-                  </div>
-
-                  <p className="admin-lot-formula">{lot.formula.es}</p>
-
-                  <div className="admin-blocks-table">
-                    {lot.blocks.map((block) => {
-                      const isAvail = block.status === 'disponible';
-                      return (
-                        <div
-                          key={`${lot.lotId}-${block.blockId}`}
-                          className={`admin-block-row ${isAvail ? '' : 'is-sold'}`}
-                        >
-                          <div className="admin-block-info">
-                            <span className="mono admin-block-id">{block.blockId}</span>
-                            <span className="admin-block-weight">{block.weight_g} g</span>
-                            <span className="mono admin-block-price">
-                              {formatBlockPrice(block.weight_g, lotPricePerGram)}
-                            </span>
+                  return (
+                    <article key={lot.lotId} className="office-wa-lot-card">
+                      <div className="office-wa-lot-top">
+                        <img
+                          src={lotImg}
+                          alt={lot.title.es}
+                          className="office-wa-lot-thumb"
+                        />
+                        <div className="office-wa-lot-meta">
+                          <div className="admin-lot-badges-inline">
+                            <span className="lot-id-badge">{lot.lotId}</span>
                             <span
-                              className={`block-status-badge mono ${
-                                isAvail ? 'status-available' : 'status-sold'
-                              }`}
+                              className="admin-category-pill mono"
+                              style={{
+                                background: lotCat.gradient,
+                                color: lotCat.textOnGradient,
+                              }}
                             >
-                              {isAvail ? 'DISPONIBLE' : 'VENDIDO'}
+                              {lotCat.stars} ${econ.pricePerKgUsd}/kg
                             </span>
                           </div>
-
-                          <div className="admin-block-actions">
-                            <button
-                              type="button"
-                              className={`btn-toggle-status mono ${isAvail ? '' : 'is-sold'}`}
-                              onClick={() => handleToggleBlockStatus(lot.lotId, block.blockId)}
-                            >
-                              {isAvail ? 'Marcar vendido' : 'Marcar disponible'}
-                            </button>
-                            <button
-                              type="button"
-                              className="btn-print-label mono"
-                              disabled={pngBusyKey === `${lot.lotId}-${block.blockId}`}
-                              onClick={() => void handleSaveBlockPng(lot, block)}
-                            >
-                              {pngBusyKey === `${lot.lotId}-${block.blockId}`
-                                ? 'Guardando...'
-                                : 'Guardar PNG ⬇'}
-                            </button>
-                          </div>
+                          <strong className="office-wa-lot-title">{lot.title.es}</strong>
+                          <span className="mono office-wa-lot-stock">
+                            {econ.availableBlocks} disp. ({formatKg(econ.availableGrams)}) ·{' '}
+                            {formatUsd(econ.availableStockValueUsd)}
+                          </span>
                         </div>
+                      </div>
+
+                      <div className="office-wa-lot-actions">
+                        <button
+                          type="button"
+                          className="btn-wa-card mono"
+                          style={{ flex: 1 }}
+                          disabled={Boolean(waCardBusyKey) || waBulkBusy}
+                          onClick={() => void handleDownloadLotWaCard(lot, 'es')}
+                        >
+                          {isWaBusy ? 'Generando PNG...' : '📲 Descargar PNG (ES) ↓'}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-wa-preview mono"
+                          onClick={() => setWaPreviewLotId(lot.lotId)}
+                        >
+                          👁 Vista previa / EN / Copiar
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* TAB 4: PRODUCCIÓN (+ NUEVO LOTE) */}
+        {activeTab === 'produccion' && (
+          <form className="admin-card" onSubmit={handleAddProduction}>
+            <div className="admin-card-head">
+              <div>
+                <span className="mono admin-step-tag">NUEVA PRODUCCIÓN AL STOCK</span>
+                <h2 className="admin-card-title">Crear nuevo lote de bloques ({nextLotId})</h2>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <span className="mono admin-source-pill">
+                  {lotsSource === 'api'
+                    ? `● ${incaLots.length} lotes publicados con NFT (Almacén)`
+                    : lotsSource === 'loading'
+                      ? 'Cargando lotes con NFT...'
+                      : lotsSource === 'empty'
+                        ? 'Sin lotes publicados con NFT'
+                        : 'Error al conectar con Inca Trail'}
+                </span>
+                <button
+                  type="button"
+                  className="btn-back-home mono"
+                  onClick={handleRefreshIncaLots}
+                  disabled={lotsSource === 'loading'}
+                >
+                  ↻ Actualizar
+                </button>
+              </div>
+            </div>
+
+            <div className="admin-form-grid">
+              <div className="admin-field">
+                <label htmlFor="inca-lot-select" className="mono admin-label">
+                  1. Lote publicado con NFT (Almacén / Inca Trail Foods)
+                </label>
+                <select
+                  id="inca-lot-select"
+                  className="admin-input"
+                  value={selectedIncaId}
+                  onChange={(e) => setSelectedIncaId(e.target.value)}
+                  disabled={incaLots.length === 0}
+                  required
+                >
+                  {incaLots.length === 0 ? (
+                    <option value="">
+                      {lotsSource === 'loading'
+                        ? 'Cargando lotes publicados con NFT...'
+                        : lotsSource === 'error'
+                          ? 'Error al cargar lotes desde Inca Trail / Almacén'
+                          : 'No hay lotes publicados con NFT en Almacén'}
+                    </option>
+                  ) : (
+                    incaLots.map((lot) => {
+                      const stockTag =
+                        typeof lot.availableKg === 'number'
+                          ? lot.availableKg > 0
+                            ? ` · ${lot.availableKg} kg disp.`
+                            : ' · Distribuido (0 kg)'
+                          : '';
+                      return (
+                        <option key={lot.sourceBatchId} value={lot.sourceBatchId}>
+                          {lot.sourceBatchId} • NFT #{lot.nftTokenId} — {lot.title}
+                          {lot.community ? ` (${lot.community})` : ''}
+                          {stockTag}
+                        </option>
                       );
-                    })}
+                    })
+                  )}
+                </select>
+
+                {selectedIncaLot && (
+                  <div
+                    className="mono"
+                    style={{
+                      marginTop: '6px',
+                      fontSize: '0.75rem',
+                      color: 'var(--ink-muted)',
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: '8px',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <span>NFT #{selectedIncaLot.nftTokenId}</span>
+                    {selectedIncaLot.farmerName && <span>· {selectedIncaLot.farmerName}</span>}
+                    {selectedIncaLot.community && <span>· {selectedIncaLot.community}</span>}
+                    <a
+                      href={selectedIncaLot.traceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ color: 'var(--purple-raw)', textDecoration: 'underline' }}
+                    >
+                      Ver en Inca Trail ↗
+                    </a>
+                  </div>
+                )}
+
+                {lotsSource === 'empty' && (
+                  <p
+                    className="mono"
+                    style={{ marginTop: '6px', fontSize: '0.75rem', color: 'var(--ink-muted)' }}
+                  >
+                    Solo aparecen lotes cerrados con NFT acuñado en Almacén y publicados en Inca
+                    Trail Foods.
+                  </p>
+                )}
+                {lotsSource === 'error' && (
+                  <p
+                    className="mono"
+                    style={{ marginTop: '6px', fontSize: '0.75rem', color: '#B91C1C' }}
+                  >
+                    No se pudo cargar /api/itf/showcase ({lotsError || 'error de red'}). Pulsa
+                    Actualizar.
+                  </p>
+                )}
+              </div>
+
+              <div className="admin-field">
+                <label htmlFor="lot-price-kg" className="mono admin-label">
+                  2. Precio de venta por kg ($ USD / kg)
+                </label>
+                <input
+                  id="lot-price-kg"
+                  type="number"
+                  inputMode="decimal"
+                  step="1"
+                  min="1"
+                  className="admin-input mono"
+                  value={lotPricePerKgInput}
+                  onChange={(e) => setLotPricePerKgInput(e.target.value)}
+                  placeholder="100"
+                  required
+                />
+                <div className="admin-category-row">
+                  <span
+                    className="admin-category-pill mono"
+                    style={{
+                      background: resolvedCategoryMeta.gradient,
+                      color: resolvedCategoryMeta.textOnGradient,
+                    }}
+                  >
+                    {resolvedCategoryMeta.stars} {resolvedCategoryMeta.name.es} · $
+                    {parsedLotPricePerKg}/kg
+                  </span>
+                  <select
+                    aria-label="Categoría de rareza"
+                    className="admin-input admin-category-select mono"
+                    value={categoryOverride}
+                    onChange={(e) =>
+                      setCategoryOverride(e.target.value as LotCategoryId | 'auto')
+                    }
+                  >
+                    <option value="auto">Auto según $/kg</option>
+                    {LOT_CATEGORY_ORDER.map((id) => (
+                      <option key={id} value={id}>
+                        {LOT_CATEGORIES[id].stars} {LOT_CATEGORIES[id].name.es} (
+                        {LOT_CATEGORIES[id].priceRangeLabel})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Cost of Goods / Production Cost for the new lot */}
+              <div className="admin-field">
+                <label htmlFor="lot-prod-cost" className="mono admin-label">
+                  3. Costo total de producción del lote ($ USD, opcional)
+                </label>
+                <input
+                  id="lot-prod-cost"
+                  type="number"
+                  inputMode="decimal"
+                  step="0.01"
+                  min="0"
+                  className="admin-input mono"
+                  placeholder="Ej. 115.00 (cacao + ingredientes + envases + labor)"
+                  value={lotProductionCostInput}
+                  onChange={(e) => setLotProductionCostInput(e.target.value)}
+                />
+              </div>
+
+              <div className="admin-field">
+                <label htmlFor="lot-cost-notes" className="mono admin-label">
+                  Detalle del costo (opcional)
+                </label>
+                <input
+                  id="lot-cost-notes"
+                  type="text"
+                  className="admin-input"
+                  placeholder="Ej. 2 kg cacao + panela + bolsas vacío + mano de obra"
+                  value={lotCostNotesInput}
+                  onChange={(e) => setLotCostNotesInput(e.target.value)}
+                />
+              </div>
+
+              <div className="admin-field">
+                <label htmlFor="lot-custom-title" className="mono admin-label">
+                  Nombre de la partida (opcional)
+                </label>
+                <input
+                  id="lot-custom-title"
+                  type="text"
+                  className="admin-input"
+                  placeholder={selectedIncaLot?.title || 'Ej. Cosecha Napurak — Sinergia INCA'}
+                  value={customTitle}
+                  onChange={(e) => setCustomTitle(e.target.value)}
+                />
+              </div>
+
+              <div className="admin-field">
+                <label htmlFor="lot-tasting-notes" className="mono admin-label">
+                  Notas de cata / Perfil de sabor (opcional)
+                </label>
+                <input
+                  id="lot-tasting-notes"
+                  type="text"
+                  className="admin-input"
+                  placeholder="Ej. Mora silvestre, flores blancas, vainilla amazónica y sal marina"
+                  value={tastingNotesInput}
+                  onChange={(e) => setTastingNotesInput(e.target.value)}
+                />
+              </div>
+
+              <div className="admin-field admin-field-full">
+                <label htmlFor="recipe-input" className="mono admin-label">
+                  4. Receta / Fórmula (copiar desde calculadora — se usa también para la imagen IA)
+                </label>
+                <textarea
+                  id="recipe-input"
+                  rows={3}
+                  className="admin-input"
+                  value={recipeText}
+                  onChange={(e) => setRecipeText(e.target.value)}
+                  placeholder="Pega aquí la receta exacta de la calculadora..."
+                  required
+                />
+              </div>
+
+              {/* Artwork generation block */}
+              <div className="admin-field admin-field-full">
+                <div className="admin-artwork-box">
+                  <div className="admin-artwork-head">
+                    <div>
+                      <span className="mono admin-label">
+                        5. Imagen artística del lote (IA · categoría + ingredientes + datos Almacén)
+                      </span>
+                      <label className="admin-checkbox-label">
+                        <input
+                          type="checkbox"
+                          checked={autoGenerateImage}
+                          onChange={(e) => setAutoGenerateImage(e.target.checked)}
+                        />
+                        <span>
+                          Generar automáticamente al crear el lote si no hay vista previa
+                        </span>
+                      </label>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      disabled={
+                        !selectedIncaLot || !recipeText.trim() || imageGenBusy || creatingLotBusy
+                      }
+                      onClick={() => void handleGeneratePreviewImage()}
+                    >
+                      {imageGenBusy
+                        ? 'Generando imagen IA...'
+                        : previewImageUrl
+                          ? '↻ Regenerar vista previa IA'
+                          : '✨ Generar vista previa ahora'}
+                    </button>
+                  </div>
+
+                  <div className="admin-artwork-preview-row">
+                    <div className="admin-artwork-thumb-box">
+                      <img
+                        src={previewImageUrl || resolvedCategoryMeta.fallbackImage}
+                        alt="Vista previa de imagen del lote"
+                        className="admin-artwork-thumb"
+                      />
+                      <span className="admin-artwork-thumb-tag mono">
+                        {previewImageUrl ? 'IMAGEN IA LISTA' : 'FALLBACK CATEGORÍA'}
+                      </span>
+                    </div>
+                    <div className="admin-artwork-meta">
+                      <label htmlFor="lot-image-url" className="mono admin-label">
+                        URL de imagen (se llena automáticamente con IA o pega una URL propia)
+                      </label>
+                      <input
+                        id="lot-image-url"
+                        type="url"
+                        className="admin-input mono"
+                        placeholder="Se generará automáticamente al crear el lote..."
+                        value={previewImageUrl}
+                        onChange={(e) => setPreviewImageUrl(e.target.value)}
+                      />
+                      {previewPromptSummary && (
+                        <p className="mono admin-artwork-summary">
+                          Contexto usado: {previewPromptSummary}
+                        </p>
+                      )}
+                      {imageGenError && (
+                        <p className="mono admin-artwork-error">{imageGenError}</p>
+                      )}
+                    </div>
                   </div>
                 </div>
-              );
-            })}
+              </div>
+
+              <div className="admin-field admin-field-full">
+                <label htmlFor="weights-csv" className="mono admin-label">
+                  6. Gramaje de los bloques (separados por coma, ej: 178, 186, 150)
+                </label>
+                <div className="admin-weights-row">
+                  <input
+                    id="weights-csv"
+                    type="text"
+                    className="admin-input"
+                    placeholder="178, 186, 150, 340"
+                    value={weightsCsv}
+                    onChange={(e) => setWeightsCsv(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => setExtraWeights((prev) => [...prev, ''])}
+                  >
+                    + Campo individual
+                  </button>
+                </div>
+
+                {extraWeights.length > 0 && (
+                  <div className="admin-extra-weights">
+                    {extraWeights.map((val, i) => (
+                      <div key={i} className="admin-extra-weight-chip">
+                        <input
+                          type="number"
+                          min={1}
+                          className="admin-input admin-input-sm"
+                          placeholder="g"
+                          value={val}
+                          onChange={(e) => {
+                            const next = [...extraWeights];
+                            next[i] = e.target.value;
+                            setExtraWeights(next);
+                          }}
+                        />
+                        <button
+                          type="button"
+                          className="btn-remove-sm"
+                          aria-label="Quitar"
+                          onClick={() =>
+                            setExtraWeights((prev) => prev.filter((_, idx) => idx !== i))
+                          }
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {parsedWeights.length > 0 && (
+                  <>
+                    <div className="admin-preview-chips">
+                      {parsedWeights.map((w, idx) => (
+                        <span key={`${w}-${idx}`} className="admin-preview-chip mono">
+                          #{String(nextLotNumber).padStart(2, '0')}-
+                          {String(idx + 1).padStart(2, '0')} • {w} g •{' '}
+                          {formatBlockPrice(w, lotPricePerGramPreview)}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="office-draft-econ mono">
+                      <span>
+                        Total: <strong>{formatKg(draftTotalGrams)}</strong> ({parsedWeights.length}{' '}
+                        bloques)
+                      </span>
+                      <span>
+                        Ingreso potencial: <strong>{formatUsd(draftPotentialRevenue)}</strong>
+                      </span>
+                      {draftCostPerKg !== null && (
+                        <span>
+                          Costo/kg: <strong>{formatUsd(draftCostPerKg)}</strong>
+                        </span>
+                      )}
+                      {draftProjectedProfit !== null && draftMarginPct !== null && (
+                        <span className={draftProjectedProfit >= 0 ? 'is-emerald' : 'is-danger'}>
+                          Ganancia est.:{' '}
+                          <strong>
+                            {formatUsd(draftProjectedProfit)} ({draftMarginPct}%)
+                          </strong>
+                        </span>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className="admin-form-footer">
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={
+                  !selectedIncaLot ||
+                  parsedWeights.length === 0 ||
+                  !recipeText.trim() ||
+                  creatingLotBusy ||
+                  imageGenBusy
+                }
+              >
+                {creatingLotBusy
+                  ? autoGenerateImage && !previewImageUrl
+                    ? 'Generando imagen IA y creando lote...'
+                    : 'Creando lote...'
+                  : `Agregar ${parsedWeights.length || ''} bloques al stock →`}
+              </button>
+              {feedbackMsg && <span className="admin-feedback mono">{feedbackMsg}</span>}
+            </div>
+          </form>
+        )}
+
+        {/* TAB 5: AJUSTES & DATOS */}
+        {activeTab === 'ajustes' && (
+          <div className="office-settings-stack">
+            {/* Backup & Restore Data Card */}
+            <section className="admin-card">
+              <div className="admin-card-head">
+                <div>
+                  <span className="mono admin-step-tag">RESPALDO Y SINCRONIZACIÓN LOCAL</span>
+                  <h2 className="admin-card-title">Exportar, importar o restaurar inventario</h2>
+                </div>
+              </div>
+
+              <div className="office-backup-row">
+                <button type="button" className="btn btn-primary" onClick={handleExportJson}>
+                  ⬇ Exportar respaldo inventory.json
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => importFileRef.current?.click()}
+                >
+                  ⬆ Importar inventory.json
+                </button>
+                <input
+                  ref={importFileRef}
+                  type="file"
+                  accept="application/json,.json"
+                  style={{ display: 'none' }}
+                  onChange={(e) => void handleImportJsonFile(e)}
+                />
+
+                {!confirmReset ? (
+                  <button
+                    type="button"
+                    className="btn-delete-lot mono"
+                    onClick={() => setConfirmReset(true)}
+                  >
+                    Restaurar inventario base
+                  </button>
+                ) : (
+                  <div className="office-reset-confirm">
+                    <span className="mono" style={{ fontSize: '0.74rem', color: '#991B1B' }}>
+                      ¿Seguro? Se borrarán cambios locales:
+                    </span>
+                    <button
+                      type="button"
+                      className="btn-delete-lot mono"
+                      style={{ borderColor: '#991B1B', color: '#991B1B', fontWeight: 700 }}
+                      onClick={() => {
+                        onResetToDefault();
+                        setConfirmReset(false);
+                        setDataNoticeMsg('✓ Inventario restaurado al estado base.');
+                        window.setTimeout(() => setDataNoticeMsg(''), 3500);
+                      }}
+                    >
+                      Sí, restaurar
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-back-home mono"
+                      onClick={() => setConfirmReset(false)}
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {dataNoticeMsg && (
+                <p className="admin-feedback mono" style={{ marginTop: '12px', marginBottom: 0 }}>
+                  {dataNoticeMsg}
+                </p>
+              )}
+            </section>
+
+            {/* Site Commercial Variables Form */}
+            <form
+              className="admin-card"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const parsedGram = Number.parseFloat(pricePerGram);
+                const parsedDiscount = Number.parseFloat(b2bDiscount);
+                const parsedMin = Number.parseFloat(b2bMinKg);
+
+                onSaveInventory({
+                  ...inventory,
+                  config: {
+                    ...inventory.config,
+                    whatsappPhone: whatsappPhone.replace(/[^\d]/g, '') || '593982873007',
+                    pricePerGramUsd:
+                      Number.isFinite(parsedGram) && parsedGram > 0 ? parsedGram : 0.1,
+                    b2bDiscountPercent:
+                      Number.isFinite(parsedDiscount) && parsedDiscount > 0 ? parsedDiscount : 40,
+                    b2bMinKgPerMonth:
+                      Number.isFinite(parsedMin) && parsedMin > 0 ? parsedMin : 3,
+                    googleSheetsCsvUrl: sheetsUrl.trim(),
+                    whatsappTemplates: {
+                      ...inventory.config.whatsappTemplates,
+                      blockEs: tplBlockEs,
+                      blockEn: tplBlockEn,
+                      b2bEs: tplB2bEs,
+                      generalEs: tplGeneralEs,
+                    },
+                    logistics: {
+                      ...inventory.config.logistics,
+                      shippingTitleEs,
+                      shippingBodyEs,
+                      paymentsTitleEs,
+                      paymentsSummaryEs,
+                      paymentsSummaryEn,
+                    },
+                  },
+                });
+                setSettingsSavedMsg('✓ Variables guardadas y aplicadas en vivo.');
+                window.setTimeout(() => setSettingsSavedMsg(''), 4000);
+              }}
+            >
+              <div className="admin-card-head">
+                <div>
+                  <span className="mono admin-step-tag">
+                    EDITOR DE VARIABLES (WHATSAPP, PAGOS, PRECIOS Y MENSAJES)
+                  </span>
+                  <h2 className="admin-card-title">Configuración comercial del sitio</h2>
+                </div>
+              </div>
+
+              <div className="admin-form-grid">
+                <div className="admin-field">
+                  <label htmlFor="cfg-wa-phone" className="mono admin-label">
+                    Teléfono WhatsApp Business (sin +)
+                  </label>
+                  <input
+                    id="cfg-wa-phone"
+                    type="text"
+                    className="admin-input mono"
+                    value={whatsappPhone}
+                    onChange={(e) => setWhatsappPhone(e.target.value)}
+                    placeholder="593982873007"
+                  />
+                </div>
+
+                <div className="admin-field">
+                  <label htmlFor="cfg-price-g" className="mono admin-label">
+                    Tarifa base por defecto ($ USD por gramo — ej: 0.10 = $100/kg)
+                  </label>
+                  <input
+                    id="cfg-price-g"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    className="admin-input mono"
+                    value={pricePerGram}
+                    onChange={(e) => setPricePerGram(e.target.value)}
+                  />
+                </div>
+
+                <div className="admin-field">
+                  <label htmlFor="cfg-b2b-discount" className="mono admin-label">
+                    Descuento B2B (%)
+                  </label>
+                  <input
+                    id="cfg-b2b-discount"
+                    type="number"
+                    min="1"
+                    max="90"
+                    className="admin-input mono"
+                    value={b2bDiscount}
+                    onChange={(e) => setB2bDiscount(e.target.value)}
+                  />
+                </div>
+
+                <div className="admin-field">
+                  <label htmlFor="cfg-b2b-min" className="mono admin-label">
+                    Pedido mínimo B2B (kg / mes)
+                  </label>
+                  <input
+                    id="cfg-b2b-min"
+                    type="number"
+                    min="1"
+                    className="admin-input mono"
+                    value={b2bMinKg}
+                    onChange={(e) => setB2bMinKg(e.target.value)}
+                  />
+                </div>
+
+                <div className="admin-field admin-field-full">
+                  <label htmlFor="cfg-sheets-url" className="mono admin-label">
+                    Google Sheets CSV URL (opcional para sincronizar stock externo)
+                  </label>
+                  <input
+                    id="cfg-sheets-url"
+                    type="url"
+                    className="admin-input mono"
+                    value={sheetsUrl}
+                    onChange={(e) => setSheetsUrl(e.target.value)}
+                    placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv"
+                  />
+                </div>
+
+                <div className="admin-field admin-field-full">
+                  <label htmlFor="cfg-tpl-block-es" className="mono admin-label">
+                    Mensaje WhatsApp al reservar bloque (ES) — Variables: {'{blockId}'},{' '}
+                    {'{weight_g}'}, {'{price}'}, {'{lotId}'}, {'{lotTitle}'}
+                  </label>
+                  <textarea
+                    id="cfg-tpl-block-es"
+                    rows={2}
+                    className="admin-input"
+                    value={tplBlockEs}
+                    onChange={(e) => setTplBlockEs(e.target.value)}
+                  />
+                </div>
+
+                <div className="admin-field admin-field-full">
+                  <label htmlFor="cfg-tpl-block-en" className="mono admin-label">
+                    Mensaje WhatsApp al reservar bloque (EN)
+                  </label>
+                  <textarea
+                    id="cfg-tpl-block-en"
+                    rows={2}
+                    className="admin-input"
+                    value={tplBlockEn}
+                    onChange={(e) => setTplBlockEn(e.target.value)}
+                  />
+                </div>
+
+                <div className="admin-field">
+                  <label htmlFor="cfg-tpl-b2b-es" className="mono admin-label">
+                    Mensaje WhatsApp B2B (ES) — {'{b2bDiscount}'}, {'{b2bMin}'}
+                  </label>
+                  <textarea
+                    id="cfg-tpl-b2b-es"
+                    rows={2}
+                    className="admin-input"
+                    value={tplB2bEs}
+                    onChange={(e) => setTplB2bEs(e.target.value)}
+                  />
+                </div>
+
+                <div className="admin-field">
+                  <label htmlFor="cfg-tpl-gen-es" className="mono admin-label">
+                    Mensaje WhatsApp general (Header / Footer, ES)
+                  </label>
+                  <textarea
+                    id="cfg-tpl-gen-es"
+                    rows={2}
+                    className="admin-input"
+                    value={tplGeneralEs}
+                    onChange={(e) => setTplGeneralEs(e.target.value)}
+                  />
+                </div>
+
+                <div className="admin-field">
+                  <label htmlFor="cfg-ship-title" className="mono admin-label">
+                    Título de envío (ES)
+                  </label>
+                  <input
+                    id="cfg-ship-title"
+                    type="text"
+                    className="admin-input"
+                    value={shippingTitleEs}
+                    onChange={(e) => setShippingTitleEs(e.target.value)}
+                  />
+                </div>
+
+                <div className="admin-field">
+                  <label htmlFor="cfg-pay-title" className="mono admin-label">
+                    Título de pagos (ES)
+                  </label>
+                  <input
+                    id="cfg-pay-title"
+                    type="text"
+                    className="admin-input"
+                    value={paymentsTitleEs}
+                    onChange={(e) => setPaymentsTitleEs(e.target.value)}
+                  />
+                </div>
+
+                <div className="admin-field">
+                  <label htmlFor="cfg-ship-body" className="mono admin-label">
+                    Condiciones de envío Servientrega (ES)
+                  </label>
+                  <textarea
+                    id="cfg-ship-body"
+                    rows={2}
+                    className="admin-input"
+                    value={shippingBodyEs}
+                    onChange={(e) => setShippingBodyEs(e.target.value)}
+                  />
+                </div>
+
+                <div className="admin-field">
+                  <label htmlFor="cfg-pay-summary-es" className="mono admin-label">
+                    Tipos de pago aceptados (ES)
+                  </label>
+                  <textarea
+                    id="cfg-pay-summary-es"
+                    rows={2}
+                    className="admin-input"
+                    value={paymentsSummaryEs}
+                    onChange={(e) => setPaymentsSummaryEs(e.target.value)}
+                  />
+                </div>
+
+                <div className="admin-field admin-field-full">
+                  <label htmlFor="cfg-pay-summary-en" className="mono admin-label">
+                    Tipos de pago aceptados (EN)
+                  </label>
+                  <input
+                    id="cfg-pay-summary-en"
+                    type="text"
+                    className="admin-input"
+                    value={paymentsSummaryEn}
+                    onChange={(e) => setPaymentsSummaryEn(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="admin-form-footer">
+                <button type="submit" className="btn btn-primary">
+                  Guardar variables del sitio
+                </button>
+                {settingsSavedMsg && (
+                  <span className="admin-feedback mono">{settingsSavedMsg}</span>
+                )}
+              </div>
+            </form>
           </div>
-        </div>
-        {/* SECTION 3: Editor de Variables (WhatsApp, Precios, Mensajes, Pagos, Sheets) */}
-        <form
-          className="admin-card"
-          style={{ marginTop: '28px' }}
-          onSubmit={(e) => {
-            e.preventDefault();
-            const parsedGram = Number.parseFloat(pricePerGram);
-            const parsedDiscount = Number.parseFloat(b2bDiscount);
-            const parsedMin = Number.parseFloat(b2bMinKg);
-
-            onSaveInventory({
-              ...inventory,
-              config: {
-                ...inventory.config,
-                whatsappPhone: whatsappPhone.replace(/[^\d]/g, '') || '593982873007',
-                pricePerGramUsd:
-                  Number.isFinite(parsedGram) && parsedGram > 0 ? parsedGram : 0.1,
-                b2bDiscountPercent:
-                  Number.isFinite(parsedDiscount) && parsedDiscount > 0 ? parsedDiscount : 40,
-                b2bMinKgPerMonth:
-                  Number.isFinite(parsedMin) && parsedMin > 0 ? parsedMin : 3,
-                googleSheetsCsvUrl: sheetsUrl.trim(),
-                whatsappTemplates: {
-                  ...inventory.config.whatsappTemplates,
-                  blockEs: tplBlockEs,
-                  blockEn: tplBlockEn,
-                  b2bEs: tplB2bEs,
-                  generalEs: tplGeneralEs,
-                },
-                logistics: {
-                  ...inventory.config.logistics,
-                  shippingTitleEs,
-                  shippingBodyEs,
-                  paymentsTitleEs,
-                  paymentsSummaryEs,
-                  paymentsSummaryEn,
-                },
-              },
-            });
-            setSettingsSavedMsg('✓ Variables guardadas y aplicadas en vivo.');
-            window.setTimeout(() => setSettingsSavedMsg(''), 4000);
-          }}
-        >
-          <div className="admin-card-head">
-            <div>
-              <span className="mono admin-step-tag">
-                03 // EDITOR DE VARIABLES (WHATSAPP, PAGOS, PRECIOS Y MENSAJES)
-              </span>
-              <h2 className="admin-card-title">Configuración comercial del sitio</h2>
-            </div>
-          </div>
-
-          <div className="admin-form-grid">
-            <div className="admin-field">
-              <label htmlFor="cfg-wa-phone" className="mono admin-label">
-                Teléfono WhatsApp Business (sin +)
-              </label>
-              <input
-                id="cfg-wa-phone"
-                type="text"
-                className="admin-input mono"
-                value={whatsappPhone}
-                onChange={(e) => setWhatsappPhone(e.target.value)}
-                placeholder="593982873007"
-              />
-            </div>
-
-            <div className="admin-field">
-              <label htmlFor="cfg-price-g" className="mono admin-label">
-                Tarifa base por defecto ($ USD por gramo — ej: 0.10 = $100/kg)
-              </label>
-              <input
-                id="cfg-price-g"
-                type="number"
-                step="0.01"
-                min="0.01"
-                className="admin-input mono"
-                value={pricePerGram}
-                onChange={(e) => setPricePerGram(e.target.value)}
-              />
-            </div>
-
-            <div className="admin-field">
-              <label htmlFor="cfg-b2b-discount" className="mono admin-label">
-                Descuento B2B (%)
-              </label>
-              <input
-                id="cfg-b2b-discount"
-                type="number"
-                min="1"
-                max="90"
-                className="admin-input mono"
-                value={b2bDiscount}
-                onChange={(e) => setB2bDiscount(e.target.value)}
-              />
-            </div>
-
-            <div className="admin-field">
-              <label htmlFor="cfg-b2b-min" className="mono admin-label">
-                Pedido mínimo B2B (kg / mes)
-              </label>
-              <input
-                id="cfg-b2b-min"
-                type="number"
-                min="1"
-                className="admin-input mono"
-                value={b2bMinKg}
-                onChange={(e) => setB2bMinKg(e.target.value)}
-              />
-            </div>
-
-            <div className="admin-field admin-field-full">
-              <label htmlFor="cfg-sheets-url" className="mono admin-label">
-                Google Sheets CSV URL (opcional para sincronizar stock externo)
-              </label>
-              <input
-                id="cfg-sheets-url"
-                type="url"
-                className="admin-input mono"
-                value={sheetsUrl}
-                onChange={(e) => setSheetsUrl(e.target.value)}
-                placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv"
-              />
-            </div>
-
-            <div className="admin-field admin-field-full">
-              <label htmlFor="cfg-tpl-block-es" className="mono admin-label">
-                Mensaje WhatsApp al reservar bloque (ES) — Variables: {'{blockId}'}, {'{weight_g}'},{' '}
-                {'{price}'}, {'{lotId}'}, {'{lotTitle}'}
-              </label>
-              <textarea
-                id="cfg-tpl-block-es"
-                rows={2}
-                className="admin-input"
-                value={tplBlockEs}
-                onChange={(e) => setTplBlockEs(e.target.value)}
-              />
-            </div>
-
-            <div className="admin-field admin-field-full">
-              <label htmlFor="cfg-tpl-block-en" className="mono admin-label">
-                Mensaje WhatsApp al reservar bloque (EN)
-              </label>
-              <textarea
-                id="cfg-tpl-block-en"
-                rows={2}
-                className="admin-input"
-                value={tplBlockEn}
-                onChange={(e) => setTplBlockEn(e.target.value)}
-              />
-            </div>
-
-            <div className="admin-field">
-              <label htmlFor="cfg-tpl-b2b-es" className="mono admin-label">
-                Mensaje WhatsApp B2B (ES) — {'{b2bDiscount}'}, {'{b2bMin}'}
-              </label>
-              <textarea
-                id="cfg-tpl-b2b-es"
-                rows={2}
-                className="admin-input"
-                value={tplB2bEs}
-                onChange={(e) => setTplB2bEs(e.target.value)}
-              />
-            </div>
-
-            <div className="admin-field">
-              <label htmlFor="cfg-tpl-gen-es" className="mono admin-label">
-                Mensaje WhatsApp general (Header / Footer, ES)
-              </label>
-              <textarea
-                id="cfg-tpl-gen-es"
-                rows={2}
-                className="admin-input"
-                value={tplGeneralEs}
-                onChange={(e) => setTplGeneralEs(e.target.value)}
-              />
-            </div>
-
-            <div className="admin-field">
-              <label htmlFor="cfg-ship-title" className="mono admin-label">
-                Título de envío (ES)
-              </label>
-              <input
-                id="cfg-ship-title"
-                type="text"
-                className="admin-input"
-                value={shippingTitleEs}
-                onChange={(e) => setShippingTitleEs(e.target.value)}
-              />
-            </div>
-
-            <div className="admin-field">
-              <label htmlFor="cfg-pay-title" className="mono admin-label">
-                Título de pagos (ES)
-              </label>
-              <input
-                id="cfg-pay-title"
-                type="text"
-                className="admin-input"
-                value={paymentsTitleEs}
-                onChange={(e) => setPaymentsTitleEs(e.target.value)}
-              />
-            </div>
-
-            <div className="admin-field">
-              <label htmlFor="cfg-ship-body" className="mono admin-label">
-                Condiciones de envío Servientrega (ES)
-              </label>
-              <textarea
-                id="cfg-ship-body"
-                rows={2}
-                className="admin-input"
-                value={shippingBodyEs}
-                onChange={(e) => setShippingBodyEs(e.target.value)}
-              />
-            </div>
-
-            <div className="admin-field">
-              <label htmlFor="cfg-pay-summary-es" className="mono admin-label">
-                Tipos de pago aceptados (ES)
-              </label>
-              <textarea
-                id="cfg-pay-summary-es"
-                rows={2}
-                className="admin-input"
-                value={paymentsSummaryEs}
-                onChange={(e) => setPaymentsSummaryEs(e.target.value)}
-              />
-            </div>
-
-            <div className="admin-field admin-field-full">
-              <label htmlFor="cfg-pay-summary-en" className="mono admin-label">
-                Tipos de pago aceptados (EN)
-              </label>
-              <input
-                id="cfg-pay-summary-en"
-                type="text"
-                className="admin-input"
-                value={paymentsSummaryEn}
-                onChange={(e) => setPaymentsSummaryEn(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="admin-form-footer">
-            <button type="submit" className="btn btn-primary">
-              Guardar variables del sitio
-            </button>
-            {settingsSavedMsg && <span className="admin-feedback mono">{settingsSavedMsg}</span>}
-          </div>
-        </form>
+        )}
       </div>
+
+      {/* Fixed Mobile Bottom Navigation Bar (visible on phones < 768px) */}
+      <nav className="office-mobile-dock" aria-label="Navegación móvil de oficina">
+        <button
+          type="button"
+          className={`office-dock-btn ${activeTab === 'resumen' ? 'is-active' : ''}`}
+          onClick={() => handleSelectTab('resumen')}
+        >
+          <span className="office-dock-icon" aria-hidden="true">
+            📊
+          </span>
+          <span className="office-dock-label mono">Resumen</span>
+          {businessSummary.lotsMissingCost > 0 && (
+            <span className="office-dock-dot is-warn" aria-hidden="true" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          className={`office-dock-btn ${activeTab === 'stock' ? 'is-active' : ''}`}
+          onClick={() => handleSelectTab('stock')}
+        >
+          <span className="office-dock-icon" aria-hidden="true">
+            📦
+          </span>
+          <span className="office-dock-label mono">Stock</span>
+          <span className="office-dock-count mono">{businessSummary.availableBlocks}</span>
+        </button>
+
+        <button
+          type="button"
+          className={`office-dock-btn ${activeTab === 'marketing' ? 'is-active' : ''}`}
+          onClick={() => handleSelectTab('marketing')}
+        >
+          <span className="office-dock-icon" aria-hidden="true">
+            📲
+          </span>
+          <span className="office-dock-label mono">WA</span>
+        </button>
+
+        <button
+          type="button"
+          className={`office-dock-btn ${activeTab === 'produccion' ? 'is-active' : ''}`}
+          onClick={() => handleSelectTab('produccion')}
+        >
+          <span className="office-dock-icon" aria-hidden="true">
+            🏭
+          </span>
+          <span className="office-dock-label mono">+ Lote</span>
+        </button>
+
+        <button
+          type="button"
+          className={`office-dock-btn ${activeTab === 'ajustes' ? 'is-active' : ''}`}
+          onClick={() => handleSelectTab('ajustes')}
+        >
+          <span className="office-dock-icon" aria-hidden="true">
+            ⚙️
+          </span>
+          <span className="office-dock-label mono">Ajustes</span>
+        </button>
+      </nav>
+
+      {previewLot && (
+        <LotWhatsAppCardModal
+          lot={previewLot}
+          config={inventory.config}
+          onClose={() => setWaPreviewLotId('')}
+        />
+      )}
+
+      {dailyStatusOpen && (
+        <DailyStatusModal
+          config={inventory.config}
+          lots={inventory.lots}
+          onClose={() => setDailyStatusOpen(false)}
+        />
+      )}
     </section>
   );
 }
