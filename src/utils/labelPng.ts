@@ -3,6 +3,27 @@ import type { InventoryBlock, InventoryConfig, InventoryLot } from '../types/inv
 import { resolveLotCategory } from './lotCategories';
 import { formatBlockPrice, resolveLotPricePerGram } from './whatsapp';
 
+const LABEL_FONT_DISPLAY = '"Montserrat", "IBM Plex Sans", -apple-system, sans-serif';
+const LABEL_FONT_BODY = '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+const LABEL_FONT_MONO = '"IBM Plex Mono", ui-monospace, monospace';
+
+async function ensureLabelFontsLoaded(): Promise<void> {
+  if (typeof document === 'undefined' || !('fonts' in document)) return;
+  try {
+    await Promise.all([
+      document.fonts.load('800 132px "Montserrat"'),
+      document.fonts.load('800 54px "Montserrat"'),
+      document.fonts.load('700 28px "Montserrat"'),
+      document.fonts.load('600 28px "IBM Plex Sans"'),
+      document.fonts.load('500 28px "IBM Plex Sans"'),
+      document.fonts.load('700 26px "IBM Plex Mono"'),
+    ]);
+    await document.fonts.ready;
+  } catch {
+    // Proceed with available fonts
+  }
+}
+
 function buildTraceUrl(lotId: string, blockId: string): string {
   const origin =
     typeof window !== 'undefined' && window.location.hostname !== 'localhost'
@@ -45,8 +66,11 @@ function wrapTextLines(
   }
 
   if (lines.length === maxLines && words.join(' ') !== lines.join(' ')) {
-    const last = lines[maxLines - 1] || '';
-    lines[maxLines - 1] = last.length > 3 ? `${last.slice(0, -3).trim()}…` : `${last}…`;
+    let last = lines[maxLines - 1] || '';
+    while (last.length > 3 && ctx.measureText(`${last}…`).width > maxWidth) {
+      last = last.slice(0, -1).trimEnd();
+    }
+    lines[maxLines - 1] = `${last}…`;
   }
 
   return lines;
@@ -57,8 +81,10 @@ export async function downloadBlockLabelPng(
   block: InventoryBlock,
   config: Pick<InventoryConfig, 'pricePerGramUsd'>,
 ): Promise<void> {
+  await ensureLabelFontsLoaded();
+
   const size = 1200; // 10x10 cm @ ~300 DPI
-  const pad = 56;
+  const pad = 54;
   const innerW = size - pad * 2;
 
   const canvas = document.createElement('canvas');
@@ -86,46 +112,46 @@ export async function downloadBlockLabelPng(
 
   // Top category accent bar
   ctx.fillStyle = category.accent;
-  ctx.fillRect(10, 10, size - 20, 14);
+  ctx.fillRect(10, 10, size - 20, 16);
 
   // Header band
-  let y = pad + 18;
+  let y = pad + 20;
   ctx.fillStyle = '#3B0764';
-  ctx.font = '800 54px "Syne", "Montserrat", sans-serif';
-  ctx.fillText('ORO PÚRPURA', pad, y + 42);
+  ctx.font = `800 58px ${LABEL_FONT_DISPLAY}`;
+  ctx.fillText('ORO PÚRPURA', pad, y + 46);
 
   ctx.fillStyle = '#524D5C';
-  ctx.font = '600 22px "IBM Plex Mono", monospace';
-  ctx.fillText('ORIGEN 5300 • ZAMORA, ECUADOR', pad, y + 76);
+  ctx.font = `600 25px ${LABEL_FONT_BODY}`;
+  ctx.fillText('ORIGEN 5300 · ZAMORA, ECUADOR', pad, y + 84);
 
   // Right lot/block badge
-  const badgeW = 280;
-  const badgeH = 92;
+  const badgeW = 290;
+  const badgeH = 98;
   const badgeX = size - pad - badgeW;
   ctx.fillStyle = '#121016';
   ctx.fillRect(badgeX, y - 4, badgeW, badgeH);
 
   ctx.fillStyle = '#F4F2F7';
-  ctx.font = '700 26px "IBM Plex Mono", monospace';
+  ctx.font = `700 28px ${LABEL_FONT_MONO}`;
   ctx.textAlign = 'right';
-  ctx.fillText(lot.lotId, size - pad - 18, y + 32);
+  ctx.fillText(lot.lotId, size - pad - 20, y + 36);
   ctx.fillStyle = '#E9D5FF';
-  ctx.font = '700 24px "IBM Plex Mono", monospace';
-  ctx.fillText(block.blockId, size - pad - 18, y + 68);
+  ctx.font = `700 27px ${LABEL_FONT_MONO}`;
+  ctx.fillText(block.blockId, size - pad - 20, y + 74);
   ctx.textAlign = 'left';
 
   // Category pill
-  y += 108;
+  y += 112;
   const catText = `${category.stars} ${category.name.es.toUpperCase()}`;
-  ctx.font = '700 22px "IBM Plex Mono", monospace';
-  const catPillW = Math.min(innerW, ctx.measureText(catText).width + 36);
+  ctx.font = `700 25px ${LABEL_FONT_DISPLAY}`;
+  const catPillW = Math.min(innerW, ctx.measureText(catText).width + 44);
   ctx.fillStyle = category.accent;
-  ctx.fillRect(pad, y, catPillW, 40);
+  ctx.fillRect(pad, y, catPillW, 46);
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillText(catText, pad + 18, y + 27);
+  ctx.fillText(catText, pad + 22, y + 32);
 
   // Divider
-  y += 58;
+  y += 66;
   ctx.strokeStyle = '#121016';
   ctx.lineWidth = 4;
   ctx.beginPath();
@@ -135,31 +161,31 @@ export async function downloadBlockLabelPng(
 
   // Middle grid: Weight/Price on left, QR on right
   y += 34;
-  const qrSize = 310;
+  const qrSize = 316;
   const qrX = size - pad - qrSize;
   const qrY = y + 4;
 
   ctx.fillStyle = '#524D5C';
-  ctx.font = '700 22px "IBM Plex Mono", monospace';
-  ctx.fillText('PESO NETO REAL', pad, y + 22);
+  ctx.font = `700 25px ${LABEL_FONT_DISPLAY}`;
+  ctx.fillText('PESO NETO REAL', pad, y + 26);
 
   ctx.fillStyle = '#121016';
-  ctx.font = '800 132px "Syne", sans-serif';
+  ctx.font = `800 138px ${LABEL_FONT_DISPLAY}`;
   const weightStr = `${block.weight_g}`;
-  ctx.fillText(weightStr, pad, y + 148);
+  ctx.fillText(weightStr, pad, y + 158);
   const weightWidth = ctx.measureText(weightStr).width;
 
   ctx.fillStyle = '#3B0764';
-  ctx.font = '800 68px "Syne", sans-serif';
-  ctx.fillText('g', pad + weightWidth + 14, y + 148);
+  ctx.font = `800 72px ${LABEL_FONT_DISPLAY}`;
+  ctx.fillText('g', pad + weightWidth + 14, y + 158);
 
   ctx.fillStyle = '#3B0764';
-  ctx.font = '700 44px "IBM Plex Mono", monospace';
-  ctx.fillText(`${priceFormatted} USD`, pad, y + 218);
+  ctx.font = `800 50px ${LABEL_FONT_DISPLAY}`;
+  ctx.fillText(`${priceFormatted} USD`, pad, y + 230);
 
   ctx.fillStyle = '#065F46';
-  ctx.font = '700 22px "IBM Plex Mono", monospace';
-  ctx.fillText('0% FERMENTACIÓN • 0% TUESTE', pad, y + 266);
+  ctx.font = `700 24px ${LABEL_FONT_DISPLAY}`;
+  ctx.fillText('0% FERMENTACIÓN · 0% TUESTE', pad, y + 282);
 
   // Render QR onto offscreen canvas and draw
   const qrCanvas = document.createElement('canvas');
@@ -177,39 +203,39 @@ export async function downloadBlockLabelPng(
   ctx.strokeRect(qrX, qrY, qrSize, qrSize);
 
   ctx.fillStyle = '#121016';
-  ctx.font = '700 19px "IBM Plex Mono", monospace';
+  ctx.font = `700 25px ${LABEL_FONT_DISPLAY}`;
   ctx.textAlign = 'center';
-  ctx.fillText('ESCANEAR TRAZABILIDAD', qrX + qrSize / 2, qrY + qrSize + 28);
+  ctx.fillText('ESCANEAR TRAZABILIDAD', qrX + qrSize / 2, qrY + qrSize + 34);
   ctx.textAlign = 'left';
 
   // Divider below middle grid
-  y += 364;
+  y += 378;
   ctx.strokeStyle = 'rgba(18, 16, 22, 0.28)';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.moveTo(pad, y);
   ctx.lineTo(size - pad, y);
   ctx.stroke();
 
   // Formula box
-  y += 32;
+  y += 38;
   ctx.fillStyle = '#524D5C';
-  ctx.font = '700 21px "IBM Plex Mono", monospace';
+  ctx.font = `700 27px ${LABEL_FONT_DISPLAY}`;
   ctx.fillText('INGREDIENTES / FÓRMULA:', pad, y);
 
-  y += 34;
+  y += 42;
   ctx.fillStyle = '#121016';
-  ctx.font = '500 25px "IBM Plex Sans", sans-serif';
+  ctx.font = `500 32px ${LABEL_FONT_BODY}`;
   const formulaLines = wrapTextLines(ctx, lot.formula.es, innerW, 4);
   for (const line of formulaLines) {
     ctx.fillText(line, pad, y);
-    y += 34;
+    y += 42;
   }
 
   // Divider above footer
-  const footerTop = size - pad - 150;
+  const footerTop = size - pad - 174;
   ctx.strokeStyle = 'rgba(18, 16, 22, 0.28)';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.moveTo(pad, footerTop);
   ctx.lineTo(size - pad, footerTop);
@@ -217,22 +243,22 @@ export async function downloadBlockLabelPng(
 
   // Footer lines
   const drawFooterLine = (label: string, value: string, lineY: number) => {
-    ctx.font = '700 21px "IBM Plex Mono", monospace';
+    ctx.font = `700 27px ${LABEL_FONT_DISPLAY}`;
     ctx.fillStyle = '#3B0764';
     ctx.fillText(label, pad, lineY);
     const labelW = ctx.measureText(`${label} `).width;
-    ctx.font = '500 21px "IBM Plex Mono", monospace';
+    ctx.font = `500 27px ${LABEL_FONT_BODY}`;
     ctx.fillStyle = '#121016';
     const [fit] = wrapTextLines(ctx, value, innerW - labelW, 1);
     if (fit) ctx.fillText(fit, pad + labelW, lineY);
   };
 
-  drawFooterLine('ORIGEN:', originLabel, footerTop + 38);
-  drawFooterLine('LOTE INCA TRAIL:', `${rawBatchCode} • ${harvestLabel}`, footerTop + 76);
+  drawFooterLine('ORIGEN:', originLabel, footerTop + 44);
+  drawFooterLine('LOTE:', `${rawBatchCode} · ${harvestLabel}`, footerTop + 92);
   drawFooterLine(
     'USO:',
-    'Partir trozos (2 cdas. / 20 g en 180 ml agua 72–75 °C)',
-    footerTop + 114,
+    '2 cdas. (20 g) en 180 ml agua caliente 72–75 °C',
+    footerTop + 140,
   );
 
   const blob = await new Promise<Blob | null>((resolve) =>

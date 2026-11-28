@@ -41,13 +41,17 @@ interface CategoryCanvasTheme {
   pillText: string;
 }
 
+const FONT_DISPLAY = '"Montserrat", "IBM Plex Sans", -apple-system, sans-serif';
+const FONT_BODY = '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+const FONT_MONO = '"IBM Plex Mono", ui-monospace, monospace';
+
 const CATEGORY_THEMES: Record<LotCategoryId, CategoryCanvasTheme> = {
   clasico: {
     stops: ['#2D0B4E', '#5B21B6', '#7C3AED'],
     solid: '#5B21B6',
     priceInk: '#3B0764',
-    softFill: 'rgba(91, 33, 182, 0.08)',
-    softBorder: 'rgba(91, 33, 182, 0.28)',
+    softFill: 'rgba(91, 33, 182, 0.09)',
+    softBorder: 'rgba(91, 33, 182, 0.30)',
     pillText: '#3B0764',
   },
   seleccion: {
@@ -55,26 +59,45 @@ const CATEGORY_THEMES: Record<LotCategoryId, CategoryCanvasTheme> = {
     solid: '#0F766E',
     priceInk: '#064E3B',
     softFill: 'rgba(15, 118, 110, 0.09)',
-    softBorder: 'rgba(15, 118, 110, 0.30)',
+    softBorder: 'rgba(15, 118, 110, 0.32)',
     pillText: '#065F46',
   },
   reserva: {
     stops: ['#4C0519', '#9F1239', '#D97706'],
     solid: '#9F1239',
     priceInk: '#881337',
-    softFill: 'rgba(159, 18, 57, 0.08)',
-    softBorder: 'rgba(159, 18, 57, 0.28)',
+    softFill: 'rgba(159, 18, 57, 0.09)',
+    softBorder: 'rgba(159, 18, 57, 0.30)',
     pillText: '#881337',
   },
   edicion: {
     stops: ['#1E1B4B', '#854D0E', '#CA8A04'],
     solid: '#854D0E',
     priceInk: '#713F12',
-    softFill: 'rgba(161, 98, 7, 0.10)',
-    softBorder: 'rgba(161, 98, 7, 0.32)',
+    softFill: 'rgba(161, 98, 7, 0.11)',
+    softBorder: 'rgba(161, 98, 7, 0.34)',
     pillText: '#713F12',
   },
 };
+
+async function ensureCanvasFontsLoaded(): Promise<void> {
+  if (typeof document === 'undefined' || !('fonts' in document)) return;
+  try {
+    await Promise.all([
+      document.fonts.load('800 52px "Montserrat"'),
+      document.fonts.load('700 30px "Montserrat"'),
+      document.fonts.load('600 26px "Montserrat"'),
+      document.fonts.load('700 28px "IBM Plex Sans"'),
+      document.fonts.load('600 28px "IBM Plex Sans"'),
+      document.fonts.load('500 26px "IBM Plex Sans"'),
+      document.fonts.load('700 28px "IBM Plex Mono"'),
+      document.fonts.load('600 24px "IBM Plex Mono"'),
+    ]);
+    await document.fonts.ready;
+  } catch {
+    // Proceed with fallback fonts
+  }
+}
 
 function createCategoryGradient(
   ctx: CanvasRenderingContext2D,
@@ -106,34 +129,8 @@ function formatWhatsAppPhoneDisplay(rawPhone?: string): string {
 
 function formatCurrentDateStamp(lang: Lang): string {
   const now = new Date();
-  const monthsEs = [
-    'ENE',
-    'FEB',
-    'MAR',
-    'ABR',
-    'MAY',
-    'JUN',
-    'JUL',
-    'AGO',
-    'SEP',
-    'OCT',
-    'NOV',
-    'DIC',
-  ];
-  const monthsEn = [
-    'JAN',
-    'FEB',
-    'MAR',
-    'APR',
-    'MAY',
-    'JUN',
-    'JUL',
-    'AUG',
-    'SEP',
-    'OCT',
-    'NOV',
-    'DEC',
-  ];
+  const monthsEs = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+  const monthsEn = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
   const day = String(now.getDate()).padStart(2, '0');
   const month = (lang === 'es' ? monthsEs : monthsEn)[now.getMonth()];
   return `${day} ${month} ${now.getFullYear()}`;
@@ -216,7 +213,8 @@ async function loadCanvasSafeImage(
 
   for (const url of candidates) {
     if (!url) continue;
-    const isExternal = /^https?:\/\//i.test(url) &&
+    const isExternal =
+      /^https?:\/\//i.test(url) &&
       (typeof window === 'undefined' || !url.startsWith(window.location.origin));
 
     try {
@@ -385,9 +383,9 @@ function formatPerGramRate(pricePerGram: number): string {
   const rounded3 = Math.round(pricePerGram * 1000) / 1000;
   const rounded2 = Math.round(pricePerGram * 100) / 100;
   if (Math.abs(rounded3 - rounded2) > 0.0001) {
-    return `$${rounded3.toFixed(3)}/G`;
+    return `$${rounded3.toFixed(3)}/g`;
   }
-  return `$${rounded2.toFixed(2)}/G`;
+  return `$${rounded2.toFixed(2)}/g`;
 }
 
 function drawDiagonalHatch(
@@ -403,8 +401,8 @@ function drawDiagonalHatch(
   ctx.rect(x, y, w, h);
   ctx.clip();
   ctx.strokeStyle = strokeStyle;
-  ctx.lineWidth = 1.5;
-  const step = 8;
+  ctx.lineWidth = 1.8;
+  const step = 9;
   for (let offset = -h; offset < w + h; offset += step) {
     ctx.beginPath();
     ctx.moveTo(x + offset, y + h);
@@ -500,13 +498,7 @@ export async function renderLotWhatsAppCanvas(
   const lang: Lang = options.lang ?? 'es';
   const isEs = lang === 'es';
 
-  if (typeof document !== 'undefined' && 'fonts' in document) {
-    try {
-      await document.fonts.ready;
-    } catch {
-      // Proceed with available fonts
-    }
-  }
+  await ensureCanvasFontsLoaded();
 
   const category = resolveLotCategory(lot, config);
   const theme = CATEGORY_THEMES[category.id];
@@ -526,28 +518,36 @@ export async function renderLotWhatsAppCanvas(
       ? formatBlockPrice(availableBlocks[0].weight_g, pricePerGram)
       : null;
 
+  // High-legibility mobile geometry (minimum small text >= 22–26px on 1080px canvas)
   const W = 1080;
-  const PAD = 48;
-  const INNER_W = W - PAD * 2; // 984
-  const FOOTER_H = 208;
-  const BLOCKS_START_Y = 996;
+  const PAD = 38;
+  const INNER_W = W - PAD * 2; // 1004
+  const HERO_Y = 138;
+  const HERO_H = 446;
+  const PANEL_Y = HERO_Y + HERO_H + 20; // 604
+  const PANEL_H = 318;
+  const LIST_HEAD_Y = PANEL_Y + PANEL_H + 56; // 978
+  const BLOCKS_START_Y = LIST_HEAD_Y + 34; // 1012
+  const FOOTER_H = 250;
 
-  const useTwoCol = availableBlocks.length >= 7;
+  const useTwoCol = availableBlocks.length >= 6;
   let blocksAreaHeight = 0;
-  let singleRowH = 92;
-  let singleRowGap = 12;
+  let singleRowH = 122;
+  let singleRowGap = 14;
+  const twoColCardH = 126;
+  const twoColRowGap = 14;
 
   if (availableBlocks.length === 0) {
-    blocksAreaHeight = 220;
+    blocksAreaHeight = 240;
   } else if (!useTwoCol) {
     if (availableBlocks.length <= 3) {
-      singleRowH = 104;
+      singleRowH = 124;
       singleRowGap = 16;
     } else if (availableBlocks.length === 4) {
-      singleRowH = 96;
+      singleRowH = 116;
       singleRowGap = 14;
     } else {
-      singleRowH = 88;
+      singleRowH = 110;
       singleRowGap = 12;
     }
     blocksAreaHeight =
@@ -555,25 +555,21 @@ export async function renderLotWhatsAppCanvas(
       Math.max(0, availableBlocks.length - 1) * singleRowGap;
   } else {
     const gridRows = Math.ceil(availableBlocks.length / 2);
-    const cardH = 96;
-    const cardGap = 12;
-    blocksAreaHeight = gridRows * cardH + Math.max(0, gridRows - 1) * cardGap;
+    blocksAreaHeight = gridRows * twoColCardH + Math.max(0, gridRows - 1) * twoColRowGap;
   }
 
-  const summaryBarH = availableBlocks.length > 0 ? 54 : 0;
+  const summaryBarH = availableBlocks.length > 0 ? 66 : 0;
   const summaryTop = BLOCKS_START_Y + blocksAreaHeight + (availableBlocks.length > 0 ? 16 : 0);
   const afterSummaryY = summaryTop + summaryBarH;
 
-  // Include a clean Formula + Preparation Ritual card whenever there's natural vertical room
+  // Always show Ritual & Formula card when <= 4 blocks, or when space allows cleanly
   const baseH = 1920;
-  const footerTopBase = baseH - FOOTER_H;
-  const remainingBeforeFooter = footerTopBase - afterSummaryY - 24;
-  const showRitualCard = remainingBeforeFooter >= 154;
-  const ritualCardH = showRitualCard ? Math.min(200, Math.max(154, remainingBeforeFooter - 18)) : 0;
+  const showRitualCard = availableBlocks.length > 0 && availableBlocks.length <= 4;
+  const ritualCardH = showRitualCard ? 228 : 0;
 
   const requiredContentBottom = showRitualCard
-    ? afterSummaryY + 18 + ritualCardH + 22
-    : afterSummaryY + 24;
+    ? afterSummaryY + 18 + ritualCardH + 24
+    : afterSummaryY + 26;
 
   const H = Math.max(baseH, requiredContentBottom + FOOTER_H);
 
@@ -585,7 +581,6 @@ export async function renderLotWhatsAppCanvas(
     throw new Error('No se pudo inicializar el lienzo 2D.');
   }
 
-  // Load images in parallel (lot artwork + inline brand crest + QR)
   const artworkUrl = resolveLotImageUrl(lot, config);
   const storeUrl = buildStorefrontUrl(lot.lotId);
   const qrCanvas = document.createElement('canvas');
@@ -594,7 +589,7 @@ export async function renderLotWhatsAppCanvas(
     loadCanvasSafeImage(artworkUrl, category.fallbackImage),
     loadImageElement(buildBrandCrestSvgDataUrl('#320A63')).catch(() => null),
     QRCode.toCanvas(qrCanvas, storeUrl, {
-      width: 132,
+      width: 152,
       margin: 1,
       color: {
         dark: '#121016',
@@ -603,215 +598,205 @@ export async function renderLotWhatsAppCanvas(
     }),
   ]);
 
-  // 1. Background canvas (Warm Alabaster Porcelain)
+  // 1. Background
   ctx.fillStyle = '#FAF9FC';
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle ambient category glow in top corners for depth
   const glow = ctx.createRadialGradient(W * 0.85, 60, 10, W * 0.85, 60, 420);
   glow.addColorStop(0, theme.softFill);
   glow.addColorStop(1, 'rgba(250, 249, 252, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, 420);
 
-  // Top full-width category gradient bar
   ctx.fillStyle = createCategoryGradient(ctx, theme, 0, 0, W, 14);
   ctx.fillRect(0, 0, W, 14);
 
-  // 2. Brand Masthead (y: 30..124)
+  // 2. Brand Masthead (Larger, crisp mobile labels)
   if (crestImg) {
-    ctx.drawImage(crestImg, PAD, 34, 78, 78);
+    ctx.drawImage(crestImg, PAD, 30, 86, 86);
   }
-  const brandTextX = crestImg ? PAD + 92 : PAD;
+  const brandTextX = crestImg ? PAD + 100 : PAD;
   ctx.fillStyle = '#3B0764';
-  ctx.font = '800 38px "Syne", "Montserrat", sans-serif';
+  ctx.font = `800 44px ${FONT_DISPLAY}`;
   ctx.fillText('ORO PÚRPURA', brandTextX, 74);
 
   ctx.fillStyle = '#524D5C';
-  ctx.font = '600 17px "IBM Plex Mono", monospace';
-  ctx.fillText('ORIGEN 5300 • ZAMORA, ECUADOR', brandTextX, 103);
+  ctx.font = `600 24px ${FONT_BODY}`;
+  ctx.fillText('ORIGEN 5300 · ZAMORA', brandTextX, 110);
 
-  // Live stock status pill (top right)
+  // Live stock pill (top right)
   const liveLabel =
     availableBlocks.length > 0
       ? isEs
         ? '● STOCK EN VIVO'
         : '● LIVE STOCK'
       : isEs
-        ? '● LOTE AGOTADO'
+        ? '● AGOTADO'
         : '● SOLD OUT';
-  ctx.font = '700 17px "IBM Plex Mono", monospace';
-  const liveTextW = ctx.measureText(liveLabel).width;
-  const livePillW = liveTextW + 32;
+  ctx.font = `700 24px ${FONT_DISPLAY}`;
+  const livePillW = ctx.measureText(liveLabel).width + 38;
   const livePillX = W - PAD - livePillW;
-  const livePillY = 38;
-  drawRoundedRect(ctx, livePillX, livePillY, livePillW, 36, 3);
+  const livePillY = 30;
+  drawRoundedRect(ctx, livePillX, livePillY, livePillW, 46, 5);
   ctx.fillStyle =
-    availableBlocks.length > 0 ? 'rgba(6, 95, 70, 0.11)' : 'rgba(153, 27, 27, 0.10)';
+    availableBlocks.length > 0 ? 'rgba(6, 95, 70, 0.12)' : 'rgba(153, 27, 27, 0.11)';
   ctx.fill();
   ctx.strokeStyle = availableBlocks.length > 0 ? '#065F46' : '#991B1B';
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 2;
   ctx.stroke();
 
   ctx.fillStyle = availableBlocks.length > 0 ? '#065F46' : '#991B1B';
   ctx.textAlign = 'center';
-  ctx.fillText(liveLabel, livePillX + livePillW / 2, livePillY + 24);
+  ctx.fillText(liveLabel, livePillX + livePillW / 2, livePillY + 31);
 
-  // Date stamp under status pill
   ctx.textAlign = 'right';
   ctx.fillStyle = '#524D5C';
-  ctx.font = '500 15px "IBM Plex Mono", monospace';
-  ctx.fillText(
-    `${isEs ? 'ACTUALIZADO' : 'UPDATED'} · ${formatCurrentDateStamp(lang)}`,
-    W - PAD,
-    102,
-  );
+  ctx.font = `600 22px ${FONT_MONO}`;
+  ctx.fillText(formatCurrentDateStamp(lang), W - PAD, 110);
   ctx.textAlign = 'left';
 
-  // 3. Hero Artwork Banner (y: 132..616, h = 484)
+  // 3. Hero Artwork Banner
   const heroX = PAD;
-  const heroY = 132;
   const heroW = INNER_W;
-  const heroH = 484;
 
   ctx.save();
-  drawRoundedRect(ctx, heroX, heroY, heroW, heroH, 4);
+  drawRoundedRect(ctx, heroX, HERO_Y, heroW, HERO_H, 6);
   ctx.clip();
 
   if (heroImg) {
-    drawImageCover(ctx, heroImg, heroX, heroY, heroW, heroH);
+    drawImageCover(ctx, heroImg, heroX, HERO_Y, heroW, HERO_H);
   } else {
-    ctx.fillStyle = createCategoryGradient(ctx, theme, heroX, heroY, heroX + heroW, heroY + heroH);
-    ctx.fillRect(heroX, heroY, heroW, heroH);
+    ctx.fillStyle = createCategoryGradient(ctx, theme, heroX, HERO_Y, heroX + heroW, HERO_Y + HERO_H);
+    ctx.fillRect(heroX, HERO_Y, heroW, HERO_H);
   }
 
-  // Top subtle scrim for pills legibility
-  const topScrim = ctx.createLinearGradient(0, heroY, 0, heroY + 130);
-  topScrim.addColorStop(0, 'rgba(18, 16, 22, 0.52)');
+  const topScrim = ctx.createLinearGradient(0, HERO_Y, 0, HERO_Y + 140);
+  topScrim.addColorStop(0, 'rgba(18, 16, 22, 0.58)');
   topScrim.addColorStop(1, 'rgba(18, 16, 22, 0)');
   ctx.fillStyle = topScrim;
-  ctx.fillRect(heroX, heroY, heroW, 130);
+  ctx.fillRect(heroX, HERO_Y, heroW, 140);
 
-  // Bottom dramatic editorial scrim for title & origin legibility
-  const botScrim = ctx.createLinearGradient(0, heroY + heroH * 0.42, 0, heroY + heroH);
+  const botScrim = ctx.createLinearGradient(0, HERO_Y + HERO_H * 0.34, 0, HERO_Y + HERO_H);
   botScrim.addColorStop(0, 'rgba(18, 16, 22, 0)');
-  botScrim.addColorStop(0.55, 'rgba(18, 16, 22, 0.68)');
-  botScrim.addColorStop(1, 'rgba(18, 16, 22, 0.94)');
+  botScrim.addColorStop(0.5, 'rgba(18, 16, 22, 0.75)');
+  botScrim.addColorStop(1, 'rgba(18, 16, 22, 0.96)');
   ctx.fillStyle = botScrim;
-  ctx.fillRect(heroX, heroY + heroH * 0.42, heroW, heroH * 0.58);
+  ctx.fillRect(heroX, HERO_Y + HERO_H * 0.34, heroW, HERO_H * 0.66);
 
-  // Category ribbon pill (top-left inside hero)
-  const catLabel = `${category.stars}  ${category.name[lang].toUpperCase()}  •  $${pricePerKg}/KG`;
-  ctx.font = '700 20px "IBM Plex Mono", monospace';
-  const catW = Math.min(heroW - 220, ctx.measureText(catLabel).width + 38);
-  drawRoundedRect(ctx, heroX + 24, heroY + 24, catW, 46, 3);
-  ctx.fillStyle = createCategoryGradient(ctx, theme, heroX + 24, heroY + 24, heroX + 24 + catW, heroY + 70);
+  // Category ribbon pill (top-left)
+  const catLabel = `${category.stars} ${category.name[lang].toUpperCase()} · $${pricePerKg}/kg`;
+  ctx.font = `800 25px ${FONT_DISPLAY}`;
+  const catW = Math.min(heroW - 250, ctx.measureText(catLabel).width + 44);
+  drawRoundedRect(ctx, heroX + 24, HERO_Y + 24, catW, 56, 5);
+  ctx.fillStyle = createCategoryGradient(
+    ctx,
+    theme,
+    heroX + 24,
+    HERO_Y + 24,
+    heroX + 24 + catW,
+    HERO_Y + 80,
+  );
   ctx.fill();
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillText(catLabel, heroX + 43, heroY + 54);
+  ctx.fillText(catLabel, heroX + 46, HERO_Y + 61);
 
-  // Lot ID badge (top-right inside hero)
-  ctx.font = '700 21px "IBM Plex Mono", monospace';
-  const lotBadgeW = ctx.measureText(lot.lotId).width + 36;
+  // Lot ID badge (top-right)
+  ctx.font = `700 27px ${FONT_MONO}`;
+  const lotBadgeW = ctx.measureText(lot.lotId).width + 42;
   const lotBadgeX = heroX + heroW - 24 - lotBadgeW;
-  drawRoundedRect(ctx, lotBadgeX, heroY + 24, lotBadgeW, 46, 3);
-  ctx.fillStyle = 'rgba(18, 16, 22, 0.88)';
+  drawRoundedRect(ctx, lotBadgeX, HERO_Y + 24, lotBadgeW, 56, 5);
+  ctx.fillStyle = 'rgba(18, 16, 22, 0.90)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.40)';
+  ctx.lineWidth = 2;
   ctx.stroke();
   ctx.fillStyle = '#FAF9FC';
   ctx.textAlign = 'center';
-  ctx.fillText(lot.lotId, lotBadgeX + lotBadgeW / 2, heroY + 54);
+  ctx.fillText(lot.lotId, lotBadgeX + lotBadgeW / 2, HERO_Y + 61);
   ctx.textAlign = 'left';
 
-  // Lot Title & Terroir (bottom inside hero)
+  // Lot Title & Terroir (Generous 27px terroir subtitle!)
   const harvestStr = resolveHarvestDate(lot.harvestDate, lang);
   const originStr = lot.origin[lang] || lot.origin.es;
-  const terroirLine = `${originStr}  ·  ${lot.altitude}  ·  ${harvestStr}`;
+  const terroirLine = `${originStr} · ${lot.altitude} · ${harvestStr}`;
 
   const { fontSize: titleFontSize, lines: titleLines } = fitWrappedTitle(
     ctx,
-    (lot.title[lang] || lot.title.es).toUpperCase(),
+    lot.title[lang] || lot.title.es,
     heroW - 56,
     2,
-    36,
-    24,
-    '"Syne", "Montserrat", sans-serif',
+    48,
+    32,
+    FONT_DISPLAY,
   );
-  const titleLineH = Math.round(titleFontSize * 1.2);
-  const originY = heroY + heroH - 28;
-  const titleBottomY = originY - 34;
+  const titleLineH = Math.round(titleFontSize * 1.18);
+  const originY = HERO_Y + HERO_H - 26;
+  const titleBottomY = originY - 42;
   const titleStartY = titleBottomY - (titleLines.length - 1) * titleLineH;
 
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = `800 ${titleFontSize}px "Syne", "Montserrat", sans-serif`;
+  ctx.font = `800 ${titleFontSize}px ${FONT_DISPLAY}`;
   titleLines.forEach((line, idx) => {
     ctx.fillText(line, heroX + 28, titleStartY + idx * titleLineH);
   });
 
-  ctx.fillStyle = '#E9D5FF';
-  ctx.font = '500 18px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#F3E8FF';
+  fitSingleLineFont(ctx, terroirLine, heroW - 56, '600', 26, 21, FONT_BODY);
   const [fitTerroir] = wrapTextLines(ctx, terroirLine, heroW - 56, 1);
   if (fitTerroir) {
     ctx.fillText(fitTerroir, heroX + 28, originY);
   }
   ctx.restore();
 
-  // Outer crisp border for hero frame
-  drawRoundedRect(ctx, heroX, heroY, heroW, heroH, 4);
+  drawRoundedRect(ctx, heroX, HERO_Y, heroW, HERO_H, 6);
   ctx.strokeStyle = '#121016';
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // 4. Summary & Visual Graphics Row (y: 638..902, h = 264)
-  const panelY = 638;
-  const panelH = 264;
-  const panelGap = 20;
-  const leftW = 482;
-  const rightW = INNER_W - leftW - panelGap; // 482
+  // 4. Two-Column Summary & Graphics Row (Larger, phone-first texts!)
+  const panelGap = 18;
+  const leftW = (INNER_W - panelGap) / 2; // 493
+  const rightW = leftW;
   const rightX = PAD + leftW + panelGap;
 
-  // --- LEFT PANEL: Stock & Visual Availability Graphic ---
-  drawRoundedRect(ctx, PAD, panelY, leftW, panelH, 3);
+  // --- LEFT PANEL: Availability Graphic ---
+  drawRoundedRect(ctx, PAD, PANEL_Y, leftW, PANEL_H, 5);
   ctx.fillStyle = '#FFFFFF';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(18, 16, 22, 0.22)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(18, 16, 22, 0.24)';
+  ctx.lineWidth = 1.8;
   ctx.stroke();
 
-  ctx.fillStyle = createCategoryGradient(ctx, theme, PAD, panelY, PAD + leftW, panelY + 5);
-  ctx.fillRect(PAD, panelY, leftW, 5);
+  ctx.fillStyle = createCategoryGradient(ctx, theme, PAD, PANEL_Y, PAD + leftW, PANEL_Y + 6);
+  ctx.fillRect(PAD, PANEL_Y, leftW, 6);
 
   const lPad = PAD + 22;
   const lInnerW = leftW - 44;
 
   ctx.fillStyle = '#524D5C';
-  ctx.font = '700 15px "IBM Plex Mono", monospace';
-  ctx.fillText(isEs ? 'DISPONIBILIDAD DEL LOTE' : 'LOT AVAILABILITY', lPad, panelY + 34);
+  ctx.font = `700 23px ${FONT_DISPLAY}`;
+  ctx.fillText(isEs ? 'DISPONIBILIDAD' : 'AVAILABILITY', lPad, PANEL_Y + 42);
 
-  // Big availability ratio + total grams
   const bigCountStr = String(availableBlocks.length);
   ctx.fillStyle = '#121016';
-  ctx.font = '800 54px "Syne", sans-serif';
-  ctx.fillText(bigCountStr, lPad, panelY + 94);
+  ctx.font = `800 66px ${FONT_DISPLAY}`;
+  ctx.fillText(bigCountStr, lPad, PANEL_Y + 116);
   const bigCountW = ctx.measureText(bigCountStr).width;
 
   ctx.fillStyle = '#524D5C';
-  ctx.font = '700 24px "IBM Plex Mono", monospace';
-  ctx.fillText(`/${lot.blocks.length} ${isEs ? 'disp.' : 'avail.'}`, lPad + bigCountW + 8, panelY + 90);
+  ctx.font = `700 29px ${FONT_BODY}`;
+  ctx.fillText(`/${lot.blocks.length} ${isEs ? 'disp.' : 'avail.'}`, lPad + bigCountW + 6, PANEL_Y + 111);
 
-  // Right-aligned total available weight & cups
   ctx.textAlign = 'right';
   ctx.fillStyle = availableBlocks.length > 0 ? '#065F46' : '#991B1B';
-  ctx.font = '700 26px "IBM Plex Mono", monospace';
+  ctx.font = `800 35px ${FONT_DISPLAY}`;
   ctx.fillText(
     availableBlocks.length > 0 ? `${totalAvailGrams.toLocaleString('en-US')} g` : '0 g',
     PAD + leftW - 22,
-    panelY + 74,
+    PANEL_Y + 86,
   );
   ctx.fillStyle = '#524D5C';
-  ctx.font = '500 16px "IBM Plex Mono", monospace';
+  ctx.font = `600 25px ${FONT_BODY}`;
   ctx.fillText(
     availableBlocks.length > 0
       ? `~${totalAvailCups} ${isEs ? 'tazas' : 'cups'}`
@@ -819,13 +804,13 @@ export async function renderLotWhatsAppCanvas(
         ? 'Agotado'
         : 'Sold out',
     PAD + leftW - 22,
-    panelY + 98,
+    PANEL_Y + 118,
   );
   ctx.textAlign = 'left';
 
-  // Segmented Proportional Block Bar Graphic
-  const segY = panelY + 122;
-  const segH = 34;
+  // Segmented Proportional Bar
+  const segY = PANEL_Y + 144;
+  const segH = 38;
   const totalLotGrams = Math.max(
     1,
     allBlocksSorted.reduce((s, b) => s + b.weight_g, 0),
@@ -836,7 +821,6 @@ export async function renderLotWhatsAppCanvas(
     lInnerW - Math.max(0, allBlocksSorted.length - 1) * segGap,
   );
 
-  // Draw available segments first, then sold segments (visually cleaner stock gauge!)
   const orderedForGauge = [
     ...allBlocksSorted.filter((b) => b.status === 'disponible'),
     ...allBlocksSorted.filter((b) => b.status === 'vendido'),
@@ -848,149 +832,123 @@ export async function renderLotWhatsAppCanvas(
     const rawW = (b.weight_g / totalLotGrams) * usableSegW;
     const segW = isLast ? Math.max(6, lPad + lInnerW - curX) : Math.max(6, Math.round(rawW));
 
-    drawRoundedRect(ctx, curX, segY, segW, segH, 2);
+    drawRoundedRect(ctx, curX, segY, segW, segH, 3);
     if (b.status === 'disponible') {
       ctx.fillStyle = createCategoryGradient(ctx, theme, lPad, segY, lPad + lInnerW, segY + segH);
       ctx.fill();
     } else {
       ctx.fillStyle = '#ECE9F2';
       ctx.fill();
-      drawDiagonalHatch(ctx, curX, segY, segW, segH, 'rgba(82, 77, 92, 0.34)');
-      ctx.strokeStyle = 'rgba(18, 16, 22, 0.16)';
+      drawDiagonalHatch(ctx, curX, segY, segW, segH, 'rgba(82, 77, 92, 0.36)');
+      ctx.strokeStyle = 'rgba(18, 16, 22, 0.18)';
       ctx.lineWidth = 1;
       ctx.strokeRect(curX + 0.5, segY + 0.5, segW - 1, segH - 1);
     }
     curX += segW + segGap;
   });
 
-  // Gauge legend
   const availPct =
     lot.blocks.length > 0 ? Math.round((totalAvailGrams / totalLotGrams) * 100) : 0;
-  const legY = segY + segH + 24;
+  const legY = segY + segH + 34;
   ctx.fillStyle = theme.solid;
-  ctx.fillRect(lPad, legY - 12, 12, 12);
+  ctx.fillRect(lPad, legY - 16, 16, 16);
   ctx.fillStyle = '#121016';
-  ctx.font = '600 15px "IBM Plex Mono", monospace';
-  const availLegText = isEs
-    ? `Disponible (${availPct}%)`
-    : `Available (${availPct}%)`;
-  ctx.fillText(availLegText, lPad + 18, legY);
+  ctx.font = `600 24px ${FONT_BODY}`;
+  ctx.fillText(isEs ? `Disp. ${availPct}%` : `Avail. ${availPct}%`, lPad + 24, legY);
 
-  const soldLegX = lPad + 225;
-  ctx.fillStyle = '#ECE9F2';
-  ctx.fillRect(soldLegX, legY - 12, 12, 12);
-  ctx.strokeStyle = 'rgba(82, 77, 92, 0.45)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(soldLegX, legY - 12, 12, 12);
+  ctx.textAlign = 'right';
   ctx.fillStyle = '#524D5C';
   ctx.fillText(
-    isEs ? `Vendido (${soldCount})` : `Sold (${soldCount})`,
-    soldLegX + 18,
+    isEs ? `Vendido: ${soldCount}` : `Sold: ${soldCount}`,
+    PAD + leftW - 22,
     legY,
   );
+  ctx.textAlign = 'left';
 
-  // Purity stamp pills at bottom of left panel
-  const purityBadges = isEs
-    ? ['0% FERMENT.', '0% TUESTE', 'GRANO PELADO']
-    : ['0% FERM.', '0% ROAST', 'HULL-FREE'];
-  const pillGap = 8;
-  const pillW = (lInnerW - pillGap * 2) / 3;
-  const purityY = panelY + panelH - 52;
+  // Purity stamp bar (Single wide readable pill!)
+  const purityY = PANEL_Y + PANEL_H - 60;
+  drawRoundedRect(ctx, lPad, purityY, lInnerW, 44, 4);
+  ctx.fillStyle = '#F4F2F7';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(59, 7, 100, 0.26)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
 
-  purityBadges.forEach((txt, idx) => {
-    const px = lPad + idx * (pillW + pillGap);
-    drawRoundedRect(ctx, px, purityY, pillW, 34, 2);
-    ctx.fillStyle = '#F4F2F7';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(59, 7, 100, 0.22)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.fillStyle = '#3B0764';
-    ctx.font = '700 13.5px "IBM Plex Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(txt, px + pillW / 2, purityY + 22);
-  });
+  const purityText = isEs
+    ? '0% FERM. · 0% TUESTE · PELADO'
+    : '0% FERM. · 0% ROAST · HULL-FREE';
+  ctx.fillStyle = '#3B0764';
+  fitSingleLineFont(ctx, purityText, lInnerW - 22, '700', 22, 18, FONT_DISPLAY);
+  ctx.textAlign = 'center';
+  ctx.fillText(purityText, lPad + lInnerW / 2, purityY + 30);
   ctx.textAlign = 'left';
 
   // --- RIGHT PANEL: Botanical Profile & Tasting Notes ---
-  drawRoundedRect(ctx, rightX, panelY, rightW, panelH, 3);
+  drawRoundedRect(ctx, rightX, PANEL_Y, rightW, PANEL_H, 5);
   ctx.fillStyle = '#FFFFFF';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(18, 16, 22, 0.22)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(18, 16, 22, 0.24)';
+  ctx.lineWidth = 1.8;
   ctx.stroke();
 
   ctx.fillStyle = '#3B0764';
-  ctx.fillRect(rightX, panelY, rightW, 5);
+  ctx.fillRect(rightX, PANEL_Y, rightW, 6);
 
   const rPad = rightX + 22;
   const rInnerW = rightW - 44;
 
   ctx.fillStyle = '#524D5C';
-  ctx.font = '700 15px "IBM Plex Mono", monospace';
-  ctx.fillText(
-    isEs ? 'PERFIL BOTÁNICO Y NOTAS DE CATA' : 'BOTANICAL & TASTING PROFILE',
-    rPad,
-    panelY + 34,
-  );
+  ctx.font = `700 23px ${FONT_DISPLAY}`;
+  ctx.fillText(isEs ? 'PERFIL Y NOTAS' : 'TASTING PROFILE', rPad, PANEL_Y + 42);
 
-  // Botanical highlight pills (up to 2 neat rows)
+  // Botanical highlight pills (1 crisp row, large 23px text!)
   const highlights = extractIngredientHighlights(
     lot.formula[lang] || lot.formula.es,
     lang,
-    6,
+    4,
   );
   let chipX = rPad;
-  let chipY = panelY + 50;
-  const chipH = 30;
-  let chipRows = 1;
-  ctx.font = '600 15px "IBM Plex Sans", sans-serif';
+  const chipY = PANEL_Y + 58;
+  const chipH = 42;
+  ctx.font = `600 22.5px ${FONT_BODY}`;
 
   for (const item of highlights) {
     const tw = ctx.measureText(item).width;
-    const cw = tw + 22;
+    const cw = tw + 24;
     if (chipX + cw > rPad + rInnerW) {
-      if (chipRows >= 2) break;
-      chipRows += 1;
-      chipX = rPad;
-      chipY += chipH + 8;
+      break;
     }
-    drawRoundedRect(ctx, chipX, chipY, cw, chipH, 2);
+    drawRoundedRect(ctx, chipX, chipY, cw, chipH, 4);
     ctx.fillStyle = theme.softFill;
     ctx.fill();
     ctx.strokeStyle = theme.softBorder;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.4;
     ctx.stroke();
 
     ctx.fillStyle = theme.pillText;
-    ctx.fillText(item, chipX + 11, chipY + 20);
+    ctx.fillText(item, chipX + 12, chipY + 29);
     chipX += cw + 8;
   }
 
-  // Tasting notes
-  const tastingTop = highlights.length > 0 ? chipY + chipH + 24 : panelY + 62;
-  ctx.fillStyle = '#3B0764';
-  ctx.font = '700 14px "IBM Plex Mono", monospace';
-  ctx.fillText(isEs ? 'NOTAS SENSORIALES:' : 'TASTING NOTES:', rPad, tastingTop);
-
+  // Tasting notes (Generous 26px IBM Plex Sans — effortless on phones!)
+  const tastingTop = highlights.length > 0 ? chipY + chipH + 34 : PANEL_Y + 80;
   ctx.fillStyle = '#121016';
-  ctx.font = '400 17.5px "IBM Plex Sans", sans-serif';
+  ctx.font = `500 25.5px ${FONT_BODY}`;
   const tastingLines = wrapTextLines(
     ctx,
     lot.tastingNotes[lang] || lot.tastingNotes.es,
     rInnerW,
-    chipRows === 2 ? 2 : 3,
+    3,
   );
   tastingLines.forEach((line, idx) => {
-    ctx.fillText(line, rPad, tastingTop + 24 + idx * 24);
+    ctx.fillText(line, rPad, tastingTop + idx * 33);
   });
 
-  // Bottom verification / telemetry strip inside right panel
+  // Bottom verification / telemetry pill
   const inca = lot.incaTrailLot;
   const telemetryParts: string[] = [];
   if (inca?.secondaryDryingTempC) {
-    telemetryParts.push(`${isEs ? 'Secado' : 'Drying'} ≤${inca.secondaryDryingTempC}°C`);
+    telemetryParts.push(`≤${inca.secondaryDryingTempC}°C`);
   }
   if (inca?.finalMoisturePercent) {
     telemetryParts.push(`${inca.finalMoisturePercent}% ${isEs ? 'hum.' : 'moist.'}`);
@@ -1001,93 +959,95 @@ export async function renderLotWhatsAppCanvas(
   if (inca?.nftTokenId) {
     telemetryParts.push(`NFT #${inca.nftTokenId}`);
   }
+  if (telemetryParts.length === 1 && inca?.secondaryDryingTempC) {
+    telemetryParts[0] = `${isEs ? 'Secado' : 'Dry'} ≤${inca.secondaryDryingTempC}°C`;
+  }
   const bottomTag =
     telemetryParts.length > 0
       ? telemetryParts.join(' · ')
-      : lot.tznk?.badge || 'VERIFICADO • INCA TRAIL FOODS';
+      : lot.tznk?.badge || 'VERIFICADO · INCA TRAIL FOODS';
 
-  const teleY = panelY + panelH - 52;
-  drawRoundedRect(ctx, rPad, teleY, rInnerW, 34, 2);
-  ctx.fillStyle = 'rgba(6, 95, 70, 0.08)';
+  const teleY = PANEL_Y + PANEL_H - 60;
+  drawRoundedRect(ctx, rPad, teleY, rInnerW, 44, 4);
+  ctx.fillStyle = 'rgba(6, 95, 70, 0.09)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(6, 95, 70, 0.28)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(6, 95, 70, 0.30)';
+  ctx.lineWidth = 1.4;
   ctx.stroke();
 
+  const teleRaw = `✓ ${bottomTag}`;
   ctx.fillStyle = '#065F46';
-  ctx.font = '700 14px "IBM Plex Mono", monospace';
-  const [fitBottomTag] = wrapTextLines(ctx, `✓ ${bottomTag}`, rInnerW - 20, 1);
-  if (fitBottomTag) {
-    ctx.fillText(fitBottomTag, rPad + 12, teleY + 22);
-  }
+  fitSingleLineFont(ctx, teleRaw, rInnerW - 24, '700', 22, 14, FONT_BODY);
+  const teleSafe = wrapTextLines(ctx, teleRaw, rInnerW - 24, 1)[0] || teleRaw;
+  ctx.textAlign = 'center';
+  ctx.fillText(teleSafe, rPad + rInnerW / 2, teleY + 30);
+  ctx.textAlign = 'left';
 
-  // 5. Available Blocks Section Header (y: 928..986)
-  const listHeadY = 958;
+  // 5. Available Blocks Section Header
   ctx.beginPath();
-  ctx.arc(PAD + 8, listHeadY - 8, 7, 0, Math.PI * 2);
+  ctx.arc(PAD + 9, LIST_HEAD_Y - 11, 8.5, 0, Math.PI * 2);
   ctx.fillStyle = availableBlocks.length > 0 ? '#065F46' : '#991B1B';
   ctx.fill();
 
   ctx.fillStyle = '#121016';
-  ctx.font = '800 26px "Syne", sans-serif';
+  ctx.font = `800 33px ${FONT_DISPLAY}`;
   ctx.fillText(
-    isEs ? 'BLOQUES DISPONIBLES AHORA' : 'AVAILABLE BLOCKS RIGHT NOW',
-    PAD + 26,
-    listHeadY,
+    isEs ? 'BLOQUES DISPONIBLES' : 'AVAILABLE BLOCKS',
+    PAD + 28,
+    LIST_HEAD_Y,
   );
 
   // Rate pill on right
-  const rateText = `$${pricePerKg}/KG · ${formatPerGramRate(pricePerGram)}`;
-  ctx.font = '700 16px "IBM Plex Mono", monospace';
-  const rateW = ctx.measureText(rateText).width + 28;
-  drawRoundedRect(ctx, W - PAD - rateW, listHeadY - 26, rateW, 34, 2);
+  const rateText = `$${pricePerKg}/kg · ${formatPerGramRate(pricePerGram)}`;
+  ctx.font = `700 24px ${FONT_MONO}`;
+  const rateW = ctx.measureText(rateText).width + 34;
+  drawRoundedRect(ctx, W - PAD - rateW, LIST_HEAD_Y - 34, rateW, 46, 4);
   ctx.fillStyle = theme.softFill;
   ctx.fill();
   ctx.strokeStyle = theme.softBorder;
-  ctx.lineWidth = 1.2;
+  ctx.lineWidth = 1.6;
   ctx.stroke();
   ctx.fillStyle = theme.pillText;
   ctx.textAlign = 'center';
-  ctx.fillText(rateText, W - PAD - rateW / 2, listHeadY - 4);
+  ctx.fillText(rateText, W - PAD - rateW / 2, LIST_HEAD_Y - 3);
   ctx.textAlign = 'left';
 
-  // Hairline rule below heading
   ctx.strokeStyle = '#121016';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.moveTo(PAD, 978);
-  ctx.lineTo(W - PAD, 978);
+  ctx.moveTo(PAD, LIST_HEAD_Y + 18);
+  ctx.lineTo(W - PAD, LIST_HEAD_Y + 18);
   ctx.stroke();
 
-  // 6. Available Blocks List (y: 996..)
+  // 6. Available Blocks List
   if (availableBlocks.length === 0) {
-    drawRoundedRect(ctx, PAD, BLOCKS_START_Y, INNER_W, blocksAreaHeight, 4);
+    drawRoundedRect(ctx, PAD, BLOCKS_START_Y, INNER_W, blocksAreaHeight, 5);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(18, 16, 22, 0.22)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(18, 16, 22, 0.24)';
+    ctx.lineWidth = 1.8;
     ctx.stroke();
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#991B1B';
-    ctx.font = '800 32px "Syne", sans-serif';
+    ctx.font = `800 36px ${FONT_DISPLAY}`;
     ctx.fillText(
-      isEs ? 'TODOS LOS BLOQUES FUERON RESERVADOS' : 'ALL BLOCKS HAVE BEEN RESERVED',
+      isEs ? 'LOTE AGOTADO ACTUALMENTE' : 'CURRENTLY SOLD OUT',
       W / 2,
-      BLOCKS_START_Y + 96,
+      BLOCKS_START_Y + 106,
     );
     ctx.fillStyle = '#524D5C';
-    ctx.font = '400 20px "IBM Plex Sans", sans-serif';
+    ctx.font = `500 28px ${FONT_BODY}`;
     ctx.fillText(
       isEs
-        ? 'Escríbenos por WhatsApp para conocer la próxima cosecha disponible.'
-        : 'Message us on WhatsApp to reserve from the next fresh harvest.',
+        ? 'Escríbenos por WhatsApp para la próxima cosecha.'
+        : 'Message us on WhatsApp for the next fresh harvest.',
       W / 2,
-      BLOCKS_START_Y + 142,
+      BLOCKS_START_Y + 160,
     );
     ctx.textAlign = 'left';
   } else if (!useTwoCol) {
-    // SINGLE-COLUMN PREMIUM BLOCK ROWS (1..6 blocks)
+    // SINGLE-COLUMN BOLD ROWS (1..5 blocks)
     availableBlocks.forEach((block, idx) => {
       const rowY = BLOCKS_START_Y + idx * (singleRowH + singleRowGap);
       const isStarter = idx === 0 && availableBlocks.length > 1;
@@ -1095,169 +1055,159 @@ export async function renderLotWhatsAppCanvas(
       const cups = Math.max(1, Math.round(block.weight_g / 20));
       const ratio = block.weight_g / maxAvailWeight;
 
-      // Row card surface
-      drawRoundedRect(ctx, PAD, rowY, INNER_W, singleRowH, 3);
+      drawRoundedRect(ctx, PAD, rowY, INNER_W, singleRowH, 5);
       ctx.fillStyle = '#FFFFFF';
       ctx.fill();
-      ctx.strokeStyle = isStarter ? theme.solid : 'rgba(18, 16, 22, 0.20)';
-      ctx.lineWidth = isStarter ? 2 : 1.5;
+      ctx.strokeStyle = isStarter ? theme.solid : 'rgba(18, 16, 22, 0.22)';
+      ctx.lineWidth = isStarter ? 2.5 : 1.6;
       ctx.stroke();
 
-      // Left category gradient accent strip
-      ctx.fillStyle = createCategoryGradient(ctx, theme, PAD, rowY, PAD + 8, rowY + singleRowH);
-      ctx.fillRect(PAD, rowY, 8, singleRowH);
+      ctx.fillStyle = createCategoryGradient(ctx, theme, PAD, rowY, PAD + 10, rowY + singleRowH);
+      ctx.fillRect(PAD, rowY, 10, singleRowH);
 
       // Block ID badge
       const idBadgeX = PAD + 26;
-      const idBadgeW = 132;
-      const idBadgeH = 40;
+      const idBadgeW = 160;
+      const idBadgeH = 50;
       const idBadgeY = isStarter ? rowY + 14 : rowY + (singleRowH - idBadgeH) / 2;
 
-      drawRoundedRect(ctx, idBadgeX, idBadgeY, idBadgeW, idBadgeH, 2);
+      drawRoundedRect(ctx, idBadgeX, idBadgeY, idBadgeW, idBadgeH, 4);
       ctx.fillStyle = '#121016';
       ctx.fill();
 
       ctx.fillStyle = '#FAF9FC';
-      ctx.font = '700 22px "IBM Plex Mono", monospace';
+      ctx.font = `700 30px ${FONT_MONO}`;
       ctx.textAlign = 'center';
-      ctx.fillText(block.blockId, idBadgeX + idBadgeW / 2, idBadgeY + 27);
+      ctx.fillText(block.blockId, idBadgeX + idBadgeW / 2, idBadgeY + 36);
 
       if (isStarter) {
-        const stY = idBadgeY + idBadgeH + 6;
-        drawRoundedRect(ctx, idBadgeX, stY, idBadgeW, 24, 2);
+        const stY = idBadgeY + idBadgeH + 8;
+        drawRoundedRect(ctx, idBadgeX, stY, idBadgeW, 34, 4);
         ctx.fillStyle = theme.softFill;
         ctx.fill();
         ctx.fillStyle = theme.pillText;
-        ctx.font = '700 12.5px "IBM Plex Mono", monospace';
-        ctx.fillText(isEs ? '★ PARA PROBAR' : '★ STARTER', idBadgeX + idBadgeW / 2, stY + 16);
+        ctx.font = `700 20px ${FONT_DISPLAY}`;
+        ctx.fillText(isEs ? '★ INICIO' : '★ STARTER', idBadgeX + idBadgeW / 2, stY + 24);
       }
       ctx.textAlign = 'left';
 
-      // Weight & Cups
+      // Weight & Cups (Big & legible!)
       const weightX = idBadgeX + idBadgeW + 28;
       const midY = rowY + singleRowH / 2;
 
       ctx.fillStyle = '#121016';
-      ctx.font = '800 38px "Syne", sans-serif';
-      ctx.fillText(`${block.weight_g} g`, weightX, midY + 2);
+      ctx.font = `800 48px ${FONT_DISPLAY}`;
+      ctx.fillText(`${block.weight_g} g`, weightX, midY + 4);
 
       ctx.fillStyle = '#524D5C';
-      ctx.font = '500 17px "IBM Plex Mono", monospace';
+      ctx.font = `600 26px ${FONT_BODY}`;
       ctx.fillText(
-        `~${cups} ${isEs ? (cups === 1 ? 'taza' : 'tazas') : cups === 1 ? 'cup' : 'cups'} (20 g)`,
+        `~${cups} ${isEs ? (cups === 1 ? 'taza' : 'tazas') : cups === 1 ? 'cup' : 'cups'}`,
         weightX,
-        midY + 28,
+        midY + 38,
       );
 
-      // Visual Weight Proportion Bar Graphic (center)
-      const barX = PAD + 480;
-      const barW = 240;
-      const barH = 12;
-      const barY = midY + 4;
+      // Visual Weight Proportion Bar Graphic
+      const barX = PAD + 494;
+      const barW = 190;
+      const barH = 16;
+      const barY = midY + 6;
 
       ctx.fillStyle = '#524D5C';
-      ctx.font = '600 13.5px "IBM Plex Mono", monospace';
-      ctx.fillText(
-        isEs ? 'TAMAÑO DEL BLOQUE' : 'BLOCK SIZE',
-        barX,
-        barY - 12,
-      );
+      ctx.font = `700 20px ${FONT_DISPLAY}`;
+      ctx.fillText(isEs ? 'TAMAÑO' : 'SIZE', barX, barY - 12);
 
-      drawRoundedRect(ctx, barX, barY, barW, barH, 6);
+      drawRoundedRect(ctx, barX, barY, barW, barH, 8);
       ctx.fillStyle = '#ECE9F2';
       ctx.fill();
 
-      const fillW = Math.max(18, Math.round(barW * ratio));
-      drawRoundedRect(ctx, barX, barY, fillW, barH, 6);
+      const fillW = Math.max(24, Math.round(barW * ratio));
+      drawRoundedRect(ctx, barX, barY, fillW, barH, 8);
       ctx.fillStyle = createCategoryGradient(ctx, theme, barX, barY, barX + fillW, barY + barH);
       ctx.fill();
 
-      // Price (right)
+      // Big unmissable Price (right)
       ctx.textAlign = 'right';
       ctx.fillStyle = theme.priceInk;
-      ctx.font = '700 40px "IBM Plex Mono", monospace';
-      ctx.fillText(priceText, W - PAD - 24, midY + 6);
+      ctx.font = `800 54px ${FONT_DISPLAY}`;
+      ctx.fillText(priceText, W - PAD - 24, midY + 8);
 
       ctx.fillStyle = '#524D5C';
-      ctx.font = '600 14px "IBM Plex Mono", monospace';
-      ctx.fillText('USD', W - PAD - 24, midY + 28);
+      ctx.font = `700 22px ${FONT_MONO}`;
+      ctx.fillText('USD', W - PAD - 24, midY + 38);
       ctx.textAlign = 'left';
     });
   } else {
-    // TWO-COLUMN GRID (7+ blocks)
-    const colGap = 20;
-    const cardW = (INNER_W - colGap) / 2; // 482
-    const cardH = 96;
-    const rowGap = 12;
+    // TWO-COLUMN GRID (6+ blocks — large, crisp mobile texts!)
+    const colGap = 18;
+    const cardW = (INNER_W - colGap) / 2; // 493
 
     availableBlocks.forEach((block, idx) => {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
       const cx = PAD + col * (cardW + colGap);
-      const cy = BLOCKS_START_Y + row * (cardH + rowGap);
+      const cy = BLOCKS_START_Y + row * (twoColCardH + twoColRowGap);
       const isStarter = idx === 0;
       const priceText = formatBlockPrice(block.weight_g, pricePerGram);
       const cups = Math.max(1, Math.round(block.weight_g / 20));
       const ratio = block.weight_g / maxAvailWeight;
 
-      drawRoundedRect(ctx, cx, cy, cardW, cardH, 3);
+      drawRoundedRect(ctx, cx, cy, cardW, twoColCardH, 5);
       ctx.fillStyle = '#FFFFFF';
       ctx.fill();
-      ctx.strokeStyle = isStarter ? theme.solid : 'rgba(18, 16, 22, 0.20)';
-      ctx.lineWidth = isStarter ? 2 : 1.5;
+      ctx.strokeStyle = isStarter ? theme.solid : 'rgba(18, 16, 22, 0.22)';
+      ctx.lineWidth = isStarter ? 2.4 : 1.6;
       ctx.stroke();
 
-      // Left accent
-      ctx.fillStyle = createCategoryGradient(ctx, theme, cx, cy, cx + 7, cy + cardH);
-      ctx.fillRect(cx, cy, 7, cardH);
+      ctx.fillStyle = createCategoryGradient(ctx, theme, cx, cy, cx + 9, cy + twoColCardH);
+      ctx.fillRect(cx, cy, 9, twoColCardH);
 
-      // Top row: ID pill + starter star on left, price on right
+      // Top row: ID pill + bold price
       const idX = cx + 20;
       const idY = cy + 14;
-      const idW = 108;
-      drawRoundedRect(ctx, idX, idY, idW, 30, 2);
+      const idW = 136;
+      drawRoundedRect(ctx, idX, idY, idW, 40, 4);
       ctx.fillStyle = '#121016';
       ctx.fill();
       ctx.fillStyle = '#FAF9FC';
-      ctx.font = '700 18px "IBM Plex Mono", monospace';
+      ctx.font = `700 25px ${FONT_MONO}`;
       ctx.textAlign = 'center';
-      ctx.fillText(block.blockId, idX + idW / 2, idY + 21);
+      ctx.fillText(block.blockId, idX + idW / 2, idY + 29);
       ctx.textAlign = 'left';
 
       if (isStarter) {
         ctx.fillStyle = theme.pillText;
-        ctx.font = '700 13px "IBM Plex Mono", monospace';
-        ctx.fillText(isEs ? '★ INICIO' : '★ START', idX + idW + 10, idY + 20);
+        ctx.font = `700 20px ${FONT_DISPLAY}`;
+        ctx.fillText(isEs ? '★ INICIO' : '★ START', idX + idW + 10, idY + 28);
       }
 
       ctx.textAlign = 'right';
       ctx.fillStyle = theme.priceInk;
-      ctx.font = '700 30px "IBM Plex Mono", monospace';
-      ctx.fillText(priceText, cx + cardW - 18, cy + 40);
+      ctx.font = `800 42px ${FONT_DISPLAY}`;
+      ctx.fillText(priceText, cx + cardW - 18, cy + 50);
       ctx.textAlign = 'left';
 
-      // Bottom row: weight + cups + proportional mini bar
+      // Bottom row: bold weight + larger cups + proportional bar
       ctx.fillStyle = '#121016';
-      ctx.font = '800 25px "Syne", sans-serif';
+      ctx.font = `800 36px ${FONT_DISPLAY}`;
       const weightStr = `${block.weight_g} g`;
-      ctx.fillText(weightStr, idX, cy + 74);
+      ctx.fillText(weightStr, idX, cy + 102);
       const wWidth = ctx.measureText(weightStr).width;
 
       ctx.fillStyle = '#524D5C';
-      ctx.font = '500 15px "IBM Plex Mono", monospace';
-      ctx.fillText(`· ~${cups} ${isEs ? 'tazas' : 'cups'}`, idX + wWidth + 8, cy + 73);
+      ctx.font = `600 24px ${FONT_BODY}`;
+      ctx.fillText(`· ~${cups} ${isEs ? 'tazas' : 'cups'}`, idX + wWidth + 10, cy + 101);
 
-      // Proportional weight bar at bottom right
-      const barW = 128;
-      const barH = 7;
+      const barW = 104;
+      const barH = 10;
       const barX = cx + cardW - 18 - barW;
-      const barY = cy + 65;
-      drawRoundedRect(ctx, barX, barY, barW, barH, 3.5);
+      const barY = cy + 88;
+      drawRoundedRect(ctx, barX, barY, barW, barH, 5);
       ctx.fillStyle = '#ECE9F2';
       ctx.fill();
 
-      const fillW = Math.max(12, Math.round(barW * ratio));
-      drawRoundedRect(ctx, barX, barY, fillW, barH, 3.5);
+      const fillW = Math.max(14, Math.round(barW * ratio));
+      drawRoundedRect(ctx, barX, barY, fillW, barH, 5);
       ctx.fillStyle = createCategoryGradient(ctx, theme, barX, barY, barX + fillW, barY + barH);
       ctx.fill();
     });
@@ -1265,132 +1215,111 @@ export async function renderLotWhatsAppCanvas(
 
   // 7. Available Summary Strip
   if (availableBlocks.length > 0) {
-    drawRoundedRect(ctx, PAD, summaryTop, INNER_W, summaryBarH, 3);
+    drawRoundedRect(ctx, PAD, summaryTop, INNER_W, summaryBarH, 5);
     ctx.fillStyle = theme.softFill;
     ctx.fill();
     ctx.strokeStyle = theme.softBorder;
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
     ctx.fillStyle = theme.pillText;
-    ctx.font = '700 17px "IBM Plex Mono", monospace';
     const leftSummary = isEs
-      ? `TOTAL DISPONIBLE: ${availableBlocks.length} ${availableBlocks.length === 1 ? 'BLOQUE' : 'BLOQUES'} · ${totalAvailGrams.toLocaleString('en-US')} g (~${totalAvailCups} tazas)`
-      : `TOTAL AVAILABLE: ${availableBlocks.length} ${availableBlocks.length === 1 ? 'BLOCK' : 'BLOCKS'} · ${totalAvailGrams.toLocaleString('en-US')} g (~${totalAvailCups} cups)`;
-    ctx.fillText(leftSummary, PAD + 20, summaryTop + 33);
+      ? `TOTAL: ${availableBlocks.length} ${availableBlocks.length === 1 ? 'BLOQUE' : 'BLOQUES'} · ${totalAvailGrams.toLocaleString('en-US')} g (~${totalAvailCups} tazas)`
+      : `TOTAL: ${availableBlocks.length} ${availableBlocks.length === 1 ? 'BLOCK' : 'BLOCKS'} · ${totalAvailGrams.toLocaleString('en-US')} g (~${totalAvailCups} cups)`;
+    fitSingleLineFont(ctx, leftSummary, INNER_W - 260, '700', 25, 20, FONT_DISPLAY);
+    ctx.fillText(leftSummary, PAD + 22, summaryTop + 42);
 
     if (minAvailPrice) {
       ctx.textAlign = 'right';
       ctx.fillStyle = '#121016';
-      ctx.font = '700 17px "IBM Plex Mono", monospace';
+      ctx.font = `800 26px ${FONT_DISPLAY}`;
       ctx.fillText(
-        isEs ? `DESDE ${minAvailPrice} USD` : `FROM ${minAvailPrice} USD`,
-        W - PAD - 20,
-        summaryTop + 33,
+        isEs ? `DESDE ${minAvailPrice}` : `FROM ${minAvailPrice}`,
+        W - PAD - 22,
+        summaryTop + 42,
       );
       ctx.textAlign = 'left';
     }
   }
 
-  // 8. Formula & Preparation Ritual Card (shown when space allows for a complete 9:16 editorial composition)
+  // 8. Formula & Preparation Ritual Card (Generous phone-legible 25px body!)
   if (showRitualCard) {
     const ritualY = afterSummaryY + 18;
-    drawRoundedRect(ctx, PAD, ritualY, INNER_W, ritualCardH, 3);
+    drawRoundedRect(ctx, PAD, ritualY, INNER_W, ritualCardH, 5);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(18, 16, 22, 0.18)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(18, 16, 22, 0.22)';
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
-    // Left 58%: Ingredients / Formula
     const fX = PAD + 24;
     const fW = 540;
     ctx.fillStyle = '#3B0764';
-    ctx.font = '700 14.5px "IBM Plex Mono", monospace';
-    ctx.fillText(isEs ? 'INGREDIENTES / FÓRMULA EXACTA' : 'INGREDIENTS / EXACT FORMULA', fX, ritualY + 34);
+    ctx.font = `700 23px ${FONT_DISPLAY}`;
+    ctx.fillText(isEs ? 'FÓRMULA EXACTA' : 'EXACT FORMULA', fX, ritualY + 40);
 
     ctx.fillStyle = '#121016';
-    ctx.font = '400 18px "IBM Plex Sans", sans-serif';
+    ctx.font = `500 25px ${FONT_BODY}`;
     const fLines = wrapTextLines(ctx, lot.formula[lang] || lot.formula.es, fW, 4);
     fLines.forEach((line, idx) => {
-      ctx.fillText(line, fX, ritualY + 62 + idx * 25);
+      ctx.fillText(line, fX, ritualY + 78 + idx * 34);
     });
 
-    // Vertical divider
-    const divX = PAD + 590;
-    ctx.strokeStyle = 'rgba(18, 16, 22, 0.14)';
-    ctx.lineWidth = 1.5;
+    const divX = PAD + 584;
+    ctx.strokeStyle = 'rgba(18, 16, 22, 0.16)';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(divX, ritualY + 20);
-    ctx.lineTo(divX, ritualY + ritualCardH - 20);
+    ctx.moveTo(divX, ritualY + 22);
+    ctx.lineTo(divX, ritualY + ritualCardH - 22);
     ctx.stroke();
 
-    // Right 40%: Preparation / Dosing Guide
     const pX = divX + 24;
     const pW = PAD + INNER_W - pX - 20;
     ctx.fillStyle = '#065F46';
-    ctx.font = '700 14.5px "IBM Plex Mono", monospace';
-    ctx.fillText(isEs ? 'RITUAL DE PREPARACIÓN' : 'PREPARATION RITUAL', pX, ritualY + 34);
+    ctx.font = `700 23px ${FONT_DISPLAY}`;
+    ctx.fillText(isEs ? 'PREPARACIÓN' : 'PREPARATION', pX, ritualY + 40);
 
     const ritualMetric = '20 g · 180 ml · 72–75 °C';
     ctx.fillStyle = '#121016';
-    fitSingleLineFont(
-      ctx,
-      ritualMetric,
-      pW,
-      '700',
-      22,
-      16,
-      '"IBM Plex Mono", monospace',
-    );
-    ctx.fillText(ritualMetric, pX, ritualY + 70);
+    fitSingleLineFont(ctx, ritualMetric, pW, '800', 28, 22, FONT_DISPLAY);
+    ctx.fillText(ritualMetric, pX, ritualY + 82);
 
     ctx.fillStyle = '#524D5C';
-    ctx.font = '400 16.5px "IBM Plex Sans", sans-serif';
+    ctx.font = `500 24.5px ${FONT_BODY}`;
     const prepText = isEs
-      ? 'Partir 2 cdas. de trozos en agua o bebida vegetal caliente (sin hervir) y licuar o batir 20 s.'
-      : 'Break 2 tbsp of chunks into hot water or plant milk (never boiling) and blend/whisk 20 s.';
+      ? '2 cdas. de trozos en agua caliente (sin hervir) y batir 20 s.'
+      : '2 tbsp of chunks in hot water (never boiling), whisk 20 s.';
     const pLines = wrapTextLines(ctx, prepText, pW, 3);
     pLines.forEach((line, idx) => {
-      ctx.fillText(line, pX, ritualY + 102 + idx * 23);
+      ctx.fillText(line, pX, ritualY + 124 + idx * 33);
     });
   }
 
-  // 9. Dark Obsidian WhatsApp Footer (anchored to bottom)
+  // 9. Dark Obsidian WhatsApp Footer (Enlarged, crystal-clear phone copy)
   const footerY = H - FOOTER_H;
   ctx.fillStyle = '#121016';
   ctx.fillRect(0, footerY, W, FOOTER_H);
 
-  // Top category-gradient accent bar on footer
-  ctx.fillStyle = createCategoryGradient(ctx, theme, 0, footerY, W, footerY + 5);
-  ctx.fillRect(0, footerY, W, 5);
+  ctx.fillStyle = createCategoryGradient(ctx, theme, 0, footerY, W, footerY + 6);
+  ctx.fillRect(0, footerY, W, 6);
 
-  // Footer left content
   const fTextX = PAD;
-  const fTextMaxW = INNER_W - 176;
+  const fTextMaxW = INNER_W - 200;
 
   ctx.fillStyle = '#34D399';
-  ctx.font = '700 15.5px "IBM Plex Mono", monospace';
+  ctx.font = `700 23px ${FONT_DISPLAY}`;
   ctx.fillText(
-    isEs ? '● RESERVA DIRECTA POR WHATSAPP' : '● DIRECT WHATSAPP RESERVATION',
+    isEs ? '● RESERVA DIRECTA POR WHATSAPP' : '● DIRECT WHATSAPP ORDER',
     fTextX,
-    footerY + 42,
+    footerY + 48,
   );
 
   const ctaText = isEs
     ? 'RESPONDE CON EL # DE BLOQUE PARA RESERVAR'
     : 'REPLY WITH THE BLOCK # TO RESERVE';
   ctx.fillStyle = '#FFFFFF';
-  fitSingleLineFont(
-    ctx,
-    ctaText,
-    fTextMaxW,
-    '800',
-    24,
-    16,
-    '"Syne", "Montserrat", sans-serif',
-  );
-  ctx.fillText(ctaText, fTextX, footerY + 80);
+  fitSingleLineFont(ctx, ctaText, fTextMaxW, '800', 33, 24, FONT_DISPLAY);
+  ctx.fillText(ctaText, fTextX, footerY + 94);
 
   const paymentsNote = isEs
     ? config.logistics?.paymentsSummaryEs || CONTENT.es.logistics.paymentsSummary
@@ -1398,8 +1327,8 @@ export async function renderLotWhatsAppCanvas(
   const shippingSnippet = isEs
     ? 'Envío Servientrega a todo el Ecuador'
     : 'Servientrega shipping across Ecuador';
-  ctx.fillStyle = '#CFCBD9';
-  ctx.font = '400 16px "IBM Plex Sans", sans-serif';
+  ctx.fillStyle = '#DCD8E8';
+  ctx.font = `500 24.5px ${FONT_BODY}`;
   const logisticsLines = wrapTextLines(
     ctx,
     `${shippingSnippet} · ${paymentsNote}`,
@@ -1407,38 +1336,34 @@ export async function renderLotWhatsAppCanvas(
     2,
   );
   logisticsLines.forEach((line, idx) => {
-    ctx.fillText(line, fTextX, footerY + 112 + idx * 22);
+    ctx.fillText(line, fTextX, footerY + 136 + idx * 31);
   });
 
-  // Contact bar
   const phoneDisplay = formatWhatsAppPhoneDisplay(config.whatsappPhone);
+  const contactStr = `WA ${phoneDisplay} · oropurpura.incatrailfoods.com`;
   ctx.fillStyle = '#E9D5FF';
-  ctx.font = '700 17.5px "IBM Plex Mono", monospace';
-  ctx.fillText(
-    `WA: ${phoneDisplay}   •   oropurpura.incatrailfoods.com`,
-    fTextX,
-    footerY + 178,
-  );
+  fitSingleLineFont(ctx, contactStr, fTextMaxW, '700', 25, 20, FONT_MONO);
+  ctx.fillText(contactStr, fTextX, footerY + 218);
 
-  // Footer right QR code card
-  const qrBoxW = 148;
-  const qrBoxH = 166;
+  // Right QR Code Card
+  const qrBoxW = 176;
+  const qrBoxH = 200;
   const qrBoxX = W - PAD - qrBoxW;
-  const qrBoxY = footerY + 23;
+  const qrBoxY = footerY + 26;
 
-  drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxW, qrBoxH, 3);
+  drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxW, qrBoxH, 5);
   ctx.fillStyle = '#FFFFFF';
   ctx.fill();
 
-  ctx.drawImage(qrCanvas, qrBoxX + 8, qrBoxY + 8, 132, 132);
+  ctx.drawImage(qrCanvas, qrBoxX + 12, qrBoxY + 12, 152, 152);
 
   ctx.fillStyle = '#121016';
-  ctx.font = '700 12.5px "IBM Plex Mono", monospace';
+  ctx.font = `700 20px ${FONT_DISPLAY}`;
   ctx.textAlign = 'center';
   ctx.fillText(
-    isEs ? 'VER TIENDA LIVE' : 'VIEW LIVE SHOP',
+    isEs ? 'VER TIENDA' : 'VIEW SHOP',
     qrBoxX + qrBoxW / 2,
-    qrBoxY + 156,
+    qrBoxY + 188,
   );
   ctx.textAlign = 'left';
 

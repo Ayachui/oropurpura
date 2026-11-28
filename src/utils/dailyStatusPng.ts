@@ -590,6 +590,46 @@ function formatWaDisplay(rawPhone?: string): string {
   return d ? `+${d}` : '+593 98 287 3007';
 }
 
+const STATUS_FONT_DISPLAY = '"Montserrat", "IBM Plex Sans", -apple-system, sans-serif';
+const STATUS_FONT_BODY = '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+const STATUS_FONT_MONO = '"IBM Plex Mono", ui-monospace, monospace';
+
+async function ensureStatusFontsLoaded(): Promise<void> {
+  if (typeof document === 'undefined' || !('fonts' in document)) return;
+  try {
+    await Promise.all([
+      document.fonts.load('800 72px "Montserrat"'),
+      document.fonts.load('700 32px "Montserrat"'),
+      document.fonts.load('600 26px "Montserrat"'),
+      document.fonts.load('600 34px "IBM Plex Sans"'),
+      document.fonts.load('500 34px "IBM Plex Sans"'),
+      document.fonts.load('700 24px "IBM Plex Mono"'),
+    ]);
+    await document.fonts.ready;
+  } catch {
+    // Proceed with available fonts
+  }
+}
+
+function fitSingleLine(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxW: number,
+  weight: string,
+  maxPx: number,
+  minPx: number,
+  family: string,
+): number {
+  let size = maxPx;
+  while (size > minPx) {
+    ctx.font = `${weight} ${size}px ${family}`;
+    if (ctx.measureText(text).width <= maxW) return size;
+    size -= 1;
+  }
+  ctx.font = `${weight} ${minPx}px ${family}`;
+  return minPx;
+}
+
 function drawTopBrandSafeHeader(
   ctx: CanvasRenderingContext2D,
   crestImg: HTMLImageElement | null,
@@ -598,26 +638,30 @@ function drawTopBrandSafeHeader(
   W: number,
   PAD: number,
 ): void {
-  // Respect WhatsApp Status top overlay (~140px safe top margin)
-  const y = 148;
+  // Respect WhatsApp Status top overlay (~145px safe top margin)
+  const y = 146;
   if (crestImg) {
-    ctx.drawImage(crestImg, PAD, y, 64, 64);
+    ctx.drawImage(crestImg, PAD, y, 80, 80);
   }
-  const tx = crestImg ? PAD + 78 : PAD;
+  const tx = crestImg ? PAD + 94 : PAD;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+  ctx.shadowBlur = 10;
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 30px "Syne", "Montserrat", sans-serif';
-  ctx.fillText('ORO PÚRPURA', tx, y + 32);
+  ctx.font = `800 42px ${STATUS_FONT_DISPLAY}`;
+  ctx.fillText('ORO PÚRPURA', tx, y + 38);
 
   ctx.fillStyle = accentColor;
-  ctx.font = '700 15px "IBM Plex Mono", monospace';
-  ctx.fillText(eyebrow, tx, y + 56);
+  fitSingleLine(ctx, eyebrow, W - PAD - tx - 190, '700', 25, 19, STATUS_FONT_DISPLAY);
+  ctx.fillText(eyebrow, tx, y + 72);
 
-  // Subtle top-right origin tag
   ctx.textAlign = 'right';
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-  ctx.font = '600 14.5px "IBM Plex Mono", monospace';
-  ctx.fillText('ORIGEN 5300', W - PAD, y + 38);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
+  ctx.font = `700 23px ${STATUS_FONT_MONO}`;
+  ctx.fillText('ORIGEN 5300', W - PAD, y + 40);
   ctx.textAlign = 'left';
+  ctx.restore();
 }
 
 function drawBottomSafeFooter(
@@ -629,27 +673,28 @@ function drawBottomSafeFooter(
   H: number,
   PAD: number,
 ): void {
-  // Respect WhatsApp Status bottom Reply bar (~160px safe bottom margin)
-  const barY = H - 178;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-  ctx.lineWidth = 1.5;
+  // Respect WhatsApp Status bottom Reply bar (~165px safe bottom margin)
+  const INNER_W = W - PAD * 2;
+  const barY = H - 194;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(PAD, barY - 26);
-  ctx.lineTo(W - PAD, barY - 26);
+  ctx.moveTo(PAD, barY - 30);
+  ctx.lineTo(W - PAD, barY - 30);
   ctx.stroke();
 
   ctx.fillStyle = accentColor;
-  ctx.font = '700 16px "IBM Plex Mono", monospace';
-  ctx.fillText(ctaText, PAD, barY + 2);
+  fitSingleLine(ctx, ctaText, INNER_W, '700', 26, 20, STATUS_FONT_DISPLAY);
+  ctx.fillText(ctaText, PAD, barY + 8);
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-  ctx.font = '600 16px "IBM Plex Mono", monospace';
-  ctx.fillText(`WA ${phoneDisplay}  ·  oropurpura.incatrailfoods.com`, PAD, barY + 34);
+  const contactLine = `WA ${phoneDisplay} · oropurpura.incatrailfoods.com`;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+  fitSingleLine(ctx, contactLine, INNER_W, '700', 26, 20, STATUS_FONT_MONO);
+  ctx.fillText(contactLine, PAD, barY + 48);
 }
 
 /**
- * LAYOUT 1 (PRODUCT & BRAND): Colorful Editorial Poster Split
- * Rich jewel gradient canvas + dramatic framed photo + oversized Syne headline + crisp tags
+ * LAYOUT 1 (PRODUCT & BRAND): Colorful Editorial Poster Split (Phone-Optimized)
  */
 function renderProductLayout(
   ctx: CanvasRenderingContext2D,
@@ -662,12 +707,11 @@ function renderProductLayout(
 ): void {
   const W = 1080;
   const H = 1920;
-  const PAD = 64;
+  const PAD = 54;
   const INNER_W = W - PAD * 2;
   const copy = slide[lang];
   const { palette } = slide;
 
-  // Vibrant diagonal jewel gradient canvas
   const bg = ctx.createLinearGradient(0, 0, W, H);
   bg.addColorStop(0, palette.bgStart);
   bg.addColorStop(0.55, palette.bgMid);
@@ -675,7 +719,6 @@ function renderProductLayout(
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Soft ambient botanical glow orbs
   const orb1 = ctx.createRadialGradient(W * 0.85, 320, 20, W * 0.85, 320, 520);
   orb1.addColorStop(0, palette.glow);
   orb1.addColorStop(1, 'rgba(0,0,0,0)');
@@ -690,11 +733,11 @@ function renderProductLayout(
 
   drawTopBrandSafeHeader(ctx, crestImg, copy.eyebrow, palette.accent, W, PAD);
 
-  // Large framed photo centerpiece (y: 256..1036, h = 780)
+  // Framed photo centerpiece
   const photoX = PAD;
-  const photoY = 254;
+  const photoY = 258;
   const photoW = INNER_W;
-  const photoH = 770;
+  const photoH = 668;
 
   ctx.save();
   roundedRect(ctx, photoX, photoY, photoW, photoH, 24);
@@ -702,84 +745,92 @@ function renderProductLayout(
   if (photo) {
     drawCover(ctx, photo, photoX, photoY, photoW, photoH, 0.45);
   }
-  // Subtle bottom sheen inside photo
   const sheen = ctx.createLinearGradient(0, photoY + photoH - 180, 0, photoY + photoH);
   sheen.addColorStop(0, 'rgba(18, 16, 22, 0)');
-  sheen.addColorStop(1, 'rgba(18, 16, 22, 0.46)');
+  sheen.addColorStop(1, 'rgba(18, 16, 22, 0.54)');
   ctx.fillStyle = sheen;
   ctx.fillRect(photoX, photoY + photoH - 180, photoW, 180);
   ctx.restore();
 
-  // Crisp luminous frame border
   roundedRect(ctx, photoX, photoY, photoW, photoH, 24);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
   ctx.lineWidth = 2.5;
   ctx.stroke();
 
-  // Optional live availability corner badge on photo when blocks are available
   if (totalAvailableBlocks > 0) {
     const liveBadge =
       lang === 'es'
         ? `● ${totalAvailableBlocks} ${totalAvailableBlocks === 1 ? 'BLOQUE DISPONIBLE' : 'BLOQUES DISPONIBLES'} HOY`
         : `● ${totalAvailableBlocks} ${totalAvailableBlocks === 1 ? 'BLOCK AVAILABLE' : 'BLOCKS AVAILABLE'} TODAY`;
-    ctx.font = '700 16px "IBM Plex Mono", monospace';
-    const bw = ctx.measureText(liveBadge).width + 34;
-    const bx = photoX + 26;
-    const by = photoY + photoH - 68;
-    roundedRect(ctx, bx, by, bw, 42, 21);
-    ctx.fillStyle = 'rgba(18, 16, 22, 0.80)';
+    fitSingleLine(ctx, liveBadge, photoW - 90, '700', 25, 20, STATUS_FONT_DISPLAY);
+    const bw = Math.min(photoW - 44, ctx.measureText(liveBadge).width + 44);
+    const bx = photoX + 22;
+    const by = photoY + photoH - 80;
+    roundedRect(ctx, bx, by, bw, 56, 28);
+    ctx.fillStyle = 'rgba(18, 16, 22, 0.86)';
     ctx.fill();
     ctx.strokeStyle = palette.accent;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 2.2;
     ctx.stroke();
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillText(liveBadge, bx + 17, by + 27);
+    ctx.fillText(liveBadge, bx + 22, by + 37);
   }
 
-  // Big uncluttered editorial headline below photo
+  // Big phone-legible Montserrat 800 headline
   const { fontSize: hSize, lines: hLines } = fitExplicitHeadlineLines(
     ctx,
     copy.headline,
     INNER_W,
-    64,
-    38,
-    '"Syne", "Montserrat", sans-serif',
+    74,
+    48,
+    STATUS_FONT_DISPLAY,
   );
-  const hLineH = Math.round(hSize * 1.14);
-  let y = photoY + photoH + 88;
+  const hLineH = Math.round(hSize * 1.15);
+  let y = photoY + photoH + 92;
 
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+  ctx.shadowBlur = 12;
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = `800 ${hSize}px "Syne", "Montserrat", sans-serif`;
+  ctx.font = `800 ${hSize}px ${STATUS_FONT_DISPLAY}`;
   hLines.forEach((line, idx) => {
     ctx.fillText(line, PAD, y + idx * hLineH);
   });
-  y += hLines.length * hLineH + 22;
+  ctx.restore();
+  y += hLines.length * hLineH + 26;
 
-  // Clean 2–3 line narrative body
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
-  ctx.font = '400 28px "IBM Plex Sans", sans-serif';
+  // Large 38px IBM Plex Sans body
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+  ctx.font = `500 38px ${STATUS_FONT_BODY}`;
   const bodyLines = wrapLines(ctx, copy.body, INNER_W, 3);
   bodyLines.forEach((line, idx) => {
-    ctx.fillText(line, PAD, y + idx * 40);
+    ctx.fillText(line, PAD, y + idx * 52);
   });
-  y += bodyLines.length * 40 + 36;
+  y += bodyLines.length * 52 + 34;
 
-  // Minimal high-contrast pill tags
+  // High-contrast large 25px pills (wraps cleanly to 2 rows if needed)
   const chips = copy.chips ?? [];
   let cx = PAD;
-  const chipH = 44;
-  ctx.font = '700 16px "IBM Plex Mono", monospace';
+  let cy = y;
+  const chipH = 56;
+  let chipRow = 1;
+  ctx.font = `700 24.5px ${STATUS_FONT_DISPLAY}`;
   for (const chip of chips) {
-    const cw = ctx.measureText(chip).width + 34;
-    if (cx + cw > W - PAD) break;
-    roundedRect(ctx, cx, y, cw, chipH, 22);
+    const cw = ctx.measureText(chip).width + 44;
+    if (cx + cw > W - PAD) {
+      if (chipRow >= 2) break;
+      chipRow += 1;
+      cx = PAD;
+      cy += chipH + 14;
+    }
+    roundedRect(ctx, cx, cy, cw, chipH, 28);
     ctx.fillStyle = palette.badgeBg;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.46)';
+    ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = palette.badgeText;
-    ctx.fillText(chip, cx + 17, y + 28);
+    ctx.fillText(chip, cx + 22, cy + 37);
     cx += cw + 14;
   }
 
@@ -787,8 +838,8 @@ function renderProductLayout(
     ctx,
     phoneDisplay,
     lang === 'es'
-      ? '↑ RESPONDE A ESTE ESTADO PARA VER BLOQUES DISPONIBLES'
-      : '↑ REPLY TO THIS STATUS TO SEE AVAILABLE BLOCKS',
+      ? '↑ RESPONDE A ESTE ESTADO PARA VER BLOQUES HOY'
+      : '↑ REPLY TO THIS STATUS FOR TODAY’S BLOCKS',
     palette.accent,
     W,
     H,
@@ -797,8 +848,7 @@ function renderProductLayout(
 }
 
 /**
- * LAYOUT 2 (BENEFITS & SCIENCE): Full-Bleed Vibrant Stat Hero Story
- * Atmospheric full-bleed photo + rich jewel color wash + bold frosted stat centerpiece
+ * LAYOUT 2 (BENEFITS & SCIENCE): Full-Bleed Vibrant Stat Hero Story (Phone-Optimized)
  */
 function renderBenefitLayout(
   ctx: CanvasRenderingContext2D,
@@ -810,12 +860,11 @@ function renderBenefitLayout(
 ): void {
   const W = 1080;
   const H = 1920;
-  const PAD = 64;
+  const PAD = 54;
   const INNER_W = W - PAD * 2;
   const copy = slide[lang];
   const { palette } = slide;
 
-  // Full-bleed atmospheric photo background
   if (photo) {
     drawCover(ctx, photo, 0, 0, W, H, 0.5);
   } else {
@@ -823,90 +872,91 @@ function renderBenefitLayout(
     ctx.fillRect(0, 0, W, H);
   }
 
-  // Rich colorful jewel-toned duotone scrim (keeps photo vibrant in upper half, deeply legible in lower half)
   const wash = ctx.createLinearGradient(0, 0, W * 0.4, H);
-  wash.addColorStop(0, `${palette.bgStart}D9`);
-  wash.addColorStop(0.32, `${palette.bgMid}8C`);
-  wash.addColorStop(0.62, `${palette.bgMid}D6`);
-  wash.addColorStop(1, `${palette.bgStart}F7`);
+  wash.addColorStop(0, `${palette.bgStart}DB`);
+  wash.addColorStop(0.32, `${palette.bgMid}8F`);
+  wash.addColorStop(0.60, `${palette.bgMid}DB`);
+  wash.addColorStop(1, `${palette.bgStart}FA`);
   ctx.fillStyle = wash;
   ctx.fillRect(0, 0, W, H);
 
-  // Luminous radial accent behind stat hero
-  const glow = ctx.createRadialGradient(W * 0.5, 810, 40, W * 0.5, 810, 470);
+  const glow = ctx.createRadialGradient(W * 0.5, 760, 40, W * 0.5, 760, 470);
   glow.addColorStop(0, palette.glow);
   glow.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = glow;
-  ctx.fillRect(0, 320, W, 980);
+  ctx.fillRect(0, 280, W, 980);
 
   drawTopBrandSafeHeader(ctx, crestImg, copy.eyebrow, palette.accent, W, PAD);
 
-  // Centerpiece Frosted Glass Hero Stat Card (uncluttered, iconic!)
+  // Centerpiece Frosted Glass Hero Stat Card
   const cardX = PAD;
-  const cardY = 660;
+  const cardY = 580;
   const cardW = INNER_W;
-  const cardH = 310;
+  const cardH = 352;
 
   roundedRect(ctx, cardX, cardY, cardW, cardH, 28);
-  ctx.fillStyle = 'rgba(18, 12, 28, 0.56)';
+  ctx.fillStyle = 'rgba(18, 12, 28, 0.64)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.44)';
+  ctx.lineWidth = 2.4;
   ctx.stroke();
 
-  // Accent top highlight line inside glass card
-  const lineGrad = ctx.createLinearGradient(cardX + 40, cardY, cardX + cardW - 40, cardY);
+  const lineGrad = ctx.createLinearGradient(cardX + 44, cardY, cardX + cardW - 44, cardY);
   lineGrad.addColorStop(0, 'rgba(255,255,255,0)');
   lineGrad.addColorStop(0.5, palette.accent);
   lineGrad.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = lineGrad;
-  ctx.fillRect(cardX + 40, cardY, cardW - 80, 5);
+  ctx.fillRect(cardX + 44, cardY, cardW - 88, 6);
 
   ctx.textAlign = 'center';
   const statText = copy.heroStat || '10×';
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 138px "Syne", "Montserrat", sans-serif';
-  ctx.fillText(statText, W / 2, cardY + 178);
+  fitSingleLine(ctx, statText, cardW - 80, '800', 162, 114, STATUS_FONT_DISPLAY);
+  ctx.fillText(statText, W / 2, cardY + 200);
 
   if (copy.statLabel) {
     ctx.fillStyle = palette.accent;
-    ctx.font = '700 24px "IBM Plex Mono", monospace';
-    ctx.fillText(copy.statLabel, W / 2, cardY + 248);
+    fitSingleLine(ctx, copy.statLabel, cardW - 72, '700', 36, 26, STATUS_FONT_DISPLAY);
+    ctx.fillText(copy.statLabel, W / 2, cardY + 286);
   }
   ctx.textAlign = 'left';
 
-  // Bold benefit headline & crisp 2-3 line explanation below
+  // Bold Montserrat headline + large 38px body
   const { fontSize: hSize, lines: hLines } = fitExplicitHeadlineLines(
     ctx,
     copy.headline,
     INNER_W,
-    58,
-    36,
-    '"Syne", "Montserrat", sans-serif',
+    68,
+    46,
+    STATUS_FONT_DISPLAY,
   );
   const hLineH = Math.round(hSize * 1.15);
-  let y = cardY + cardH + 108;
+  let y = cardY + cardH + 102;
 
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.34)';
+  ctx.shadowBlur = 12;
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = `800 ${hSize}px "Syne", "Montserrat", sans-serif`;
+  ctx.font = `800 ${hSize}px ${STATUS_FONT_DISPLAY}`;
   hLines.forEach((line, idx) => {
     ctx.fillText(line, PAD, y + idx * hLineH);
   });
-  y += hLines.length * hLineH + 26;
+  ctx.restore();
+  y += hLines.length * hLineH + 28;
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-  ctx.font = '400 29px "IBM Plex Sans", sans-serif';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+  ctx.font = `500 38px ${STATUS_FONT_BODY}`;
   const bodyLines = wrapLines(ctx, copy.body, INNER_W, 3);
   bodyLines.forEach((line, idx) => {
-    ctx.fillText(line, PAD, y + idx * 42);
+    ctx.fillText(line, PAD, y + idx * 52);
   });
 
   drawBottomSafeFooter(
     ctx,
     phoneDisplay,
     lang === 'es'
-      ? '↑ PRUEBA TU PRIMER BLOQUE • ENVÍOS A TODO EL ECUADOR'
-      : '↑ TRY YOUR FIRST BLOCK • NATIONWIDE ECUADOR SHIPPING',
+      ? '↑ PRUEBA TU PRIMER BLOQUE · ENVÍOS A TODO EL ECUADOR'
+      : '↑ TRY YOUR FIRST BLOCK · NATIONWIDE ECUADOR SHIPPING',
     palette.accent,
     W,
     H,
@@ -915,8 +965,7 @@ function renderBenefitLayout(
 }
 
 /**
- * LAYOUT 3 (PROVINCE & ORIGIN): Cinematic Postcard
- * Full-bleed Zamora-Chinchipe / Amazonian photography taking center stage + minimal editorial bottom panel
+ * LAYOUT 3 (PROVINCE & ORIGIN): Cinematic Postcard (Phone-Optimized)
  */
 function renderOriginLayout(
   ctx: CanvasRenderingContext2D,
@@ -928,12 +977,11 @@ function renderOriginLayout(
 ): void {
   const W = 1080;
   const H = 1920;
-  const PAD = 64;
+  const PAD = 54;
   const INNER_W = W - PAD * 2;
   const copy = slide[lang];
   const { palette } = slide;
 
-  // Full-bleed vibrant landscape/origin photography
   if (photo) {
     drawCover(ctx, photo, 0, 0, W, H, 0.35);
   } else {
@@ -941,24 +989,21 @@ function renderOriginLayout(
     ctx.fillRect(0, 0, W, H);
   }
 
-  // Top subtle canopy scrim (keeps the middle 45% of the photo completely vivid & unobstructed!)
   const topScrim = ctx.createLinearGradient(0, 0, 0, 440);
-  topScrim.addColorStop(0, `${palette.bgStart}EB`);
-  topScrim.addColorStop(0.65, `${palette.bgStart}7A`);
+  topScrim.addColorStop(0, `${palette.bgStart}EE`);
+  topScrim.addColorStop(0.65, `${palette.bgStart}84`);
   topScrim.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = topScrim;
   ctx.fillRect(0, 0, W, 440);
 
-  // Bottom cinematic emerald/jewel scrim rising gently behind typography
-  const botScrim = ctx.createLinearGradient(0, H * 0.48, 0, H);
+  const botScrim = ctx.createLinearGradient(0, H * 0.42, 0, H);
   botScrim.addColorStop(0, 'rgba(0,0,0,0)');
-  botScrim.addColorStop(0.32, `${palette.bgStart}B8`);
-  botScrim.addColorStop(0.62, `${palette.bgStart}EC`);
+  botScrim.addColorStop(0.28, `${palette.bgStart}C8`);
+  botScrim.addColorStop(0.58, `${palette.bgStart}F2`);
   botScrim.addColorStop(1, `${palette.bgStart}FC`);
   ctx.fillStyle = botScrim;
-  ctx.fillRect(0, H * 0.48, W, H * 0.52);
+  ctx.fillRect(0, H * 0.42, W, H * 0.58);
 
-  // Warm golden light accent on bottom-right corner
   const sunGlow = ctx.createRadialGradient(W * 0.9, H * 0.72, 20, W * 0.9, H * 0.72, 500);
   sunGlow.addColorStop(0, palette.glow);
   sunGlow.addColorStop(1, 'rgba(0,0,0,0)');
@@ -967,64 +1012,68 @@ function renderOriginLayout(
 
   drawTopBrandSafeHeader(ctx, crestImg, copy.eyebrow, palette.accent, W, PAD);
 
-  // Clean geo/location pill sitting above headline
-  let y = 1130;
+  // Larger geo/location pill sitting above headline
+  let y = 1042;
   if (copy.geoTag) {
-    ctx.font = '700 18px "IBM Plex Mono", monospace';
     const geoLabel = `📍 ${copy.geoTag}`;
-    const gw = Math.min(INNER_W, ctx.measureText(geoLabel).width + 38);
-    roundedRect(ctx, PAD, y - 48, gw, 44, 22);
+    fitSingleLine(ctx, geoLabel, INNER_W - 48, '700', 26, 20, STATUS_FONT_MONO);
+    const gw = Math.min(INNER_W, ctx.measureText(geoLabel).width + 48);
+    roundedRect(ctx, PAD, y - 60, gw, 56, 28);
     ctx.fillStyle = palette.badgeBg;
     ctx.fill();
     ctx.strokeStyle = palette.accent;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 2.2;
     ctx.stroke();
 
     ctx.fillStyle = palette.badgeText;
-    ctx.fillText(geoLabel, PAD + 19, y - 20);
+    ctx.fillText(geoLabel, PAD + 24, y - 23);
   }
 
-  // Editorial origin headline
+  // Editorial Montserrat origin headline
   const { fontSize: hSize, lines: hLines } = fitExplicitHeadlineLines(
     ctx,
     copy.headline,
     INNER_W,
-    62,
-    38,
-    '"Syne", "Montserrat", sans-serif',
+    74,
+    48,
+    STATUS_FONT_DISPLAY,
   );
   const hLineH = Math.round(hSize * 1.14);
-  y += 48;
+  y += 62;
 
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.38)';
+  ctx.shadowBlur = 14;
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = `800 ${hSize}px "Syne", "Montserrat", sans-serif`;
+  ctx.font = `800 ${hSize}px ${STATUS_FONT_DISPLAY}`;
   hLines.forEach((line, idx) => {
     ctx.fillText(line, PAD, y + idx * hLineH);
   });
-  y += hLines.length * hLineH + 24;
+  ctx.restore();
+  y += hLines.length * hLineH + 26;
 
-  // Poetic short origin story
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-  ctx.font = '400 29px "IBM Plex Sans", sans-serif';
+  // Large 38px poetic origin story
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+  ctx.font = `500 38px ${STATUS_FONT_BODY}`;
   const bodyLines = wrapLines(ctx, copy.body, INNER_W, 3);
   bodyLines.forEach((line, idx) => {
-    ctx.fillText(line, PAD, y + idx * 42);
+    ctx.fillText(line, PAD, y + idx * 52);
   });
-  y += bodyLines.length * 42 + 34;
+  y += bodyLines.length * 52 + 34;
 
-  // Verified province / origin stamp bar
+  // Larger verified province / origin stamp bar
   if (copy.footerStamp) {
-    ctx.font = '700 16.5px "IBM Plex Mono", monospace';
     const stampText = `✦  ${copy.footerStamp}`;
-    const sw = Math.min(INNER_W, ctx.measureText(stampText).width + 36);
-    roundedRect(ctx, PAD, y, sw, 42, 4);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    fitSingleLine(ctx, stampText, INNER_W - 48, '700', 25, 19, STATUS_FONT_DISPLAY);
+    const sw = Math.min(INNER_W, ctx.measureText(stampText).width + 46);
+    roundedRect(ctx, PAD, y, sw, 54, 6);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.30)';
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.40)';
+    ctx.lineWidth = 1.8;
     ctx.stroke();
     ctx.fillStyle = palette.accent;
-    ctx.fillText(stampText, PAD + 18, y + 27);
+    ctx.fillText(stampText, PAD + 23, y + 36);
   }
 
   drawBottomSafeFooter(
@@ -1046,13 +1095,7 @@ export async function renderDailyStatusSlide(
   lots: InventoryLot[],
   lang: Lang = 'es',
 ): Promise<DailyStatusRenderResult> {
-  if (typeof document !== 'undefined' && 'fonts' in document) {
-    try {
-      await document.fonts.ready;
-    } catch {
-      // ignore font wait errors
-    }
-  }
+  await ensureStatusFontsLoaded();
 
   const W = 1080;
   const H = 1920;
