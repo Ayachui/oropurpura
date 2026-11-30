@@ -205,6 +205,24 @@ function loadImageElement(src: string, crossOrigin?: string): Promise<HTMLImageE
   });
 }
 
+async function fetchImageViaObjectUrl(
+  fetchUrl: string,
+  mode: RequestMode = 'cors',
+): Promise<HTMLImageElement | null> {
+  const res = await fetch(fetchUrl, { mode });
+  if (!res.ok) return null;
+  const contentType = res.headers.get('content-type') || '';
+  if (contentType && !contentType.startsWith('image/')) return null;
+  const blob = await res.blob();
+  if (blob.size <= 0) return null;
+  const objUrl = URL.createObjectURL(blob);
+  try {
+    return await loadImageElement(objUrl);
+  } finally {
+    URL.revokeObjectURL(objUrl);
+  }
+}
+
 async function loadCanvasSafeImage(
   primaryUrl: string,
   fallbackUrl: string,
@@ -221,17 +239,27 @@ async function loadCanvasSafeImage(
       if (!isExternal || url.startsWith('data:')) {
         return await loadImageElement(url);
       }
+
       try {
         return await loadImageElement(url, 'anonymous');
       } catch {
-        const res = await fetch(url, { mode: 'cors' });
-        if (!res.ok) continue;
-        const blob = await res.blob();
-        const objUrl = URL.createObjectURL(blob);
+        // Direct anonymous <img> failed (likely missing CORS headers on storage.googleapis.com)
+      }
+
+      const encoded = encodeURIComponent(url);
+      const fetchAttempts: Array<{ target: string; mode: RequestMode }> = [
+        { target: url, mode: 'cors' },
+        { target: `/api/oropurpura/image-proxy?url=${encoded}`, mode: 'same-origin' },
+        { target: `https://www.tzunki.com/api/oropurpura/image-proxy?url=${encoded}`, mode: 'cors' },
+        { target: `https://wsrv.nl/?url=${encoded}`, mode: 'cors' },
+      ];
+
+      for (const attempt of fetchAttempts) {
         try {
-          return await loadImageElement(objUrl);
-        } finally {
-          URL.revokeObjectURL(objUrl);
+          const img = await fetchImageViaObjectUrl(attempt.target, attempt.mode);
+          if (img) return img;
+        } catch {
+          // Try next fetch strategy
         }
       }
     } catch {
