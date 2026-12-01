@@ -298,6 +298,12 @@ export function App() {
         {page === 'admin' ? (
           <AdminView
             inventory={inventory}
+            initialTab={
+              typeof window !== 'undefined' &&
+              window.location.pathname.toLowerCase().startsWith('/admin/lab')
+                ? 'lab'
+                : undefined
+            }
             onSaveInventory={handleSaveInventory}
             onResetToDefault={handleResetInventory}
             onBackToHome={() => navigateTo('home')}

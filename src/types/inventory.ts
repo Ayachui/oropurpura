@@ -1,3 +1,5 @@
+import type { LabNutrition } from './lab';
+
 export type Lang = 'es' | 'en';
 
 export interface LocalizedText {
@@ -58,6 +60,12 @@ export interface InventoryLot {
   harvestDate: string | LocalizedText;
   tastingNotes: LocalizedText;
   formula: LocalizedText;
+  description?: LocalizedText;
+  ingredientTags?: string[];
+  nutritionPer100g?: LabNutrition;
+  nutritionPer20g?: LabNutrition;
+  sourceRecipeId?: string;
+  cogsPerKgUsd?: number;
   tznk: {
     badge: string;
     url: string;

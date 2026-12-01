@@ -7,7 +7,7 @@ import {
 } from '../utils/adminAnalytics';
 import { resolveLotCategory } from '../utils/lotCategories';
 
-export type AdminTabId = 'resumen' | 'stock' | 'marketing' | 'produccion' | 'ajustes';
+export type AdminTabId = 'resumen' | 'stock' | 'marketing' | 'produccion' | 'lab' | 'ajustes';
 
 interface AdminAnalyticsTabProps {
   summary: BusinessSummary;
@@ -72,6 +72,13 @@ export function AdminAnalyticsTab({
           onClick={onOpenDailyStatuses}
         >
           ✨ Generar 3 estados diarios WA
+        </button>
+        <button
+          type="button"
+          className="office-quick-btn mono"
+          onClick={() => onNavigateTab('lab')}
+        >
+          🧪 Лаборатория рецептов (Lab) →
         </button>
         <button
           type="button"

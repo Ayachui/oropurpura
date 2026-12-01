@@ -4987,10 +4987,10 @@ h3 {
     bottom: 0;
     z-index: 950;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     background: var(--bg-obsidian);
     border-top: 2px solid var(--purple-cta);
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 2px calc(6px + env(safe-area-inset-bottom, 0px));
     box-shadow: 0 -8px 28px rgba(18, 16, 22, 0.34);
   }
 

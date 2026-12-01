@@ -39,12 +39,16 @@ import {
 } from '../utils/whatsapp';
 import { downloadBlockLabelPng } from '../utils/labelPng';
 import { downloadLotWhatsAppPng } from '../utils/lotSummaryPng';
+import { linkLabRecipeToLotApi } from '../utils/labApi';
+import type { RecipeToLotPayload } from '../types/lab';
 import { AdminAnalyticsTab, type AdminTabId } from './AdminAnalyticsTab';
 import { DailyStatusModal } from './DailyStatusModal';
 import { LotWhatsAppCardModal } from './LotWhatsAppCardModal';
+import { LabModule } from './lab/LabModule';
 
 interface AdminViewProps {
   inventory: InventoryData;
+  initialTab?: AdminTabId;
   onSaveInventory: (next: InventoryData) => void;
   onResetToDefault: () => void;
   onBackToHome: () => void;
@@ -66,6 +70,7 @@ function parseWeightList(raw: string, extraFields: string[]): number[] {
 
 export function AdminView({
   inventory,
+  initialTab,
   onSaveInventory,
   onResetToDefault,
   onBackToHome,
@@ -78,7 +83,7 @@ export function AdminView({
   const [walletDetected] = useState<boolean>(() => hasInjectedWallet());
 
   // Office navigation tabs
-  const [activeTab, setActiveTab] = useState<AdminTabId>('resumen');
+  const [activeTab, setActiveTab] = useState<AdminTabId>(initialTab ?? 'resumen');
   const [stockSearch, setStockSearch] = useState<string>('');
   const [stockFilter, setStockFilter] = useState<'all' | 'available' | 'soldout'>('all');
 
@@ -87,7 +92,7 @@ export function AdminView({
   const [lotCostNoteDrafts, setLotCostNoteDrafts] = useState<Record<string, string>>({});
   const [lotCostSavedId, setLotCostSavedId] = useState<string>('');
 
-  // Production tab state
+  // Production tab state (Section 01 — Create Lot)
   const [incaLots, setIncaLots] = useState<IncaTrailLotLink[]>([]);
   const [lotsSource, setLotsSource] = useState<'loading' | 'api' | 'empty' | 'error'>('loading');
   const [lotsError, setLotsError] = useState<string>('');
@@ -104,7 +109,13 @@ export function AdminView({
     inventory.lots[0]?.formula.es ||
       '70% cacao púrpura vivo pelado (sin cascarilla), panela orgánica, sal marina',
   );
+  const [recipeTextEn, setRecipeTextEn] = useState<string>('');
   const [tastingNotesInput, setTastingNotesInput] = useState<string>('');
+  const [tastingNotesEnInput, setTastingNotesEnInput] = useState<string>('');
+  const [descriptionEsInput, setDescriptionEsInput] = useState<string>('');
+  const [descriptionEnInput, setDescriptionEnInput] = useState<string>('');
+  const [labTransferPayload, setLabTransferPayload] = useState<RecipeToLotPayload | null>(null);
+  const [labRefreshSignal, setLabRefreshSignal] = useState<number>(0);
   const [autoGenerateImage, setAutoGenerateImage] = useState<boolean>(true);
   const [previewImageUrl, setPreviewImageUrl] = useState<string>('');
   const [previewPromptSummary, setPreviewPromptSummary] = useState<string>('');
@@ -504,7 +515,13 @@ export function AdminView({
     const notesEs =
       tastingNotesInput.trim() || 'Cacao púrpura vivo sin fermentar ni tostar';
     const notesEn =
-      tastingNotesInput.trim() || 'Unfermented, unroasted living purple cacao';
+      tastingNotesEnInput.trim() ||
+      tastingNotesInput.trim() ||
+      'Unfermented, unroasted living purple cacao';
+    const formulaEs = recipeText.trim();
+    const formulaEn = recipeTextEn.trim() || formulaEs;
+    const descEs = descriptionEsInput.trim();
+    const descEn = descriptionEnInput.trim() || descEs;
 
     const newLot: InventoryLot = {
       lotId: nextLotId,
@@ -530,9 +547,27 @@ export function AdminView({
         en: notesEn,
       },
       formula: {
-        es: recipeText.trim(),
-        en: recipeText.trim(),
+        es: formulaEs,
+        en: formulaEn,
       },
+      ...(descEs || descEn
+        ? { description: { es: descEs || descEn, en: descEn || descEs } }
+        : {}),
+      ...(labTransferPayload?.ingredientTags?.length
+        ? { ingredientTags: labTransferPayload.ingredientTags }
+        : {}),
+      ...(labTransferPayload?.nutritionPer100g
+        ? { nutritionPer100g: labTransferPayload.nutritionPer100g }
+        : {}),
+      ...(labTransferPayload?.nutritionPer20g
+        ? { nutritionPer20g: labTransferPayload.nutritionPer20g }
+        : {}),
+      ...(labTransferPayload?.sourceRecipeId
+        ? { sourceRecipeId: labTransferPayload.sourceRecipeId }
+        : {}),
+      ...(labTransferPayload?.cogsPerKgUsd !== undefined
+        ? { cogsPerKgUsd: labTransferPayload.cogsPerKgUsd }
+        : {}),
       tznk: {
         badge: 'VERIFICADO • INCA TRAIL FOODS',
         url: selectedIncaLot.traceUrl || 'https://www.incatrailfoods.com/products',
@@ -546,18 +581,30 @@ export function AdminView({
       lots: [newLot, ...inventory.lots],
     });
 
+    let labLinkNote = '';
+    if (labTransferPayload?.sourceRecipeId) {
+      await linkLabRecipeToLotApi(labTransferPayload.sourceRecipeId, newLot.lotId);
+      setLabRefreshSignal((n) => n + 1);
+      labLinkNote = ' · vinculado al diario Lab';
+    }
+
     setWeightsCsv('');
     setExtraWeights([]);
     setCustomTitle('');
     setLotProductionCostInput('');
     setLotCostNotesInput('');
     setTastingNotesInput('');
+    setTastingNotesEnInput('');
+    setRecipeTextEn('');
+    setDescriptionEsInput('');
+    setDescriptionEnInput('');
+    setLabTransferPayload(null);
     setPreviewImageUrl('');
     setPreviewPromptSummary('');
     setCategoryOverride('auto');
     setCreatingLotBusy(false);
     setFeedbackMsg(
-      `✓ ${newLot.lotId} (${resolvedCategoryMeta.name.es} · $${parsedLotPricePerKg}/kg) creado con ${newBlocks.length} bloques${imageNote}.`,
+      `✓ ${newLot.lotId} (${resolvedCategoryMeta.name.es} · $${parsedLotPricePerKg}/kg) creado con ${newBlocks.length} bloques${imageNote}${labLinkNote}.`,
     );
     window.setTimeout(() => setFeedbackMsg(''), 6000);
   };
@@ -729,69 +776,106 @@ export function AdminView({
 
   const handleSelectTab = (tab: AdminTabId) => {
     setActiveTab(tab);
-    if (typeof window !== 'undefined' && window.scrollY > 140) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (typeof window !== 'undefined') {
+      const targetPath = tab === 'lab' ? '/admin/lab' : '/admin';
+      if (window.location.pathname !== targetPath) {
+        window.history.replaceState(null, '', targetPath);
+      }
+      if (window.scrollY > 140) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
+  };
+
+  const handleTransferRecipeToSection01 = (payload: RecipeToLotPayload) => {
+    setLabTransferPayload(payload);
+    setCustomTitle(payload.sourceRecipeName);
+    setLotPricePerKgInput(String(payload.suggestedPricePerKgUsd));
+    setCategoryOverride(payload.rarityTier);
+    setRecipeText(payload.ingredientsEs);
+    setRecipeTextEn(payload.ingredientsEn);
+    setTastingNotesInput(payload.tastingNotesEs);
+    setTastingNotesEnInput(payload.tastingNotesEn);
+    setDescriptionEsInput(payload.descriptionEs);
+    setDescriptionEnInput(payload.descriptionEn);
+    setLotProductionCostInput(String(payload.batchCogsUsd));
+    setLotCostNotesInput(
+      `COGS Lab: $${payload.cogsPerKgUsd.toFixed(2)}/kg (${payload.cacaoPercentage.toFixed(1)}% cacao · ${Math.round(payload.totalMassG)} g)`,
+    );
+    if (
+      payload.almacenBatchId &&
+      incaLots.some((lot) => lot.sourceBatchId === payload.almacenBatchId)
+    ) {
+      setSelectedIncaId(payload.almacenBatchId);
+    }
+    setFeedbackMsg(
+      `✓ Рецепт «${payload.sourceRecipeName}» перенесён из Лаборатории. Укажите фактические веса блоков ниже и сохраните лот.`,
+    );
+    handleSelectTab('produccion');
   };
 
   return (
     <section className="section admin-page office-page">
       <div className="container">
-        {/* Top utility bar */}
-        <div className="storefront-page-bar office-utility-bar">
-          <button type="button" className="btn-back-home mono" onClick={onBackToHome}>
-            ← Inicio
-          </button>
-          <div className="office-utility-right">
-            <span className="mono admin-source-pill">
-              ● {sessionWallet.slice(0, 6)}…{sessionWallet.slice(-4)}
-            </span>
-            <button
-              type="button"
-              className="btn-back-home mono"
-              onClick={() => void handleWalletSignOut()}
-            >
-              Salir
+        {/* Top utility bar (hidden when inside Lab on mobile to maximize workshop screen space) */}
+        {activeTab !== 'lab' && (
+          <div className="storefront-page-bar office-utility-bar">
+            <button type="button" className="btn-back-home mono" onClick={onBackToHome}>
+              ← Inicio
             </button>
-            <button type="button" className="btn-back-home mono" onClick={onGoToShop}>
-              Tienda ↗
-            </button>
+            <div className="office-utility-right">
+              <span className="mono admin-source-pill">
+                ● {sessionWallet.slice(0, 6)}…{sessionWallet.slice(-4)}
+              </span>
+              <button
+                type="button"
+                className="btn-back-home mono"
+                onClick={() => void handleWalletSignOut()}
+              >
+                Salir
+              </button>
+              <button type="button" className="btn-back-home mono" onClick={onGoToShop}>
+                Tienda ↗
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Office Header + Always-Visible Live Pulse Strip */}
-        <header className="office-hero-bar">
-          <div>
-            <p className="eyebrow" style={{ marginBottom: '4px' }}>
-              OFICINA DIARIA • ORO PÚRPURA
-            </p>
-            <h1 className="office-h1">Centro de Control Comercial y Producción</h1>
-          </div>
+        {activeTab !== 'lab' && (
+          <header className="office-hero-bar">
+            <div>
+              <p className="eyebrow" style={{ marginBottom: '4px' }}>
+                OFICINA DIARIA • ORO PÚRPURA
+              </p>
+              <h1 className="office-h1">Centro de Control Comercial y Producción</h1>
+            </div>
 
-          <div className="office-pulse-strip mono">
-            <div className="office-pulse-pill">
-              <span className="office-pulse-k">DISPONIBLE</span>
-              <strong className="office-pulse-v">
-                {businessSummary.availableBlocks} blq ·{' '}
-                {formatUsd(businessSummary.availableStockValueUsd)}
-              </strong>
+            <div className="office-pulse-strip mono">
+              <div className="office-pulse-pill">
+                <span className="office-pulse-k">DISPONIBLE</span>
+                <strong className="office-pulse-v">
+                  {businessSummary.availableBlocks} blq ·{' '}
+                  {formatUsd(businessSummary.availableStockValueUsd)}
+                </strong>
+              </div>
+              <div className="office-pulse-pill">
+                <span className="office-pulse-k">VENDIDO</span>
+                <strong className="office-pulse-v is-emerald">
+                  {formatUsd(businessSummary.soldRevenueUsd)}
+                </strong>
+              </div>
+              <div className="office-pulse-pill">
+                <span className="office-pulse-k">MARGEN EST.</span>
+                <strong className="office-pulse-v is-purple">
+                  {businessSummary.costedProjectedMarginPct !== null
+                    ? `${businessSummary.costedProjectedMarginPct}%`
+                    : 'Sin costos'}
+                </strong>
+              </div>
             </div>
-            <div className="office-pulse-pill">
-              <span className="office-pulse-k">VENDIDO</span>
-              <strong className="office-pulse-v is-emerald">
-                {formatUsd(businessSummary.soldRevenueUsd)}
-              </strong>
-            </div>
-            <div className="office-pulse-pill">
-              <span className="office-pulse-k">MARGEN EST.</span>
-              <strong className="office-pulse-v is-purple">
-                {businessSummary.costedProjectedMarginPct !== null
-                  ? `${businessSummary.costedProjectedMarginPct}%`
-                  : 'Sin costos'}
-              </strong>
-            </div>
-          </div>
-        </header>
+          </header>
+        )}
 
         {/* Office Tab Navigation (Desktop / Tablet) */}
         <nav className="office-tabs" role="tablist" aria-label="Secciones de oficina">
@@ -840,6 +924,17 @@ export function AdminView({
             onClick={() => handleSelectTab('produccion')}
           >
             <span>🏭 Producción (+ Lote)</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'lab'}
+            className={`office-tab mono ${activeTab === 'lab' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('lab')}
+          >
+            <span>🧪 Лаборатория (Lab)</span>
+            <span className="office-tab-badge">2.1</span>
           </button>
 
           <button
@@ -1303,10 +1398,17 @@ export function AdminView({
           <form className="admin-card" onSubmit={handleAddProduction}>
             <div className="admin-card-head">
               <div>
-                <span className="mono admin-step-tag">NUEVA PRODUCCIÓN AL STOCK</span>
+                <span className="mono admin-step-tag">NUEVA PRODUCCIÓN AL STOCK · SECCIÓN 01</span>
                 <h2 className="admin-card-title">Crear nuevo lote de bloques ({nextLotId})</h2>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn-back-home mono"
+                  onClick={() => handleSelectTab('lab')}
+                >
+                  🧪 Лаборатория (Lab)
+                </button>
                 <span className="mono admin-source-pill">
                   {lotsSource === 'api'
                     ? `● ${incaLots.length} lotes publicados con NFT (Almacén)`
@@ -1326,6 +1428,67 @@ export function AdminView({
                 </button>
               </div>
             </div>
+
+            {labTransferPayload && (
+              <div className="lab-transfer-banner">
+                <div className="lab-transfer-head">
+                  <span className="lab-transfer-tag mono">
+                    🧪 ПРЕДЗАПОЛНЕНО ИЗ ЛАБОРАТОРИИ · {labTransferPayload.sourceRecipeName}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-back-home mono"
+                    onClick={() => setLabTransferPayload(null)}
+                  >
+                    ✕ Отвязать рецепт
+                  </button>
+                </div>
+                <div className="lab-transfer-meta mono">
+                  <span>Какао: {labTransferPayload.cacaoPercentage.toFixed(1)}%</span>
+                  <span>COGS: ${labTransferPayload.cogsPerKgUsd.toFixed(2)}/кг</span>
+                  <span>
+                    КБЖУ 100г: {labTransferPayload.nutritionPer100g.kcal} kcal · Ж{' '}
+                    {labTransferPayload.nutritionPer100g.fat}g · Б{' '}
+                    {labTransferPayload.nutritionPer100g.protein}g
+                  </span>
+                  <span>
+                    Порция 20г: {labTransferPayload.nutritionPer20g.kcal} kcal · Na{' '}
+                    {labTransferPayload.nutritionPer20g.sodiumMg}mg
+                  </span>
+                </div>
+                {labTransferPayload.ingredientTags.length > 0 && (
+                  <div className="lab-tags-row" style={{ marginTop: '8px' }}>
+                    {labTransferPayload.ingredientTags.map((tag) => (
+                      <span key={tag} className="lab-tag-pill mono">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {draftTotalGrams > 0 && (
+                  <div style={{ marginTop: '8px' }}>
+                    <button
+                      type="button"
+                      className="btn-back-home mono"
+                      onClick={() => {
+                        const synced =
+                          Math.round(
+                            labTransferPayload.cogsPerKgUsd * (draftTotalGrams / 1000) * 100,
+                          ) / 100;
+                        setLotProductionCostInput(String(synced));
+                      }}
+                    >
+                      ↻ Пересчитать стоимость по весу блоков ({formatKg(draftTotalGrams)} → $
+                      {(
+                        labTransferPayload.cogsPerKgUsd *
+                        (draftTotalGrams / 1000)
+                      ).toFixed(2)}
+                      )
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="admin-form-grid">
               <div className="admin-field">
@@ -1508,7 +1671,7 @@ export function AdminView({
 
               <div className="admin-field">
                 <label htmlFor="lot-tasting-notes" className="mono admin-label">
-                  Notas de cata / Perfil de sabor (opcional)
+                  Notas de cata / Perfil de sabor (ES)
                 </label>
                 <input
                   id="lot-tasting-notes"
@@ -1522,7 +1685,7 @@ export function AdminView({
 
               <div className="admin-field admin-field-full">
                 <label htmlFor="recipe-input" className="mono admin-label">
-                  4. Receta / Fórmula (copiar desde calculadora — se usa también para la imagen IA)
+                  4. Receta / Fórmula ES (etiqueta limpia — se usa también para la imagen IA)
                 </label>
                 <textarea
                   id="recipe-input"
@@ -1534,6 +1697,67 @@ export function AdminView({
                   required
                 />
               </div>
+
+              {(labTransferPayload ||
+                recipeTextEn ||
+                tastingNotesEnInput ||
+                descriptionEsInput ||
+                descriptionEnInput) && (
+                <>
+                  <div className="admin-field admin-field-full">
+                    <label htmlFor="recipe-input-en" className="mono admin-label">
+                      4b. Formula / Ingredients (EN — Clean Label)
+                    </label>
+                    <textarea
+                      id="recipe-input-en"
+                      rows={2}
+                      className="admin-input"
+                      value={recipeTextEn}
+                      onChange={(e) => setRecipeTextEn(e.target.value)}
+                      placeholder="Peeled unfermented raw purple cacao nibs..."
+                    />
+                  </div>
+
+                  <div className="admin-field">
+                    <label htmlFor="lot-tasting-notes-en" className="mono admin-label">
+                      Tasting notes (EN)
+                    </label>
+                    <input
+                      id="lot-tasting-notes-en"
+                      type="text"
+                      className="admin-input"
+                      value={tastingNotesEnInput}
+                      onChange={(e) => setTastingNotesEnInput(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="admin-field">
+                    <label htmlFor="lot-desc-es" className="mono admin-label">
+                      Descripción vitrina / WhatsApp (ES)
+                    </label>
+                    <textarea
+                      id="lot-desc-es"
+                      rows={2}
+                      className="admin-input"
+                      value={descriptionEsInput}
+                      onChange={(e) => setDescriptionEsInput(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="admin-field admin-field-full">
+                    <label htmlFor="lot-desc-en" className="mono admin-label">
+                      Storefront / WhatsApp description (EN)
+                    </label>
+                    <textarea
+                      id="lot-desc-en"
+                      rows={2}
+                      className="admin-input"
+                      value={descriptionEnInput}
+                      onChange={(e) => setDescriptionEnInput(e.target.value)}
+                    />
+                  </div>
+                </>
+              )}
 
               {/* Artwork generation block */}
               <div className="admin-field admin-field-full">
@@ -1721,7 +1945,17 @@ export function AdminView({
           </form>
         )}
 
-        {/* TAB 5: AJUSTES & DATOS */}
+        {/* TAB 5: ЛАБОРАТОРИЯ РЕЦЕПТОВ (LAB 2.1) */}
+        {activeTab === 'lab' && (
+          <LabModule
+            almacenLots={incaLots}
+            refreshSignal={labRefreshSignal}
+            onExitToOffice={() => handleSelectTab('resumen')}
+            onTransferToSection01={handleTransferRecipeToSection01}
+          />
+        )}
+
+        {/* TAB 6: AJUSTES & DATOS */}
         {activeTab === 'ajustes' && (
           <div className="office-settings-stack">
             {/* Backup & Restore Data Card */}
@@ -2052,67 +2286,80 @@ export function AdminView({
         )}
       </div>
 
-      {/* Fixed Mobile Bottom Navigation Bar (visible on phones < 768px) */}
-      <nav className="office-mobile-dock" aria-label="Navegación móvil de oficina">
-        <button
-          type="button"
-          className={`office-dock-btn ${activeTab === 'resumen' ? 'is-active' : ''}`}
-          onClick={() => handleSelectTab('resumen')}
-        >
-          <span className="office-dock-icon" aria-hidden="true">
-            📊
-          </span>
-          <span className="office-dock-label mono">Resumen</span>
-          {businessSummary.lotsMissingCost > 0 && (
-            <span className="office-dock-dot is-warn" aria-hidden="true" />
-          )}
-        </button>
+      {/* Fixed Mobile Bottom Navigation Bar (hidden inside Lab where Lab's own 5-tab Bottom Bar takes over) */}
+      {activeTab !== 'lab' && (
+        <nav className="office-mobile-dock" aria-label="Navegación móvil de oficina">
+          <button
+            type="button"
+            className={`office-dock-btn ${activeTab === 'resumen' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('resumen')}
+          >
+            <span className="office-dock-icon" aria-hidden="true">
+              📊
+            </span>
+            <span className="office-dock-label mono">Resumen</span>
+            {businessSummary.lotsMissingCost > 0 && (
+              <span className="office-dock-dot is-warn" aria-hidden="true" />
+            )}
+          </button>
 
-        <button
-          type="button"
-          className={`office-dock-btn ${activeTab === 'stock' ? 'is-active' : ''}`}
-          onClick={() => handleSelectTab('stock')}
-        >
-          <span className="office-dock-icon" aria-hidden="true">
-            📦
-          </span>
-          <span className="office-dock-label mono">Stock</span>
-          <span className="office-dock-count mono">{businessSummary.availableBlocks}</span>
-        </button>
+          <button
+            type="button"
+            className={`office-dock-btn ${activeTab === 'stock' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('stock')}
+          >
+            <span className="office-dock-icon" aria-hidden="true">
+              📦
+            </span>
+            <span className="office-dock-label mono">Stock</span>
+            <span className="office-dock-count mono">{businessSummary.availableBlocks}</span>
+          </button>
 
-        <button
-          type="button"
-          className={`office-dock-btn ${activeTab === 'marketing' ? 'is-active' : ''}`}
-          onClick={() => handleSelectTab('marketing')}
-        >
-          <span className="office-dock-icon" aria-hidden="true">
-            📲
-          </span>
-          <span className="office-dock-label mono">WA</span>
-        </button>
+          <button
+            type="button"
+            className={`office-dock-btn ${activeTab === 'marketing' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('marketing')}
+          >
+            <span className="office-dock-icon" aria-hidden="true">
+              📲
+            </span>
+            <span className="office-dock-label mono">WA</span>
+          </button>
 
-        <button
-          type="button"
-          className={`office-dock-btn ${activeTab === 'produccion' ? 'is-active' : ''}`}
-          onClick={() => handleSelectTab('produccion')}
-        >
-          <span className="office-dock-icon" aria-hidden="true">
-            🏭
-          </span>
-          <span className="office-dock-label mono">+ Lote</span>
-        </button>
+          <button
+            type="button"
+            className={`office-dock-btn ${activeTab === 'produccion' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('produccion')}
+          >
+            <span className="office-dock-icon" aria-hidden="true">
+              🏭
+            </span>
+            <span className="office-dock-label mono">+ Lote</span>
+          </button>
 
-        <button
-          type="button"
-          className={`office-dock-btn ${activeTab === 'ajustes' ? 'is-active' : ''}`}
-          onClick={() => handleSelectTab('ajustes')}
-        >
-          <span className="office-dock-icon" aria-hidden="true">
-            ⚙️
-          </span>
-          <span className="office-dock-label mono">Ajustes</span>
-        </button>
-      </nav>
+          <button
+            type="button"
+            className="office-dock-btn"
+            onClick={() => handleSelectTab('lab')}
+          >
+            <span className="office-dock-icon" aria-hidden="true">
+              🧪
+            </span>
+            <span className="office-dock-label mono">Lab</span>
+          </button>
+
+          <button
+            type="button"
+            className={`office-dock-btn ${activeTab === 'ajustes' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('ajustes')}
+          >
+            <span className="office-dock-icon" aria-hidden="true">
+              ⚙️
+            </span>
+            <span className="office-dock-label mono">Ajustes</span>
+          </button>
+        </nav>
+      )}
 
       {previewLot && (
         <LotWhatsAppCardModal
