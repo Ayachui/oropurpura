@@ -25,7 +25,9 @@ export interface SiteContent {
     difference: string;
     benefits: string;
     howToUse: string;
+    origin: string;
     b2b: string;
+    buyCta: string;
     whatsappDirect: string;
   };
   hero: {
@@ -35,6 +37,7 @@ export interface SiteContent {
     chips: string[];
     ctaPrimary: string;
     ctaSecondary: string;
+    stockNote: (count: number) => string;
     visualBadge: string;
     visualAlt: string;
   };
@@ -45,6 +48,13 @@ export interface SiteContent {
     colMetric: string;
     colConventional: string;
     colOro: string;
+    photoAlt: string;
+    photoLegendLeft: string;
+    photoLegendMid: string;
+    photoLegendRight: string;
+    photoCaption: string;
+    ctaPrompt: string;
+    ctaBtn: string;
     rows: Array<{
       metric: string;
       conventional: string;
@@ -52,9 +62,23 @@ export interface SiteContent {
       highlight?: string;
     }>;
   };
+  homeLots: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    viewAllBtn: (count: number) => string;
+    chooseLotBtn: string;
+    soldOutBtn: string;
+    fromPrice: (price: string) => string;
+    availableCount: (count: number) => string;
+  };
   benefits: {
     eyebrow: string;
     title: string;
+    lead: string;
+    photoAlt: string;
+    photoTag: string;
+    photoCaption: string;
     cards: Array<{
       num: string;
       tag: string;
@@ -67,6 +91,13 @@ export interface SiteContent {
     eyebrow: string;
     title: string;
     subtitle: string;
+    photoAlt: string;
+    photoTag: string;
+    photoCaption: string;
+    quickSteps: Array<{
+      step: string;
+      label: string;
+    }>;
     doses: Array<{
       amount: string;
       measure: string;
@@ -84,6 +115,11 @@ export interface SiteContent {
     afterOriginTitle: string;
     afterOriginSub: string;
     afterOriginBtn: string;
+    closingEyebrow: string;
+    closingTitle: string;
+    closingSub: (count: number) => string;
+    closingBtn: string;
+    closingWaBtn: string;
   };
   showcase: {
     eyebrow: string;
@@ -191,7 +227,9 @@ export const CONTENT: Record<Lang, SiteContent> = {
       difference: 'Diferencia',
       benefits: 'Beneficios',
       howToUse: 'Cómo Usar',
+      origin: 'Origen',
       b2b: 'B2B',
+      buyCta: 'Comprar',
       whatsappDirect: 'WhatsApp',
     },
     hero: {
@@ -200,15 +238,19 @@ export const CONTENT: Record<Lang, SiteContent> = {
       subtitle:
         'Pasta pura de cacao ancestral sin fermentar ni tostar. Parte trozos de tu bloque, mídelos a cucharadas y prepárala en 30 segundos para enfoque mental, circulación y vitalidad.',
       chips: [
-        '🟣 100% Púrpura Nativo',
-        '⚡ Hasta 10× más antioxidantes',
-        '⚖️ Bloques únicos de peso real',
+        '100% Púrpura Nativo',
+        'Hasta 10× más antioxidantes',
+        'Bloques únicos de peso real',
       ],
       ctaPrimary: 'Elegir mi bloque disponible →',
       ctaSecondary: '¿Por qué es diferente?',
+      stockNote: (count) =>
+        count > 0
+          ? `${count} ${count === 1 ? 'bloque disponible' : 'bloques disponibles'} hoy · Envío Servientrega 24–48\u00A0h`
+          : 'Próxima cosecha en preparación · Reserva por WhatsApp',
       visualBadge: 'CORTE REAL • SIN FERMENTAR • ZAMORA, ECUADOR',
       visualAlt:
-        'Monolito artesanal de cacao púrpura vivo sin fermentar con fractura mineral, trozos irregulares partidos del bloque y bebida rubí-púrpura.',
+        'Vaso de cacao púrpura vivo espumoso junto a granos partidos de color púrpura profundo, bloque artesanal y flor de vainilla.',
     },
     difference: {
       eyebrow: 'EL GRAN CONTRASTE • 5 DIFERENCIAS CLARAS',
@@ -216,42 +258,70 @@ export const CONTENT: Record<Lang, SiteContent> = {
       subtitle:
         'El cacao en el árbol es púrpura brillante. La industria lo fermenta durante días y lo tuesta a 140 °C para hacer dulces: ese calor lo vuelve marrón y destruye hasta el 90% de sus propiedades medicinales.',
       colMetric: 'Criterio',
-      colConventional: 'Cacao Convencional (Marrón • Procesado)',
-      colOro: 'ORO PÚRPURA (Púrpura Vivo • Origen 5300)',
+      colConventional: 'Cacao Convencional',
+      colOro: 'ORO PÚRPURA',
+      photoAlt:
+        'Comparación macro sobre piedra volcánica: grano de cacao púrpura vivo sin fermentar, grano marrón tostado convencional y cuña de pasta Oro Púrpura.',
+      photoLegendLeft: 'Grano vivo · Púrpura',
+      photoLegendMid: 'Grano tostado · Marrón',
+      photoLegendRight: 'Pasta Oro Púrpura',
+      photoCaption:
+        'A la izquierda, antocianinas y polifenoles intactos en el grano vivo; al centro, oxidación por calor industrial; a la derecha, nuestra pasta pura.',
+      ctaPrompt: '¿Quieres probar la diferencia real en tu taza?',
+      ctaBtn: 'Ver bloques disponibles →',
       rows: [
         {
-          metric: '1. Color del grano',
+          metric: 'Color del grano',
           conventional: 'Marrón — resultado de oxidación y calor excesivo.',
           oro: 'Púrpura intenso — pigmentos naturales vivos (antocianinas).',
         },
         {
-          metric: '2. Procesamiento',
+          metric: 'Procesamiento',
           conventional: '5–7 días de fermentación + tueste agresivo a 120–145 °C.',
           oro: '0 días de fermentación. 0% tostado. Secado suave al vacío ≤ 75 °C en menos de 10 h.',
           highlight: '0% FERMENTACIÓN',
         },
         {
-          metric: '3. Antioxidantes',
+          metric: 'Antioxidantes',
           conventional: 'Se pierde hasta el 80–90% (1.0–4.8 mg/g de epicatequina).',
           oro: '4–10× más polifenoles activos (17.0–19.5 mg/g) para tu cuerpo.',
           highlight: '4–10× MÁS POTENCIA',
         },
         {
-          metric: '4. Sabor y pureza',
+          metric: 'Sabor y pureza',
           conventional: 'Acidez acética de fermentación, amargor quemado o exceso de azúcar.',
           oro: '0% ácido acético. Sabor limpio a mora silvestre y flores, sin cascarilla.',
           highlight: '0% ÁCIDO ACÉTICO',
         },
         {
-          metric: '5. Efecto en ti',
+          metric: 'Efecto en ti',
           conventional: 'Postre industrial con pico rápido de azúcar.',
           oro: 'Nutracéutico vivo para circulación, foco limpio y energía estable por 4–6 h.',
         },
       ],
     },
+    homeLots: {
+      eyebrow: 'MICRO-LOTES ACTIVOS HOY • PRECIO POR PESO REAL',
+      title: 'Cosechas vivas disponibles ahora',
+      subtitle:
+        'Cada lote proviene de una comunidad Shuar específica en Zamora-Chinchipe y se corta en bloques artesanales irrepetibles.',
+      viewAllBtn: (count) => `Ver todos los bloques (${count}) →`,
+      chooseLotBtn: 'Comprar este lote →',
+      soldOutBtn: 'Ver detalles del lote →',
+      fromPrice: (price) => `Desde ${price}`,
+      availableCount: (count) =>
+        count === 1 ? '1 bloque disponible' : `${count} bloques disponibles`,
+    },
     benefits: {
       eyebrow: 'PROPIEDADES MEDICINALES Y BENEFICIOS',
       title: '¿Qué hace el cacao púrpura vivo en tu cuerpo?',
+      lead:
+        'Al conservar sus polifenoles y teobromina intactos, una taza diaria actúa como un tónico vascular y cognitivo limpio.',
+      photoAlt:
+        'Granos de cacao púrpura abiertos por la mitad y trozos partidos de pasta viva sobre piedra clara con luz natural.',
+      photoTag: 'GRANO PELADO • 100% PURO',
+      photoCaption:
+        'Cacao púrpura partido en crudo: antocianinas, magnesio y polifenoles preservados sin fermentación ni cascarilla.',
       cards: [
         {
           num: '01',
@@ -303,7 +373,17 @@ export const CONTENT: Record<Lang, SiteContent> = {
       eyebrow: 'CÓMO PREPARARLO EN 30 SEGUNDOS',
       title: 'Parte trozos de tu bloque y mídelos a cucharadas',
       subtitle:
-        'Al partir el bloque con cuchillo se quiebra de forma natural en trozos y migas de distintos tamaños: mide tu dosis fácilmente con cucharadas o cucharaditas.',
+        'No necesitas balanza ni equipo especial. Al partir el bloque con cuchillo se quiebra de forma natural en trozos y migas listos para medir en cuchara.',
+      photoAlt:
+        'Bloque de cacao púrpura partido en trozos irregulares con cuchillo sobre piedra, cuchara sopera con trozos y taza de vidrio con bebida rubí-púrpura espumosa.',
+      photoTag: 'RITUAL EN 30 SEGUNDOS • 72–75 °C',
+      photoCaption:
+        'Corte natural en trozos irregulares, medida simple con cuchara sopera y batido rápido en agua caliente sin hervir.',
+      quickSteps: [
+        { step: '01', label: 'Parte trozos irregulares del bloque con un cuchillo' },
+        { step: '02', label: 'Mide 2 cucharadas soperas (≈ 20 g) en tu taza' },
+        { step: '03', label: 'Bate 20 seg en agua caliente a 72–75 °C (sin hervir)' },
+      ],
       doses: [
         {
           amount: '20 g',
@@ -333,15 +413,23 @@ export const CONTENT: Record<Lang, SiteContent> = {
     },
     homeCtas: {
       afterRitualEyebrow: 'MICRO-LOTES ACTIVOS • PRECIO POR PESO REAL',
-      afterRitualTitle: '¿Listo para probar tu primer monolito vivo?',
+      afterRitualTitle: '¿Listo para probar tu primer bloque vivo?',
       afterRitualSub:
         'Explora los bloques disponibles del lote actual y reserva el tuyo en 1 clic por WhatsApp.',
-      afterRitualBtn: 'Elegir mi bloque disponible →',
+      afterRitualBtn: 'Comprar mi bloque →',
       afterOriginEyebrow: 'ENVÍOS SERVIENTREGA (24–48 H) A LAS 24 PROVINCIAS',
       afterOriginTitle: 'Reserva tu bloque único del lote actual',
       afterOriginSub:
         'Precio exacto calculado según el peso real y la rareza de cada cosecha. El envío se calcula aparte al confirmar tu ciudad.',
       afterOriginBtn: 'Ir a la vitrina de bloques →',
+      closingEyebrow: 'STOCK EN VIVO • ZAMORA, ECUADOR',
+      closingTitle: 'Elige tu bloque y recíbelo en 24\u2060–\u206048\u00A0h',
+      closingSub: (count) =>
+        count > 0
+          ? `Hoy tenemos ${count} ${count === 1 ? 'bloque artesanal disponible' : 'bloques artesanales disponibles'} con peso exacto verificado. Reserva directo sin carrito complicado.`
+          : 'Escríbenos por WhatsApp para reservar tu bloque de la próxima cosecha en preparación.',
+      closingBtn: 'Comprar ahora — Ver bloques →',
+      closingWaBtn: 'Consultar por WhatsApp',
     },
     showcase: {
       eyebrow: 'TIENDA • CACAO PÚRPURA VIVO',
@@ -460,7 +548,9 @@ export const CONTENT: Record<Lang, SiteContent> = {
       difference: 'Difference',
       benefits: 'Benefits',
       howToUse: 'How to Use',
+      origin: 'Origin',
       b2b: 'B2B',
+      buyCta: 'Buy',
       whatsappDirect: 'WhatsApp',
     },
     hero: {
@@ -469,15 +559,19 @@ export const CONTENT: Record<Lang, SiteContent> = {
       subtitle:
         'Pure unfermented, unroasted ancestral cacao paste. Break off chunks from your block, measure by the spoonful, and brew in 30 seconds for mental focus, circulation, and vitality.',
       chips: [
-        '🟣 100% Native Purple',
-        '⚡ Up to 10× more antioxidants',
-        '⚖️ Unique actual-weight blocks',
+        '100% Native Purple',
+        'Up to 10× more antioxidants',
+        'Unique actual-weight blocks',
       ],
       ctaPrimary: 'Pick my available block →',
       ctaSecondary: 'Why is it different?',
+      stockNote: (count) =>
+        count > 0
+          ? `${count} ${count === 1 ? 'block available' : 'blocks available'} today · 24–48 h Servientrega`
+          : 'Next harvest in preparation · Reserve via WhatsApp',
       visualBadge: 'REAL CUT • UNFERMENTED • ZAMORA, ECUADOR',
       visualAlt:
-        'Artisan unfermented deep-purple cacao monolith with natural mineral fracture, hand-broken irregular chunks, and ruby-purple cacao brew.',
+        'Frothy living purple cacao glass beside cut deep-purple raw cacao beans, artisan cacao block, and a vanilla blossom.',
     },
     difference: {
       eyebrow: 'THE CORE CONTRAST • 5 CLEAR DIFFERENCES',
@@ -485,42 +579,70 @@ export const CONTENT: Record<Lang, SiteContent> = {
       subtitle:
         'Cacao on the tree is vibrant purple. The industry ferments it for days and roasts it at 140 °C to make candy—turning it brown and destroying up to 90% of its medicinal compounds.',
       colMetric: 'Parameter',
-      colConventional: 'Conventional Cacao (Brown • Processed)',
-      colOro: 'ORO PÚRPURA (Living Purple • Origin 5300)',
+      colConventional: 'Conventional Cacao',
+      colOro: 'ORO PÚRPURA',
+      photoAlt:
+        'Macro comparison on volcanic slate: unfermented living purple cacao bean, roasted brown conventional bean, and an Oro Púrpura paste wedge.',
+      photoLegendLeft: 'Living bean · Purple',
+      photoLegendMid: 'Roasted bean · Brown',
+      photoLegendRight: 'Oro Púrpura paste',
+      photoCaption:
+        'Left: intact anthocyanins and polyphenols in a raw living bean. Center: industrial heat oxidation. Right: our pure unroasted paste.',
+      ctaPrompt: 'Ready to taste the difference in your cup?',
+      ctaBtn: 'Browse available blocks →',
       rows: [
         {
-          metric: '1. Bean color',
+          metric: 'Bean color',
           conventional: 'Brown — caused by oxidation and high-heat roasting.',
           oro: 'Vibrant purple — living natural pigments (anthocyanins).',
         },
         {
-          metric: '2. Processing',
+          metric: 'Processing',
           conventional: '5–7 days fermentation + aggressive roasting at 120–145 °C.',
           oro: '0 days fermentation. 0% roasting. Gentle vacuum drying ≤ 75 °C in under 10 h.',
           highlight: '0% FERMENTATION',
         },
         {
-          metric: '3. Antioxidants',
+          metric: 'Antioxidants',
           conventional: 'Up to 80–90% destroyed (1.0–4.8 mg/g epicatechin).',
           oro: '4–10× more active polyphenols (17.0–19.5 mg/g) intact.',
           highlight: '4–10× HIGHER',
         },
         {
-          metric: '4. Taste & purity',
+          metric: 'Taste & purity',
           conventional: 'Vinegary acetic acidity, burnt bitterness, or heavy sugar.',
           oro: '0% acetic acid. Clean wild blackberry & floral notes, hull-free.',
           highlight: '0% ACETIC ACID',
         },
         {
-          metric: '5. Effect on you',
+          metric: 'Effect on you',
           conventional: 'Confectionery dessert with a quick sugar spike.',
           oro: 'Living nutraceutical for circulation, clean focus, and steady 4–6 h energy.',
         },
       ],
     },
+    homeLots: {
+      eyebrow: 'LIVE MICRO-LOTS TODAY • ACTUAL-WEIGHT PRICING',
+      title: 'Living harvests available now',
+      subtitle:
+        'Each lot comes from a partner Shuar community in Zamora-Chinchipe and is hand-cut into one-of-a-kind artisan blocks.',
+      viewAllBtn: (count) => `View all blocks (${count}) →`,
+      chooseLotBtn: 'Buy from this lot →',
+      soldOutBtn: 'View lot details →',
+      fromPrice: (price) => `From ${price}`,
+      availableCount: (count) =>
+        count === 1 ? '1 block available' : `${count} blocks available`,
+    },
     benefits: {
       eyebrow: 'MEDICINAL PROPERTIES & HEALTH BENEFITS',
       title: 'What does living purple cacao do for your body?',
+      lead:
+        'With polyphenols and native theobromine preserved intact, a daily cup works as a clean vascular and cognitive tonic.',
+      photoAlt:
+        'Split raw purple cacao beans and broken living cacao chunks resting on sunlit pale stone.',
+      photoTag: 'PEELED BEAN • 100% PURE',
+      photoCaption:
+        'Raw split purple cacao: anthocyanins, magnesium, and active polyphenols preserved without fermentation or husk.',
       cards: [
         {
           num: '01',
@@ -572,7 +694,17 @@ export const CONTENT: Record<Lang, SiteContent> = {
       eyebrow: 'HOW TO PREPARE IN 30 SECONDS',
       title: 'Break off chunks from your block and measure by the spoon',
       subtitle:
-        'When cut with a knife, pure cacao naturally breaks and crumbles into irregular pieces of different sizes—making it easy to dose by tablespoons or teaspoons.',
+        'No kitchen scale or special gear required. Cut with a knife, pure cacao naturally fractures into rough chunks and crumbles you can scoop with a spoon.',
+      photoAlt:
+        'Artisan purple cacao block cut into rough irregular chunks beside a kitchen knife, a tablespoon heaped with purple chunks, and a glass mug of frothy ruby-purple cacao.',
+      photoTag: '30-SECOND RITUAL • 72–75 °C',
+      photoCaption:
+        'Natural hand-broken chunks, simple tablespoon dosing, and a quick whisk in hot water below boiling.',
+      quickSteps: [
+        { step: '01', label: 'Break rough chunks off your block with a kitchen knife' },
+        { step: '02', label: 'Scoop 2 tablespoons (≈ 20 g) directly into your cup' },
+        { step: '03', label: 'Whisk 20 sec in hot water at 72–75 °C (never boiling)' },
+      ],
       doses: [
         {
           amount: '20 g',
@@ -602,15 +734,23 @@ export const CONTENT: Record<Lang, SiteContent> = {
     },
     homeCtas: {
       afterRitualEyebrow: 'ACTIVE MICRO-LOTS • ACTUAL-WEIGHT PRICING',
-      afterRitualTitle: 'Ready to try your first living monolith?',
+      afterRitualTitle: 'Ready to try your first living block?',
       afterRitualSub:
         'Browse available blocks from the current lot and reserve yours in 1 click on WhatsApp.',
-      afterRitualBtn: 'Pick my available block →',
+      afterRitualBtn: 'Buy my block →',
       afterOriginEyebrow: 'SERVIENTREGA SHIPPING (24–48 H) ACROSS ALL 24 PROVINCES',
       afterOriginTitle: 'Reserve your unique block from the current lot',
       afterOriginSub:
         'Exact pricing calculated from actual weight and harvest rarity. Shipping is calculated separately for your city.',
       afterOriginBtn: 'Open block storefront →',
+      closingEyebrow: 'LIVE STOCK • ZAMORA, ECUADOR',
+      closingTitle: 'Pick your block & receive it in 24\u2060–\u206048\u00A0h',
+      closingSub: (count) =>
+        count > 0
+          ? `${count} ${count === 1 ? 'artisan block is' : 'artisan blocks are'} available today with verified exact weight. Reserve directly without a clunky checkout.`
+          : 'Message us on WhatsApp to reserve a block from our upcoming harvest.',
+      closingBtn: 'Buy now — View blocks →',
+      closingWaBtn: 'Ask on WhatsApp',
     },
     showcase: {
       eyebrow: 'SHOP • LIVING PURPLE CACAO',

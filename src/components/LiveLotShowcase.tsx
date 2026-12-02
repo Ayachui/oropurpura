@@ -21,6 +21,7 @@ interface LiveLotShowcaseProps {
   t: SiteContent;
   config: InventoryConfig;
   lots: InventoryLot[];
+  initialLotId?: string | null;
   onBackToHome: () => void;
 }
 
@@ -34,11 +35,12 @@ export function LiveLotShowcase({
   t,
   config,
   lots,
+  initialLotId,
   onBackToHome,
 }: LiveLotShowcaseProps) {
   const activeLots = lots.filter((lot) => lot.active);
   const [selectedLotId, setSelectedLotId] = useState<string>(
-    () => activeLots[0]?.lotId ?? 'ALL',
+    () => initialLotId || activeLots[0]?.lotId || 'ALL',
   );
   const [onlyAvailable, setOnlyAvailable] = useState(false);
 

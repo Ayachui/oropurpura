@@ -10,9 +10,17 @@ import { LEGACY_RELEASED_LOTS } from './data/legacyBatches';
 import type { InventoryData, Lang } from './types/inventory';
 import { fetchInventoryOverride } from './utils/inventorySync';
 import {
+  extractIngredientHighlights,
+  resolveLotCategory,
+  resolveLotImageUrl,
+} from './utils/lotCategories';
+import {
   buildB2BWhatsAppMessage,
   buildGeneralWhatsAppMessage,
   buildWhatsAppUrl,
+  formatBlockPrice,
+  resolveLotPricePerGram,
+  resolveLotPricePerKg,
 } from './utils/whatsapp';
 
 const INITIAL_INVENTORY = rawInventory as InventoryData;
@@ -62,12 +70,23 @@ export function App() {
   const [lang, setLang] = useState<Lang>('es');
   const [page, setPage] = useState<PageView>(detectInitialPage);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showFloatingCta, setShowFloatingCta] = useState(false);
   const [inventory, setInventory] = useState<InventoryData>(loadInitialInventory);
+  const [storefrontInitialLotId, setStorefrontInitialLotId] = useState<string | null>(null);
   const [traceParams, setTraceParams] = useState<{ lote: string | null; bloque: string | null }>(
     extractTraceParams,
   );
 
   const t = CONTENT[lang];
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowFloatingCta(window.scrollY > 380);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -175,8 +194,9 @@ export function App() {
     }
   };
 
-  const openStorefront = (e?: React.MouseEvent) => {
+  const openStorefront = (e?: React.MouseEvent, lotId?: string) => {
     if (e) e.preventDefault();
+    setStorefrontInitialLotId(lotId ?? null);
     navigateTo('storefront');
   };
 
@@ -188,25 +208,24 @@ export function App() {
           <BrandLogo
             showParentLink
             parentPrefix={t.common.parentPrefix}
-            onNavigateHome={page === 'storefront' ? () => navigateTo('home') : undefined}
+            onNavigateHome={page !== 'home' ? () => navigateTo('home') : undefined}
           />
 
           <nav className="header-nav" aria-label="Primary">
-            <a
-              href="/bloques"
-              className={`nav-shop-link ${page === 'storefront' ? 'active' : ''}`}
-              onClick={openStorefront}
-            >
-              {t.nav.blocks}
-            </a>
             <a href="#diferencia" onClick={(e) => handleAnchorClick(e, 'diferencia')}>
               {t.nav.difference}
+            </a>
+            <a href="#cosechas" onClick={(e) => handleAnchorClick(e, 'cosechas')}>
+              {t.nav.blocks}
             </a>
             <a href="#beneficios" onClick={(e) => handleAnchorClick(e, 'beneficios')}>
               {t.nav.benefits}
             </a>
             <a href="#como-usar" onClick={(e) => handleAnchorClick(e, 'como-usar')}>
               {t.nav.howToUse}
+            </a>
+            <a href="#origen" onClick={(e) => handleAnchorClick(e, 'origen')}>
+              {t.nav.origin}
             </a>
             <a
               href="#b2b"
@@ -237,11 +256,35 @@ export function App() {
               </button>
             </div>
 
+            <button
+              type="button"
+              className="lang-compact-btn mono"
+              onClick={() => setLang((prev) => (prev === 'es' ? 'en' : 'es'))}
+              aria-label={lang === 'es' ? 'Switch to English' : 'Cambiar a Español'}
+              title={lang === 'es' ? 'Switch to English' : 'Cambiar a Español'}
+            >
+              {lang === 'es' ? 'EN' : 'ES'}
+            </button>
+
+            {page !== 'storefront' && (
+              <a
+                href="/bloques"
+                className="header-buy-cta"
+                onClick={(e) => openStorefront(e)}
+              >
+                <span className="header-buy-dot" aria-hidden="true" />
+                <span>{t.nav.buyCta}</span>
+                {totalAvailableBlocks > 0 && (
+                  <span className="header-buy-badge mono">{totalAvailableBlocks}</span>
+                )}
+              </a>
+            )}
+
             <a
               href={buildWhatsAppUrl(inventory.config.whatsappPhone, generalWaMessage)}
               target="_blank"
               rel="noopener noreferrer"
-              className="header-wa-cta"
+              className="header-wa-outline"
             >
               <span className="wa-dot" aria-hidden="true" />
               <span>{t.nav.whatsappDirect}</span>
@@ -254,24 +297,41 @@ export function App() {
               aria-expanded={mobileMenuOpen}
               aria-label="Toggle Menu"
             >
-              {mobileMenuOpen ? '✕' : 'MENU'}
+              {mobileMenuOpen ? (
+                <span aria-hidden="true">✕</span>
+              ) : (
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path
+                    d="M2 5h14M2 9h14M2 13h14"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="square"
+                  />
+                </svg>
+              )}
             </button>
           </div>
         </div>
 
         {mobileMenuOpen && (
           <div className="mobile-drawer">
-            <a href="/bloques" className="mobile-shop-link" onClick={openStorefront}>
-              {t.nav.blocks} ({totalAvailableBlocks}) →
+            <a href="/bloques" className="mobile-shop-link" onClick={(e) => openStorefront(e)}>
+              {t.nav.buyCta} — {t.nav.blocks} ({totalAvailableBlocks}) →
             </a>
             <a href="#diferencia" onClick={(e) => handleAnchorClick(e, 'diferencia')}>
               {t.nav.difference}
+            </a>
+            <a href="#cosechas" onClick={(e) => handleAnchorClick(e, 'cosechas')}>
+              {t.nav.blocks}
             </a>
             <a href="#beneficios" onClick={(e) => handleAnchorClick(e, 'beneficios')}>
               {t.nav.benefits}
             </a>
             <a href="#como-usar" onClick={(e) => handleAnchorClick(e, 'como-usar')}>
               {t.nav.howToUse}
+            </a>
+            <a href="#origen" onClick={(e) => handleAnchorClick(e, 'origen')}>
+              {t.nav.origin}
             </a>
             <a
               href="#b2b"
@@ -319,149 +379,363 @@ export function App() {
           />
         ) : page === 'storefront' ? (
           <LiveLotShowcase
+            key={storefrontInitialLotId ?? 'default'}
             lang={lang}
             t={t}
             config={inventory.config}
             lots={inventory.lots}
+            initialLotId={storefrontInitialLotId}
             onBackToHome={() => navigateTo('home')}
           />
         ) : (
           <>
-            {/* SCREEN 1: Full-Width Hero Banner with Overlaid Headline */}
-            <section className="hero-banner">
-              <img
-                src="/hero-oro-purpura-full.jpg"
-                alt={t.hero.visualAlt}
-                className="hero-banner-bg"
-              />
-              <div className="hero-banner-scrim" aria-hidden="true" />
+            {/* SCREEN 1: Luminous Editorial Hero — Unobstructed Hero Photography */}
+            <section className="hero-stage">
+              <div className="container hero-stage-grid">
+                <figure className="hero-stage-media">
+                  <img
+                    src="/hero-oro-purpura-full.jpg"
+                    alt={t.hero.visualAlt}
+                    className="hero-stage-img"
+                  />
+                  <figcaption className="hero-stage-caption mono">
+                    {t.hero.visualBadge}
+                  </figcaption>
+                </figure>
 
-              <div className="container hero-banner-content">
-                <div className="hero-banner-inner">
-                  <p className="hero-banner-eyebrow mono">{t.hero.eyebrow}</p>
-                  <h1 className="hero-banner-title">{t.hero.h1}</h1>
-                  <p className="hero-banner-subtitle">{t.hero.subtitle}</p>
+                <div className="hero-stage-copy">
+                  <p className="eyebrow">{t.hero.eyebrow}</p>
+                  <h1 className="hero-stage-title">{t.hero.h1}</h1>
+                  <p className="hero-stage-subtitle">{t.hero.subtitle}</p>
 
-                  <div className="hero-chips" role="list">
+                  <ul className="hero-spec-list">
                     {t.hero.chips.map((chip) => (
-                      <span key={chip} role="listitem" className="hero-chip hero-chip-overlay mono">
-                        {chip}
-                      </span>
+                      <li key={chip} className="hero-spec-item mono">
+                        <span className="hero-spec-mark" aria-hidden="true" />
+                        <span>{chip}</span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
 
                   <div className="hero-cta-row">
                     <a
                       href="/bloques"
-                      className="btn btn-primary"
-                      onClick={openStorefront}
+                      className="btn btn-primary btn-lg"
+                      onClick={(e) => openStorefront(e)}
                     >
                       {t.hero.ctaPrimary}
                     </a>
-                    <a href="#diferencia" className="btn btn-hero-ghost">
+                    <a href="#diferencia" className="btn btn-secondary btn-lg">
                       {t.hero.ctaSecondary}
                     </a>
                   </div>
+
+                  <p className="hero-stock-note mono">
+                    <span className="status-dot-emerald" aria-hidden="true" />
+                    <span>{t.hero.stockNote(totalAvailableBlocks)}</span>
+                  </p>
                 </div>
               </div>
-
-              <div className="hero-visual-badge mono">{t.hero.visualBadge}</div>
             </section>
 
-            {/* SCREEN 2 (on Home): Visual Contrast — Conventional Cacao vs. ORO PÚRPURA */}
-            <section id="diferencia" className="section section-bg section-bg-diferencia">
+            {/* SCREEN 2: Visual Proof — Purple Living Bean vs Roasted Brown Bean */}
+            <section id="diferencia" className="section section-alabaster">
               <div className="container">
                 <div className="section-header">
                   <p className="eyebrow">{t.difference.eyebrow}</p>
-                  <h2>{t.difference.title}</h2>
+                  <h2 className="editorial-h2">{t.difference.title}</h2>
                   <p className="section-subtitle">{t.difference.subtitle}</p>
                 </div>
 
-                <div className="comparison-table-wrap">
-                  <table className="comparison-table">
-                    <thead>
-                      <tr>
-                        <th>{t.difference.colMetric}</th>
-                        <th className="col-conv-head">
-                          <span className="col-swatch swatch-brown" aria-hidden="true" />
-                          <span>{t.difference.colConventional}</span>
-                        </th>
-                        <th className="col-oro">
-                          <span className="col-swatch swatch-purple" aria-hidden="true" />
-                          <span>{t.difference.colOro}</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {t.difference.rows.map((row) => (
-                        <tr key={row.metric}>
-                          <td className="col-metric">{row.metric}</td>
-                          <td className="col-conv" data-label={t.difference.colConventional}>
-                            {row.conventional}
-                          </td>
-                          <td className="col-oro" data-label={t.difference.colOro}>
-                            <div className="col-oro-value">{row.oro}</div>
-                            {row.highlight && <span className="delta-tag mono">{row.highlight}</span>}
-                          </td>
-                        </tr>
+                <div className="diff-editorial-grid">
+                  <figure className="editorial-figure diff-media-sticky">
+                    <div className="editorial-photo-wrap">
+                      <img
+                        src="/images/glassy-fracture.jpg"
+                        alt={t.difference.photoAlt}
+                        className="editorial-photo"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="photo-legend-bar mono" aria-hidden="true">
+                      <span className="legend-item">
+                        <span className="legend-dot legend-dot-purple" />
+                        {t.difference.photoLegendLeft}
+                      </span>
+                      <span className="legend-item">
+                        <span className="legend-dot legend-dot-brown" />
+                        {t.difference.photoLegendMid}
+                      </span>
+                      <span className="legend-item">
+                        <span className="legend-dot legend-dot-deep" />
+                        {t.difference.photoLegendRight}
+                      </span>
+                    </div>
+                    <figcaption className="editorial-caption">
+                      {t.difference.photoCaption}
+                    </figcaption>
+                  </figure>
+
+                  <div className="diff-list-col">
+                    <div className="diff-columns-head mono" aria-hidden="true">
+                      <span>{t.difference.colConventional}</span>
+                      <span className="diff-head-oro">{t.difference.colOro}</span>
+                    </div>
+
+                    <div className="diff-rows">
+                      {t.difference.rows.map((row, index) => (
+                        <article key={row.metric} className="diff-row">
+                          <div className="diff-row-header">
+                            <span className="diff-row-num mono">0{index + 1}</span>
+                            <h3 className="diff-row-metric">{row.metric}</h3>
+                            {row.highlight && (
+                              <span className="delta-tag mono">{row.highlight}</span>
+                            )}
+                          </div>
+                          <div className="diff-row-pair">
+                            <div className="diff-cell diff-cell-conv">
+                              <span className="diff-cell-label mono">
+                                {t.difference.colConventional}
+                              </span>
+                              <p>{row.conventional}</p>
+                            </div>
+                            <div className="diff-cell diff-cell-oro">
+                              <span className="diff-cell-label mono">{t.difference.colOro}</span>
+                              <p>{row.oro}</p>
+                            </div>
+                          </div>
+                        </article>
                       ))}
-                    </tbody>
-                  </table>
+                    </div>
+
+                    <div className="inline-quiet-cta">
+                      <span className="inline-quiet-copy">{t.difference.ctaPrompt}</span>
+                      <a
+                        href="/bloques"
+                        className="btn btn-primary"
+                        onClick={(e) => openStorefront(e)}
+                      >
+                        {t.difference.ctaBtn}
+                      </a>
+                    </div>
+                  </div>
                 </div>
               </div>
             </section>
 
-            {/* SCREEN 3 (on Home): Medicinal Properties & 30-Second Knife Ritual */}
-            <section id="beneficios" className="section section-bg section-bg-beneficios">
-              <div className="container">
-                <div className="section-header">
-                  <p className="eyebrow">{t.benefits.eyebrow}</p>
-                  <h2>{t.benefits.title}</h2>
-                </div>
+            {/* SCREEN 3: Live Harvests Photo Showcase (Direct Buy Entry on Home) */}
+            {activeLots.length > 0 && (
+              <section id="cosechas" className="section section-porcelain">
+                <div className="container">
+                  <div className="section-header-row">
+                    <div className="section-header" style={{ marginBottom: 0 }}>
+                      <p className="eyebrow">{t.homeLots.eyebrow}</p>
+                      <h2 className="editorial-h2">{t.homeLots.title}</h2>
+                      <p className="section-subtitle">{t.homeLots.subtitle}</p>
+                    </div>
 
-                {/* Part 4A: 6 Clear Health Benefit Cards */}
-                <div className="benefits-grid">
-                  {t.benefits.cards.map((card) => (
-                    <article key={card.num} className="benefit-card">
-                      <div className="benefit-top">
-                        <span className="benefit-num mono">{card.num}</span>
-                        <span className="benefit-tag mono">{card.tag}</span>
-                      </div>
-                      <h3 className="benefit-title">{card.title}</h3>
-                      <p className="benefit-desc">{card.description}</p>
-                    </article>
-                  ))}
-                </div>
-
-                <p className="benefits-disclaimer mono">{t.benefits.disclaimer}</p>
-
-                {/* Part 4B: Compact 3-Step Knife Ritual */}
-                <div id="como-usar" className="ritual-strip-block">
-                  <div className="ritual-strip-head">
-                    <p className="eyebrow">{t.howToUse.eyebrow}</p>
-                    <h3 className="ritual-strip-title">{t.howToUse.title}</h3>
-                    <p className="ritual-strip-sub">{t.howToUse.subtitle}</p>
+                    <a
+                      href="/bloques"
+                      className="btn btn-secondary section-header-cta"
+                      onClick={(e) => openStorefront(e)}
+                    >
+                      {t.homeLots.viewAllBtn(totalAvailableBlocks)}
+                    </a>
                   </div>
 
-                  <div className="doses-grid">
-                    {t.howToUse.doses.map((dose, idx) => (
-                      <article key={dose.amount} className="dose-card">
-                        <div className="dose-card-top">
-                          <span className="dose-step mono">0{idx + 1}</span>
-                          <span className="dose-temp mono">{dose.tempBadge}</span>
+                  <div className="home-lots-grid">
+                    {activeLots.map((lot) => {
+                      const category = resolveLotCategory(lot, inventory.config);
+                      const lotPricePerKg = resolveLotPricePerKg(lot, inventory.config);
+                      const lotPricePerGram = resolveLotPricePerGram(lot, inventory.config);
+                      const imageUrl = resolveLotImageUrl(lot, inventory.config);
+                      const availBlocks = lot.blocks
+                        .filter((b) => b.status === 'disponible')
+                        .sort((a, b) => a.weight_g - b.weight_g);
+                      const minWeight = availBlocks[0]?.weight_g ?? null;
+                      const fromPrice =
+                        minWeight !== null
+                          ? formatBlockPrice(minWeight, lotPricePerGram)
+                          : null;
+                      const highlights = extractIngredientHighlights(lot.formula[lang], lang, 3);
+
+                      return (
+                        <article key={lot.lotId} className="home-lot-card">
+                          <a
+                            href="/bloques"
+                            className="home-lot-media"
+                            onClick={(e) => openStorefront(e, lot.lotId)}
+                            aria-label={`${lot.title[lang]} — ${t.homeLots.chooseLotBtn}`}
+                          >
+                            <img
+                              src={imageUrl}
+                              alt={lot.title[lang]}
+                              className="home-lot-img"
+                              loading="lazy"
+                            />
+                            <span className="home-lot-badge mono">
+                              {lot.lotId} · ${lotPricePerKg}/kg
+                            </span>
+                          </a>
+
+                          <div className="home-lot-body">
+                            <div className="home-lot-meta mono">
+                              <span>{category.name[lang]}</span>
+                              <span>·</span>
+                              <span>{lot.altitude}</span>
+                            </div>
+
+                            <h3 className="home-lot-title">{lot.title[lang]}</h3>
+                            <p className="home-lot-origin">{lot.origin[lang]}</p>
+                            <p className="home-lot-notes">{lot.tastingNotes[lang]}</p>
+
+                            {highlights.length > 0 && (
+                              <div className="home-lot-tags">
+                                {highlights.map((tag) => (
+                                  <span key={tag} className="home-lot-tag">
+                                    {tag}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+
+                            <div className="home-lot-footer">
+                              <div className="home-lot-pricing">
+                                {fromPrice && (
+                                  <span className="home-lot-from">
+                                    {t.homeLots.fromPrice(fromPrice)}
+                                  </span>
+                                )}
+                                <span className="home-lot-stock mono">
+                                  <span
+                                    className={
+                                      availBlocks.length > 0
+                                        ? 'status-dot-emerald'
+                                        : 'status-dot-muted'
+                                    }
+                                    aria-hidden="true"
+                                  />
+                                  {availBlocks.length > 0
+                                    ? t.homeLots.availableCount(availBlocks.length)
+                                    : t.ticker.soldOutLabel}
+                                </span>
+                              </div>
+
+                              <a
+                                href="/bloques"
+                                className="btn btn-primary home-lot-cta"
+                                onClick={(e) => openStorefront(e, lot.lotId)}
+                              >
+                                {availBlocks.length > 0
+                                  ? t.homeLots.chooseLotBtn
+                                  : t.homeLots.soldOutBtn}
+                              </a>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* SCREEN 4: Medicinal Properties — Photo-Anchored Editorial Layout */}
+            <section id="beneficios" className="section section-alabaster">
+              <div className="container">
+                <div className="benefits-editorial-grid">
+                  <div className="benefits-intro-col">
+                    <p className="eyebrow">{t.benefits.eyebrow}</p>
+                    <h2 className="editorial-h2">{t.benefits.title}</h2>
+                    <p className="section-subtitle">{t.benefits.lead}</p>
+
+                    <figure className="editorial-figure benefits-photo-figure">
+                      <div className="editorial-photo-wrap editorial-photo-landscape">
+                        <img
+                          src="/images/bg-diferencia.jpg"
+                          alt={t.benefits.photoAlt}
+                          className="editorial-photo"
+                          loading="lazy"
+                        />
+                      </div>
+                      <figcaption className="editorial-caption">
+                        <span className="editorial-caption-tag mono">{t.benefits.photoTag}</span>
+                        <span>{t.benefits.photoCaption}</span>
+                      </figcaption>
+                    </figure>
+
+                    <p className="benefits-disclaimer mono">{t.benefits.disclaimer}</p>
+                  </div>
+
+                  <div className="benefits-editorial-list">
+                    {t.benefits.cards.map((card) => (
+                      <article key={card.num} className="benefit-row">
+                        <div className="benefit-row-top">
+                          <span className="benefit-num mono">{card.num}</span>
+                          <span className="benefit-tag mono">{card.tag}</span>
                         </div>
-                        <div className="dose-amount-row">
-                          <span className="dose-amount">{dose.amount}</span>
-                          <span className="dose-measure mono">{dose.measure}</span>
-                        </div>
-                        <h4 className="dose-title">{dose.title}</h4>
-                        <p className="dose-desc">{dose.description}</p>
+                        <h3 className="benefit-title">{card.title}</h3>
+                        <p className="benefit-desc">{card.description}</p>
                       </article>
                     ))}
                   </div>
                 </div>
+              </div>
+            </section>
 
-                {/* Inline Storefront CTA #1 */}
+            {/* SCREEN 5: 30-Second Ritual — Natural-Daylight Photography + Clear Doses */}
+            <section id="como-usar" className="section section-porcelain">
+              <div className="container">
+                <div className="ritual-feature-grid">
+                  <figure className="editorial-figure ritual-photo-figure">
+                    <div className="editorial-photo-wrap">
+                      <img
+                        src="/images/ritual-chunks-cup.jpg"
+                        alt={t.howToUse.photoAlt}
+                        className="editorial-photo"
+                        loading="lazy"
+                      />
+                    </div>
+                    <figcaption className="editorial-caption">
+                      <span className="editorial-caption-tag mono">{t.howToUse.photoTag}</span>
+                      <span>{t.howToUse.photoCaption}</span>
+                    </figcaption>
+                  </figure>
+
+                  <div className="ritual-copy-col">
+                    <p className="eyebrow">{t.howToUse.eyebrow}</p>
+                    <h2 className="editorial-h2">{t.howToUse.title}</h2>
+                    <p className="section-subtitle">{t.howToUse.subtitle}</p>
+
+                    <ol className="ritual-steps-list">
+                      {t.howToUse.quickSteps.map((item) => (
+                        <li key={item.step} className="ritual-step-item">
+                          <span className="ritual-step-num mono">{item.step}</span>
+                          <span className="ritual-step-text">{item.label}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </div>
+
+                <div className="doses-grid doses-editorial">
+                  {t.howToUse.doses.map((dose, idx) => (
+                    <article key={dose.amount} className="dose-card dose-card-refined">
+                      <div className="dose-card-top">
+                        <span className="dose-step mono">0{idx + 1}</span>
+                        <span className="dose-temp mono">{dose.tempBadge}</span>
+                      </div>
+                      <div className="dose-amount-row">
+                        <span className="dose-amount-clean">{dose.amount}</span>
+                        <span className="dose-measure mono">{dose.measure}</span>
+                      </div>
+                      <h3 className="dose-title">{dose.title}</h3>
+                      <p className="dose-desc">{dose.description}</p>
+                    </article>
+                  ))}
+                </div>
+
+                {/* Inline Storefront CTA after Ritual */}
                 <div className="inline-buy-banner">
                   <div className="inline-buy-copy">
                     <div className="inline-buy-eyebrow mono">{t.homeCtas.afterRitualEyebrow}</div>
@@ -471,7 +745,7 @@ export function App() {
                   <a
                     href="/bloques"
                     className="btn btn-primary inline-buy-btn"
-                    onClick={openStorefront}
+                    onClick={(e) => openStorefront(e)}
                   >
                     {t.homeCtas.afterRitualBtn}
                   </a>
@@ -479,16 +753,53 @@ export function App() {
               </div>
             </section>
 
-            {/* SCREEN 4 (on Home): Trust (Zamora, TZNK, Founder) + Compact B2B + Logistics */}
-            <section id="origen" className="section section-bg section-bg-origen">
+            {/* SCREEN 6: Origin Diptych (Zamora Forest + Real Vacuum Pouch) + Trust */}
+            <section id="origen" className="section section-alabaster">
               <div className="container">
                 <div className="section-header">
                   <p className="eyebrow">{t.origin.eyebrow}</p>
-                  <h2>{t.origin.title}</h2>
+                  <h2 className="editorial-h2">{t.origin.title}</h2>
+                </div>
+
+                {/* Editorial Photo Diptych: Terroir + Packaging */}
+                <div className="origin-photo-diptych">
+                  <figure className="editorial-figure">
+                    <div className="editorial-photo-wrap editorial-photo-diptych-wide">
+                      <img
+                        src="/images/zamora-origin.jpg"
+                        alt={t.origin.terroirCaption}
+                        className="editorial-photo"
+                        loading="lazy"
+                      />
+                    </div>
+                    <figcaption className="editorial-caption editorial-caption-split">
+                      <span className="editorial-caption-tag mono">
+                        {t.origin.terroirTag} · {t.origin.terroirMeta}
+                      </span>
+                      <span>{t.origin.terroirCaption}</span>
+                    </figcaption>
+                  </figure>
+
+                  <figure className="editorial-figure">
+                    <div className="editorial-photo-wrap editorial-photo-diptych-side">
+                      <img
+                        src="/images/apothecary-packaging.jpg"
+                        alt={t.origin.packagingCaption}
+                        className="editorial-photo"
+                        loading="lazy"
+                      />
+                    </div>
+                    <figcaption className="editorial-caption editorial-caption-split">
+                      <span className="editorial-caption-tag mono">
+                        {t.origin.packagingTag} · {t.origin.packagingMeta}
+                      </span>
+                      <span>{t.origin.packagingCaption}</span>
+                    </figcaption>
+                  </figure>
                 </div>
 
                 {/* 2-Column Trust Block */}
-                <div className="trust-two-col">
+                <div className="trust-two-col trust-two-col-refined">
                   <article className="origin-card">
                     <h3>{t.origin.zamoraTitle}</h3>
                     <p className="origin-body">{t.origin.zamoraBody}</p>
@@ -548,45 +859,29 @@ export function App() {
                     </div>
                   </article>
                 </div>
-
-                {/* Inline Storefront CTA #2 */}
-                <div className="inline-buy-banner">
-                  <div className="inline-buy-copy">
-                    <div className="inline-buy-eyebrow mono">{t.homeCtas.afterOriginEyebrow}</div>
-                    <h3 className="inline-buy-title">{t.homeCtas.afterOriginTitle}</h3>
-                    <p className="inline-buy-sub">{t.homeCtas.afterOriginSub}</p>
-                  </div>
-                  <a
-                    href="/bloques"
-                    className="btn btn-primary inline-buy-btn"
-                    onClick={openStorefront}
-                  >
-                    {t.homeCtas.afterOriginBtn}
-                  </a>
-                </div>
               </div>
             </section>
 
-            {/* Compact B2B Partnership Block */}
+            {/* SCREEN 7: Compact B2B Partnership Block (Obsidian Contrast Band) */}
             <section id="b2b" className="section section-dark b2b-section section-bg section-bg-b2b">
               <div className="container">
                 <div className="b2b-grid">
                   <div className="b2b-copy">
                     <p className="eyebrow eyebrow-light">{t.b2b.eyebrow}</p>
-                    <h2 className="b2b-title">{t.b2b.title}</h2>
+                    <h2 className="editorial-h2 b2b-title">{t.b2b.title}</h2>
                     <p className="b2b-desc">{t.b2b.description}</p>
                   </div>
 
                   <div className="b2b-offer-panel">
                     <div className="b2b-kpi-grid">
                       <div className="b2b-kpi-cell">
-                        <div className="b2b-kpi-value mono">
+                        <div className="b2b-kpi-value-clean">
                           {lang === 'es' ? `${b2bDiscount}% DCTO` : `${b2bDiscount}% OFF`}
                         </div>
                         <div className="b2b-kpi-label">{t.b2b.priceLabel}</div>
                       </div>
                       <div className="b2b-kpi-cell">
-                        <div className="b2b-kpi-value mono">
+                        <div className="b2b-kpi-value-clean">
                           {lang === 'es'
                             ? `Desde ${inventory.config.b2bMinKgPerMonth} kg / mes`
                             : `From ${inventory.config.b2bMinKgPerMonth} kg / mo`}
@@ -611,8 +906,8 @@ export function App() {
               </div>
             </section>
 
-            {/* Compact Logistics & Payments Strip */}
-            <section className="section section-compact section-bg section-bg-envios">
+            {/* SCREEN 8: Logistics, Payments & Final Closing Buy Invitation */}
+            <section className="section section-porcelain section-closing">
               <div className="container">
                 <div className="logistics-grid">
                   <article className="logistics-card">
@@ -647,18 +942,48 @@ export function App() {
                     </p>
                   </article>
                 </div>
+
+                <div className="closing-buy-band">
+                  <div className="closing-buy-copy">
+                    <p className="eyebrow">{t.homeCtas.closingEyebrow}</p>
+                    <h2 className="editorial-h2 closing-buy-title">{t.homeCtas.closingTitle}</h2>
+                    <p className="closing-buy-sub">
+                      {t.homeCtas.closingSub(totalAvailableBlocks)}
+                    </p>
+                  </div>
+                  <div className="closing-buy-actions">
+                    <a
+                      href="/bloques"
+                      className="btn btn-primary btn-lg"
+                      onClick={(e) => openStorefront(e)}
+                    >
+                      {t.homeCtas.closingBtn}
+                    </a>
+                    <a
+                      href={buildWhatsAppUrl(inventory.config.whatsappPhone, generalWaMessage)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-secondary btn-lg"
+                    >
+                      <span className="wa-dot" aria-hidden="true" />
+                      <span>{t.homeCtas.closingWaBtn}</span>
+                    </a>
+                  </div>
+                </div>
               </div>
             </section>
           </>
         )}
       </main>
 
-      {/* Floating Buy CTA Button (Home page only) */}
+      {/* Floating Buy CTA Button (Home page only, revealed after scrolling past hero) */}
       {page === 'home' && (
         <a
           href="/bloques"
-          className="floating-buy-cta"
-          onClick={openStorefront}
+          className={`floating-buy-cta ${showFloatingCta ? 'is-visible' : 'is-hidden'}`}
+          onClick={(e) => openStorefront(e)}
+          aria-hidden={!showFloatingCta}
+          tabIndex={showFloatingCta ? 0 : -1}
           aria-label={`${t.common.floatingBuyLabel} — ${t.common.floatingBlocksCount(totalAvailableBlocks)}`}
         >
           <span className="floating-buy-dot" aria-hidden="true" />
@@ -680,7 +1005,7 @@ export function App() {
               inverted
               showParentLink
               parentPrefix={t.common.parentPrefix}
-              onNavigateHome={page === 'storefront' ? () => navigateTo('home') : undefined}
+              onNavigateHome={page !== 'home' ? () => navigateTo('home') : undefined}
             />
             <p className="footer-address">{t.footer.address}</p>
           </div>
@@ -688,8 +1013,8 @@ export function App() {
           <div className="footer-meta">
             <div className="footer-ecosystem">{t.footer.ecosystem}</div>
             <div className="footer-links">
-              <a href="/bloques" onClick={openStorefront}>
-                {t.nav.blocks} ({totalAvailableBlocks})
+              <a href="/bloques" onClick={(e) => openStorefront(e)}>
+                {t.nav.buyCta} ({totalAvailableBlocks})
               </a>
               <a
                 href={buildWhatsAppUrl(inventory.config.whatsappPhone, generalWaMessage)}
