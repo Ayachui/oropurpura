@@ -6487,6 +6487,40 @@ h3 {
   }
 }
 
+.admin-cloud-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-sharp);
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-alabaster);
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.admin-cloud-pill.is-synced {
+  border-color: var(--guayusa-emerald);
+  background: rgba(6, 95, 70, 0.08);
+  color: var(--guayusa-emerald);
+}
+
+.admin-cloud-pill.is-saving,
+.admin-cloud-pill.is-loading {
+  border-color: var(--purple-raw);
+  background: rgba(59, 7, 100, 0.08);
+  color: var(--purple-raw);
+}
+
+.admin-cloud-pill.is-empty,
+.admin-cloud-pill.is-error {
+  border-color: #B45309;
+  background: rgba(180, 83, 9, 0.09);
+  color: #92400E;
+}
+
 @media print {
   @page {
     size: 100mm 100mm;

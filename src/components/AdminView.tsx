@@ -40,6 +40,7 @@ import {
 import { downloadBlockLabelPng } from '../utils/labelPng';
 import { downloadLotWhatsAppPng } from '../utils/lotSummaryPng';
 import { linkLabRecipeToLotApi } from '../utils/labApi';
+import type { CloudSyncState } from '../utils/inventoryCloud';
 import type { RecipeToLotPayload } from '../types/lab';
 import { AdminAnalyticsTab, type AdminTabId } from './AdminAnalyticsTab';
 import { DailyStatusModal } from './DailyStatusModal';
@@ -49,6 +50,11 @@ import { LabModule } from './lab/LabModule';
 interface AdminViewProps {
   inventory: InventoryData;
   initialTab?: AdminTabId;
+  cloudSyncState?: CloudSyncState;
+  cloudSyncError?: string | null;
+  cloudUpdatedAt?: string | null;
+  onPushToCloud?: () => void;
+  onPullFromCloud?: () => void;
   onSaveInventory: (next: InventoryData) => void;
   onResetToDefault: () => void;
   onBackToHome: () => void;
@@ -71,6 +77,11 @@ function parseWeightList(raw: string, extraFields: string[]): number[] {
 export function AdminView({
   inventory,
   initialTab,
+  cloudSyncState,
+  cloudSyncError,
+  cloudUpdatedAt,
+  onPushToCloud,
+  onPullFromCloud,
   onSaveInventory,
   onResetToDefault,
   onBackToHome,
@@ -824,6 +835,44 @@ export function AdminView({
               ← Inicio
             </button>
             <div className="office-utility-right">
+              {cloudSyncState && (
+                <span
+                  className={`mono admin-cloud-pill is-${cloudSyncState}`}
+                  title={
+                    cloudSyncError ||
+                    (cloudUpdatedAt ? `Última sincronización: ${cloudUpdatedAt}` : undefined)
+                  }
+                >
+                  {cloudSyncState === 'saving'
+                    ? '☁ Guardando...'
+                    : cloudSyncState === 'synced'
+                      ? '☁ Nube al día'
+                      : cloudSyncState === 'loading'
+                        ? '☁ Cargando...'
+                        : cloudSyncState === 'empty'
+                          ? '☁ Sin publicar'
+                          : '⚠ Sin nube'}
+                </span>
+              )}
+              {(cloudSyncState === 'empty' || cloudSyncState === 'error') && onPushToCloud && (
+                <button
+                  type="button"
+                  className="btn-back-home mono"
+                  onClick={onPushToCloud}
+                >
+                  Publicar ↑
+                </button>
+              )}
+              {cloudSyncState === 'synced' && onPullFromCloud && (
+                <button
+                  type="button"
+                  className="btn-back-home mono"
+                  onClick={onPullFromCloud}
+                  title="Actualizar desde la nube"
+                >
+                  ↻
+                </button>
+              )}
               <span className="mono admin-source-pill">
                 ● {sessionWallet.slice(0, 6)}…{sessionWallet.slice(-4)}
               </span>

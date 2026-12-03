@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AdminView } from './components/AdminView';
 import { BrandLogo } from './components/BrandLogo';
 import { LiveLotShowcase } from './components/LiveLotShowcase';
@@ -8,6 +8,11 @@ import { CONTENT } from './data/content';
 import rawInventory from './data/inventory.json';
 import { LEGACY_RELEASED_LOTS } from './data/legacyBatches';
 import type { InventoryData, Lang } from './types/inventory';
+import {
+  fetchCloudInventory,
+  saveCloudInventory,
+  type CloudSyncState,
+} from './utils/inventoryCloud';
 import { fetchInventoryOverride } from './utils/inventorySync';
 import {
   extractIngredientHighlights,
@@ -44,6 +49,15 @@ function loadInitialInventory(): InventoryData {
   return INITIAL_INVENTORY;
 }
 
+function writeLocalInventoryCache(next: InventoryData): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 function extractTraceParams(): { lote: string | null; bloque: string | null } {
   if (typeof window === 'undefined') return { lote: null, bloque: null };
   const params = new URLSearchParams(window.location.search);
@@ -72,6 +86,10 @@ export function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showFloatingCta, setShowFloatingCta] = useState(false);
   const [inventory, setInventory] = useState<InventoryData>(loadInitialInventory);
+  const [cloudSyncState, setCloudSyncState] = useState<CloudSyncState>('loading');
+  const [cloudSyncError, setCloudSyncError] = useState<string | null>(null);
+  const [cloudUpdatedAt, setCloudUpdatedAt] = useState<string | null>(null);
+  const isSavingToCloudRef = useRef(false);
   const [storefrontInitialLotId, setStorefrontInitialLotId] = useState<string | null>(null);
   const [traceParams, setTraceParams] = useState<{ lote: string | null; bloque: string | null }>(
     extractTraceParams,
@@ -88,17 +106,62 @@ export function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const pullFromCloud = useCallback(async (signal?: AbortSignal) => {
+    if (isSavingToCloudRef.current) return;
+    const cloudRes = await fetchCloudInventory(signal);
+    if (signal?.aborted) return;
+
+    if (cloudRes.ok && cloudRes.inventory) {
+      let resolved = cloudRes.inventory;
+      const sheetRes = await fetchInventoryOverride(resolved, signal);
+      if (signal?.aborted) return;
+      if (sheetRes.syncedFromSheets) {
+        resolved = sheetRes.data;
+      }
+      setInventory(resolved);
+      writeLocalInventoryCache(resolved);
+      setCloudSyncState('synced');
+      setCloudSyncError(null);
+      setCloudUpdatedAt(cloudRes.updatedAt ?? null);
+      return;
+    }
+
+    if (cloudRes.ok && cloudRes.inventory === null) {
+      setCloudSyncState('empty');
+      setCloudSyncError(null);
+      const sheetRes = await fetchInventoryOverride(loadInitialInventory(), signal);
+      if (!signal?.aborted && sheetRes.syncedFromSheets) {
+        setInventory(sheetRes.data);
+      }
+      return;
+    }
+
+    setCloudSyncState('error');
+    setCloudSyncError(cloudRes.error ?? 'Error de conexión con la nube');
+    const sheetRes = await fetchInventoryOverride(loadInitialInventory(), signal);
+    if (!signal?.aborted && sheetRes.syncedFromSheets) {
+      setInventory(sheetRes.data);
+    }
+  }, []);
+
   useEffect(() => {
     const controller = new AbortController();
-    void fetchInventoryOverride(loadInitialInventory(), controller.signal).then(
-      ({ data, syncedFromSheets }) => {
-        if (syncedFromSheets) {
-          setInventory(data);
-        }
-      },
-    );
-    return () => controller.abort();
-  }, []);
+    void Promise.resolve().then(() => pullFromCloud(controller.signal));
+
+    const onVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        void pullFromCloud();
+      }
+    };
+    window.addEventListener('focus', onVisibilityOrFocus);
+    document.addEventListener('visibilitychange', onVisibilityOrFocus);
+
+    return () => {
+      controller.abort();
+      window.removeEventListener('focus', onVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', onVisibilityOrFocus);
+    };
+  }, [pullFromCloud]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -123,13 +186,29 @@ export function App() {
     }
   }, [lang, page, t.meta.title, t.showcase.title]);
 
+  const pushToCloud = useCallback(async (next: InventoryData) => {
+    isSavingToCloudRef.current = true;
+    setCloudSyncState('saving');
+    setCloudSyncError(null);
+    try {
+      const res = await saveCloudInventory(next);
+      if (res.ok) {
+        setCloudSyncState('synced');
+        setCloudSyncError(null);
+        setCloudUpdatedAt(res.updatedAt ?? new Date().toISOString());
+      } else {
+        setCloudSyncState('error');
+        setCloudSyncError(res.error ?? 'No se pudo guardar en la nube');
+      }
+    } finally {
+      isSavingToCloudRef.current = false;
+    }
+  }, []);
+
   const handleSaveInventory = (next: InventoryData) => {
     setInventory(next);
-    try {
-      window.localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // ignore storage quota errors
-    }
+    writeLocalInventoryCache(next);
+    void pushToCloud(next);
   };
 
   const handleResetInventory = () => {
@@ -139,6 +218,7 @@ export function App() {
       // ignore
     }
     setInventory(INITIAL_INVENTORY);
+    void pushToCloud(INITIAL_INVENTORY);
   };
 
   const navigateTo = (nextPage: PageView, anchorId?: string) => {
@@ -364,6 +444,11 @@ export function App() {
                 ? 'lab'
                 : undefined
             }
+            cloudSyncState={cloudSyncState}
+            cloudSyncError={cloudSyncError}
+            cloudUpdatedAt={cloudUpdatedAt}
+            onPushToCloud={() => void pushToCloud(inventory)}
+            onPullFromCloud={() => void pullFromCloud()}
             onSaveInventory={handleSaveInventory}
             onResetToDefault={handleResetInventory}
             onBackToHome={() => navigateTo('home')}
