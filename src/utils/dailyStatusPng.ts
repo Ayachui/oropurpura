@@ -60,7 +60,7 @@ export const PRODUCT_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'product-living',
     pillar: 'product',
-    image: '/hero-oro-purpura-full.jpg',
+    image: '/images/helio/hero-oro-purpura-full.jpg',
     palette: {
       bgStart: '#190B28',
       bgMid: '#3B0764',
@@ -86,7 +86,7 @@ export const PRODUCT_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'product-contrast',
     pillar: 'product',
-    image: '/images/glassy-fracture.jpg',
+    image: '/images/helio/glassy-fracture.jpg',
     palette: {
       bgStart: '#181424',
       bgMid: '#3B0764',
@@ -112,7 +112,7 @@ export const PRODUCT_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'product-ritual',
     pillar: 'product',
-    image: '/images/ritual-chunks-cup.jpg',
+    image: '/images/helio/ritual-chunks-cup.jpg',
     palette: {
       bgStart: '#180B33',
       bgMid: '#4A2545',
@@ -138,7 +138,7 @@ export const PRODUCT_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'product-blocks',
     pillar: 'product',
-    image: '/images/bg-b2b.jpg',
+    image: '/images/helio/bg-b2b.jpg',
     palette: {
       bgStart: '#121016',
       bgMid: '#3B0764',
@@ -167,7 +167,7 @@ export const BENEFIT_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'benefit-focus',
     pillar: 'benefit',
-    image: '/images/ruby-lavender-elixir.jpg',
+    image: '/images/helio/ruby-lavender-elixir.jpg',
     palette: {
       bgStart: '#1B0E2E',
       bgMid: '#4A2545',
@@ -195,7 +195,7 @@ export const BENEFIT_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'benefit-antioxidants',
     pillar: 'benefit',
-    image: '/images/lot-napurak-clasico.jpg',
+    image: '/images/helio/lot-napurak-clasico.jpg',
     palette: {
       bgStart: '#181424',
       bgMid: '#3B0764',
@@ -223,7 +223,7 @@ export const BENEFIT_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'benefit-circulation',
     pillar: 'benefit',
-    image: '/images/lot-bayanes-seleccion.jpg',
+    image: '/images/helio/lot-bayanes-seleccion.jpg',
     palette: {
       bgStart: '#141B24',
       bgMid: '#3B0764',
@@ -251,7 +251,7 @@ export const BENEFIT_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'benefit-mood',
     pillar: 'benefit',
-    image: '/images/bg-beneficios.jpg',
+    image: '/images/helio/bg-beneficios.jpg',
     palette: {
       bgStart: '#1E1430',
       bgMid: '#5B3A6E',
@@ -282,7 +282,7 @@ export const ORIGIN_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'origin-zamora',
     pillar: 'origin',
-    image: '/images/zamora-origin.jpg',
+    image: '/images/helio/zamora-origin.jpg',
     palette: {
       bgStart: '#022C22',
       bgMid: '#065F46',
@@ -310,7 +310,7 @@ export const ORIGIN_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'origin-ecuador',
     pillar: 'origin',
-    image: '/images/lot-bayanes-seleccion.jpg',
+    image: '/images/helio/lot-bayanes-seleccion.jpg',
     palette: {
       bgStart: '#042F2E',
       bgMid: '#0F766E',
@@ -338,7 +338,7 @@ export const ORIGIN_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'origin-passport',
     pillar: 'origin',
-    image: '/images/apothecary-packaging.jpg',
+    image: '/images/helio/apothecary-packaging.jpg',
     palette: {
       bgStart: '#121016',
       bgMid: '#3B0764',
@@ -366,7 +366,7 @@ export const ORIGIN_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'origin-shuar',
     pillar: 'origin',
-    image: '/images/zamora-origin.jpg',
+    image: '/images/helio/zamora-origin.jpg',
     palette: {
       bgStart: '#052E16',
       bgMid: '#0F766E',

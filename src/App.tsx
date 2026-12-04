@@ -479,7 +479,7 @@ export function App() {
               <div className="container hero-stage-grid">
                 <figure className="hero-stage-media">
                   <img
-                    src="/hero-oro-purpura-full.jpg"
+                    src="/images/helio/hero-oro-purpura-full.jpg"
                     alt={t.hero.visualAlt}
                     className="hero-stage-img"
                   />
@@ -536,7 +536,7 @@ export function App() {
                   <figure className="editorial-figure diff-media-sticky">
                     <div className="editorial-photo-wrap">
                       <img
-                        src="/images/glassy-fracture.jpg"
+                        src="/images/helio/glassy-fracture.jpg"
                         alt={t.difference.photoAlt}
                         className="editorial-photo"
                         loading="lazy"
@@ -737,7 +737,7 @@ export function App() {
                     <figure className="editorial-figure benefits-photo-figure">
                       <div className="editorial-photo-wrap editorial-photo-landscape">
                         <img
-                          src="/images/bg-diferencia.jpg"
+                          src="/images/helio/bg-diferencia.jpg"
                           alt={t.benefits.photoAlt}
                           className="editorial-photo"
                           loading="lazy"
@@ -775,7 +775,7 @@ export function App() {
                   <figure className="editorial-figure ritual-photo-figure">
                     <div className="editorial-photo-wrap">
                       <img
-                        src="/images/ritual-chunks-cup.jpg"
+                        src="/images/helio/ritual-chunks-cup.jpg"
                         alt={t.howToUse.photoAlt}
                         className="editorial-photo"
                         loading="lazy"
@@ -851,7 +851,7 @@ export function App() {
                   <figure className="editorial-figure">
                     <div className="editorial-photo-wrap editorial-photo-diptych-wide">
                       <img
-                        src="/images/zamora-origin.jpg"
+                        src="/images/helio/zamora-origin.jpg"
                         alt={t.origin.terroirCaption}
                         className="editorial-photo"
                         loading="lazy"
@@ -868,7 +868,7 @@ export function App() {
                   <figure className="editorial-figure">
                     <div className="editorial-photo-wrap editorial-photo-diptych-side">
                       <img
-                        src="/images/apothecary-packaging.jpg"
+                        src="/images/helio/apothecary-packaging.jpg"
                         alt={t.origin.packagingCaption}
                         className="editorial-photo"
                         loading="lazy"
