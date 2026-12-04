@@ -125,7 +125,7 @@ export const LOT_CATEGORIES: Record<LotCategoryId, LotCategoryMeta> = {
     softBg: 'linear-gradient(135deg, rgba(30, 27, 75, 0.09) 0%, rgba(202, 138, 4, 0.08) 100%)',
     accent: '#A16207',
     textOnGradient: '#FFFFFF',
-    fallbackImage: '/images/glassy-fracture.jpg',
+    fallbackImage: '/images/ritual-chunks-cup.jpg',
   },
 };
 

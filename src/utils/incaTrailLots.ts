@@ -1,4 +1,5 @@
 import type { IncaTrailLotLink, LotCategoryId } from '../types/inventory';
+import type { EquatorialAspectRatio, EquatorialTemplateMode } from './equatorialHelioPrompts';
 
 interface RawShowcaseLot {
   id?: string;
@@ -172,6 +173,8 @@ export interface GenerateLotImageParams {
   formula: string;
   tastingNotes?: string;
   sourceBatchId?: string;
+  templateMode?: EquatorialTemplateMode;
+  aspectRatio?: EquatorialAspectRatio;
   almacenFallback?: {
     farmerName?: string;
     community?: string;
@@ -193,13 +196,14 @@ export interface GenerateLotImageResult {
   ok: boolean;
   imageUrl?: string;
   promptSummary?: string;
+  promptUsed?: string;
   almacenEnriched?: boolean;
   error?: string;
 }
 
 /**
- * Generates a bespoke studio product image for a lot via Gemini on the backend,
- * combining the lot's rarity category, recipe ingredients, and full Almacén metadata.
+ * Generates an Equatorial Helio-Realism editorial macro image for a lot via Gemini on the backend,
+ * combining the lot's rarity category (Tier 1-4), recipe botanicals, and full Almacén metadata.
  */
 export async function generateOroLotImage(
   params: GenerateLotImageParams,
@@ -225,6 +229,8 @@ export async function generateOroLotImage(
     formula: params.formula,
     tastingNotes: params.tastingNotes,
     sourceBatchId: params.sourceBatchId,
+    templateMode: params.templateMode ?? 'lot_card',
+    aspectRatio: params.aspectRatio ?? '4:3',
     almacenFallback: params.almacenFallback,
   };
 
@@ -242,6 +248,7 @@ export async function generateOroLotImage(
         ok?: boolean;
         imageUrl?: string;
         promptSummary?: string;
+        promptUsed?: string;
         almacenEnriched?: boolean;
         error?: string;
       };
@@ -250,6 +257,7 @@ export async function generateOroLotImage(
           ok: true,
           imageUrl: json.imageUrl,
           promptSummary: json.promptSummary,
+          promptUsed: json.promptUsed,
           almacenEnriched: json.almacenEnriched,
         };
       }
@@ -264,3 +272,97 @@ export async function generateOroLotImage(
 
   return { ok: false, error: lastError };
 }
+
+export interface GenerateSocialImageParams {
+  templateMode: EquatorialTemplateMode;
+  aspectRatio: EquatorialAspectRatio;
+  platformLabel?: string;
+  categoryId?: LotCategoryId;
+  pricePerKgUsd?: number;
+  botanicalsText?: string;
+  customAngleNote?: string;
+  lotId?: string;
+  adminToken?: string;
+}
+
+export interface GenerateSocialImageResult {
+  ok: boolean;
+  imageUrl?: string;
+  promptSummary?: string;
+  promptUsed?: string;
+  templateMode?: EquatorialTemplateMode;
+  aspectRatio?: EquatorialAspectRatio;
+  error?: string;
+}
+
+/**
+ * Generates camera-free Equatorial Helio-Realism social media photography
+ * for TikTok, Reels, Facebook, and WhatsApp Status via Gemini on the backend.
+ */
+export async function generateOroSocialImage(
+  params: GenerateSocialImageParams,
+): Promise<GenerateSocialImageResult> {
+  const endpoints = [
+    '/api/oropurpura/admin/generate-social-image',
+    'https://www.tzunki.com/api/oropurpura/admin/generate-social-image',
+  ];
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (params.adminToken) {
+    headers.Authorization = `Bearer ${params.adminToken}`;
+  }
+
+  const payload = {
+    templateMode: params.templateMode,
+    aspectRatio: params.aspectRatio,
+    platformLabel: params.platformLabel,
+    categoryId: params.categoryId,
+    pricePerKgUsd: params.pricePerKgUsd,
+    botanicalsText: params.botanicalsText,
+    customAngleNote: params.customAngleNote,
+    lotId: params.lotId,
+  };
+
+  let lastError = 'No se pudo generar la imagen para redes sociales';
+
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers,
+        credentials: 'include',
+        body: JSON.stringify(payload),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        imageUrl?: string;
+        promptSummary?: string;
+        promptUsed?: string;
+        templateMode?: EquatorialTemplateMode;
+        aspectRatio?: EquatorialAspectRatio;
+        error?: string;
+      };
+      if (res.ok && json.ok && json.imageUrl) {
+        return {
+          ok: true,
+          imageUrl: json.imageUrl,
+          promptSummary: json.promptSummary,
+          promptUsed: json.promptUsed,
+          templateMode: json.templateMode,
+          aspectRatio: json.aspectRatio,
+        };
+      }
+      lastError = json.error || `HTTP ${res.status}`;
+      if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 503) {
+        break;
+      }
+    } catch (e) {
+      lastError = e instanceof Error ? e.message : 'Error de red';
+    }
+  }
+
+  return { ok: false, error: lastError };
+}
+

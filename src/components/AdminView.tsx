@@ -42,9 +42,12 @@ import { downloadLotWhatsAppPng } from '../utils/lotSummaryPng';
 import { linkLabRecipeToLotApi } from '../utils/labApi';
 import type { CloudSyncState } from '../utils/inventoryCloud';
 import type { RecipeToLotPayload } from '../types/lab';
+import type { EquatorialTemplateMode } from '../utils/equatorialHelioPrompts';
+import type { StatusPillar } from '../utils/dailyStatusPng';
 import { AdminAnalyticsTab, type AdminTabId } from './AdminAnalyticsTab';
 import { DailyStatusModal } from './DailyStatusModal';
 import { LotWhatsAppCardModal } from './LotWhatsAppCardModal';
+import { SocialImageStudio } from './SocialImageStudio';
 import { LabModule } from './lab/LabModule';
 
 interface AdminViewProps {
@@ -130,6 +133,7 @@ export function AdminView({
   const [autoGenerateImage, setAutoGenerateImage] = useState<boolean>(true);
   const [previewImageUrl, setPreviewImageUrl] = useState<string>('');
   const [previewPromptSummary, setPreviewPromptSummary] = useState<string>('');
+  const [lotTemplateMode, setLotTemplateMode] = useState<EquatorialTemplateMode>('lot_card');
   const [creatingLotBusy, setCreatingLotBusy] = useState<boolean>(false);
   const [imageGenBusy, setImageGenBusy] = useState<boolean>(false);
   const [imageGenError, setImageGenError] = useState<string>('');
@@ -186,6 +190,9 @@ export function AdminView({
   const [waBulkBusy, setWaBulkBusy] = useState<boolean>(false);
   const [waPreviewLotId, setWaPreviewLotId] = useState<string>('');
   const [dailyStatusOpen, setDailyStatusOpen] = useState<boolean>(false);
+  const [dailyStatusCustomImages, setDailyStatusCustomImages] = useState<
+    Partial<Record<StatusPillar, string>>
+  >({});
 
   const businessSummary = useMemo(
     () => computeBusinessSummary(inventory.lots, inventory.config),
@@ -394,6 +401,8 @@ export function AdminView({
       formula: recipeText.trim(),
       tastingNotes: tastingNotesInput.trim() || undefined,
       sourceBatchId: selectedIncaLot.sourceBatchId,
+      templateMode: lotTemplateMode,
+      aspectRatio: '4:3',
       almacenFallback: {
         farmerName: selectedIncaLot.farmerName,
         community: selectedIncaLot.community,
@@ -448,6 +457,8 @@ export function AdminView({
         formula: lot.formula.es,
         tastingNotes: lot.tastingNotes.es,
         sourceBatchId: lot.incaTrailLot?.sourceBatchId,
+        templateMode: 'lot_card',
+        aspectRatio: '4:3',
         almacenFallback: {
           farmerName: lot.incaTrailLot?.farmerName,
           community: lot.incaTrailLot?.community || lot.origin.es,
@@ -1342,9 +1353,9 @@ export function AdminView({
                   Generador de 3 estados diarios sobre Producto, Beneficios y Zamora-Chinchipe
                 </h2>
                 <p className="office-marketing-desc">
-                  Cada día genera 3 imágenes distintas, coloridas y limpias (con zonas seguras para
-                  Estados de WhatsApp). Puedes cambiar la combinación, alternar ES/EN, copiar
-                  directo a WhatsApp Web o descargar las 3 en un clic.
+                  Cada día genera 3 imágenes distintas y limpias en paleta Equatorial Helio-Realism
+                  (con zonas seguras para Estados de WhatsApp). Puedes cambiar la combinación,
+                  alternar ES/EN, copiar directo a WhatsApp Web o descargar las 3 en un clic.
                 </p>
               </div>
               <button
@@ -1355,6 +1366,30 @@ export function AdminView({
                 ✨ Abrir estudio de 3 estados diarios →
               </button>
             </section>
+
+            {/* Equatorial Helio-Realism Social Media Photo Studio */}
+            <SocialImageStudio
+              lots={inventory.lots}
+              config={inventory.config}
+              onApplyToLot={(lotId, imageUrl, promptSummary) => {
+                onSaveInventory({
+                  ...inventory,
+                  lots: inventory.lots.map((item) =>
+                    item.lotId === lotId
+                      ? {
+                          ...item,
+                          imageUrl,
+                          imagePromptSummary: promptSummary || item.imagePromptSummary,
+                        }
+                      : item,
+                  ),
+                });
+              }}
+              onSendToDailyStatus={(pillar, imageUrl) => {
+                setDailyStatusCustomImages((prev) => ({ ...prev, [pillar]: imageUrl }));
+                setDailyStatusOpen(true);
+              }}
+            />
 
             {/* Per-lot Vertical Price Cards Grid */}
             <section className="admin-card">
@@ -1814,7 +1849,7 @@ export function AdminView({
                   <div className="admin-artwork-head">
                     <div>
                       <span className="mono admin-label">
-                        5. Imagen artística del lote (IA · categoría + ingredientes + datos Almacén)
+                        5. Imagen Equatorial Helio-Realism del lote (IA · categoría + botánicos + datos Almacén)
                       </span>
                       <label className="admin-checkbox-label">
                         <input
@@ -1827,20 +1862,35 @@ export function AdminView({
                         </span>
                       </label>
                     </div>
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      disabled={
-                        !selectedIncaLot || !recipeText.trim() || imageGenBusy || creatingLotBusy
-                      }
-                      onClick={() => void handleGeneratePreviewImage()}
-                    >
-                      {imageGenBusy
-                        ? 'Generando imagen IA...'
-                        : previewImageUrl
-                          ? '↻ Regenerar vista previa IA'
-                          : '✨ Generar vista previa ahora'}
-                    </button>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                      <select
+                        aria-label="Estilo visual Equatorial Helio-Realism"
+                        className="admin-input mono"
+                        style={{ width: 'auto', minWidth: '210px' }}
+                        value={lotTemplateMode}
+                        onChange={(e) =>
+                          setLotTemplateMode(e.target.value as EquatorialTemplateMode)
+                        }
+                      >
+                        <option value="lot_card">Producto (Piedra Andina + Porcelana)</option>
+                        <option value="hero_scroll">Hero &amp; Scroll-Stopper (Vaso + Cáustica)</option>
+                        <option value="ritual_lifestyle">Ritual Lifestyle (Manos + Cuchillo)</option>
+                      </select>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        disabled={
+                          !selectedIncaLot || !recipeText.trim() || imageGenBusy || creatingLotBusy
+                        }
+                        onClick={() => void handleGeneratePreviewImage()}
+                      >
+                        {imageGenBusy
+                          ? 'Generando imagen IA...'
+                          : previewImageUrl
+                            ? '↻ Regenerar vista previa IA'
+                            : '✨ Generar vista previa ahora'}
+                      </button>
+                    </div>
                   </div>
 
                   <div className="admin-artwork-preview-row">
@@ -2422,6 +2472,7 @@ export function AdminView({
         <DailyStatusModal
           config={inventory.config}
           lots={inventory.lots}
+          initialCustomImages={dailyStatusCustomImages}
           onClose={() => setDailyStatusOpen(false)}
         />
       )}

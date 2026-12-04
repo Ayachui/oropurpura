@@ -16,13 +16,22 @@ import { triggerBlobDownload } from '../utils/lotSummaryPng';
 interface DailyStatusModalProps {
   config: InventoryConfig;
   lots: InventoryLot[];
+  initialCustomImages?: Partial<Record<StatusPillar, string>>;
   onClose: () => void;
 }
 
-export function DailyStatusModal({ config, lots, onClose }: DailyStatusModalProps) {
+export function DailyStatusModal({
+  config,
+  lots,
+  initialCustomImages,
+  onClose,
+}: DailyStatusModalProps) {
   const [lang, setLang] = useState<Lang>('es');
   const [selection, setSelection] = useState<DailyStatusSelection>(() =>
     getDefaultDailySelection(),
+  );
+  const [customImages, setCustomImages] = useState<Partial<Record<StatusPillar, string>>>(
+    () => initialCustomImages ?? {},
   );
   const [renderState, setRenderState] = useState<{
     key: string;
@@ -49,7 +58,8 @@ export function DailyStatusModal({ config, lots, onClose }: DailyStatusModalProp
     .filter((l) => l.active)
     .reduce((sum, l) => sum + l.blocks.filter((b) => b.status === 'disponible').length, 0);
 
-  const renderKey = `${lang}|${selection.productIndex}|${selection.benefitIndex}|${selection.originIndex}|${activeAvailCount}|${config.whatsappPhone}`;
+  const customKey = `${customImages.product || ''}|${customImages.benefit || ''}|${customImages.origin || ''}`;
+  const renderKey = `${lang}|${selection.productIndex}|${selection.benefitIndex}|${selection.originIndex}|${activeAvailCount}|${config.whatsappPhone}|${customKey}`;
   const isRendering = renderState.key !== renderKey;
   const items = isRendering ? [] : renderState.items;
   const errorMsg = isRendering ? '' : renderState.error;
@@ -64,7 +74,7 @@ export function DailyStatusModal({ config, lots, onClose }: DailyStatusModalProp
 
   useEffect(() => {
     let cancelled = false;
-    void generateDailyStatusPack(selection, config, lots, lang)
+    void generateDailyStatusPack(selection, config, lots, lang, customImages)
       .then((res) => {
         if (cancelled) return;
         setRenderState({ key: renderKey, items: res, error: '' });
@@ -80,7 +90,7 @@ export function DailyStatusModal({ config, lots, onClose }: DailyStatusModalProp
     return () => {
       cancelled = true;
     };
-  }, [selection, config, lots, lang, renderKey]);
+  }, [selection, config, lots, lang, customImages, renderKey]);
 
   const flashNotice = (msg: string) => {
     setNotice(msg);
@@ -229,14 +239,32 @@ export function DailyStatusModal({ config, lots, onClose }: DailyStatusModalProp
                     <article key={item.slideId} className="daily-status-card">
                       <div className="daily-status-card-head">
                         <span className="mono daily-status-pillar">{item.pillarLabel}</span>
-                        <button
-                          type="button"
-                          className="daily-status-swap mono"
-                          onClick={() => handleCyclePillar(item.pillar)}
-                          title="Cambiar solo esta imagen por otro tema de la misma categoría"
-                        >
-                          ↻ Cambiar
-                        </button>
+                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                          {customImages[item.pillar] && (
+                            <button
+                              type="button"
+                              className="daily-status-swap mono"
+                              onClick={() =>
+                                setCustomImages((prev) => {
+                                  const next = { ...prev };
+                                  delete next[item.pillar];
+                                  return next;
+                                })
+                              }
+                              title="Volver a la foto base del tema"
+                            >
+                              ↺ Base
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="daily-status-swap mono"
+                            onClick={() => handleCyclePillar(item.pillar)}
+                            title="Cambiar solo esta imagen por otro tema de la misma categoría"
+                          >
+                            ↻ Cambiar
+                          </button>
+                        </div>
                       </div>
 
                       <div className="daily-status-stage">

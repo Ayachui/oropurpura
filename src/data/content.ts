@@ -250,7 +250,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
           : 'Próxima cosecha en preparación · Reserva por WhatsApp',
       visualBadge: 'CORTE REAL • SIN FERMENTAR • ZAMORA, ECUADOR',
       visualAlt:
-        'Vaso de cacao púrpura vivo espumoso junto a granos partidos de color púrpura profundo, bloque artesanal y flor de vainilla.',
+        'Vaso de vidrio borosilicato con cacao púrpura vivo espumoso color ciruela ahumado, cáustica violeta sobre porcelana mineral fría, trozos densos partidos a mano, nibs triturados y hojas de hierba luisa con gotas de rocío.',
     },
     difference: {
       eyebrow: 'EL GRAN CONTRASTE • 5 DIFERENCIAS CLARAS',
@@ -261,7 +261,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       colConventional: 'Cacao Convencional',
       colOro: 'ORO PÚRPURA',
       photoAlt:
-        'Comparación macro sobre piedra volcánica: grano de cacao púrpura vivo sin fermentar, grano marrón tostado convencional y cuña de pasta Oro Púrpura.',
+        'Comparación macro sobre piedra andina clara bajo luz solar matutina y cáusticas violeta: grano de cacao púrpura vivo sin fermentar, grano marrón tostado convencional y cuña densa de pasta Oro Púrpura con nibs triturados.',
       photoLegendLeft: 'Grano vivo · Púrpura',
       photoLegendMid: 'Grano tostado · Marrón',
       photoLegendRight: 'Pasta Oro Púrpura',
@@ -318,7 +318,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       lead:
         'Al conservar sus polifenoles y teobromina intactos, una taza diaria actúa como un tónico vascular y cognitivo limpio.',
       photoAlt:
-        'Granos de cacao púrpura abiertos por la mitad y trozos partidos de pasta viva sobre piedra clara con luz natural.',
+        'Grano de cacao púrpura partido en crudo y trozos densos de pasta viva con escarcha cristalina de manteca y nibs triturados sobre porcelana mineral fría con cáustica violeta.',
       photoTag: 'GRANO PELADO • 100% PURO',
       photoCaption:
         'Cacao púrpura partido en crudo: antocianinas, magnesio y polifenoles preservados sin fermentación ni cascarilla.',
@@ -375,7 +375,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       subtitle:
         'No necesitas balanza ni equipo especial. Al partir el bloque con cuchillo se quiebra de forma natural en trozos y migas listos para medir en cuchara.',
       photoAlt:
-        'Bloque de cacao púrpura partido en trozos irregulares con cuchillo sobre piedra, cuchara sopera con trozos y taza de vidrio con bebida rubí-púrpura espumosa.',
+        'Manos artesanales partiendo con cuchillo de acero inoxidable un bloque de cacao púrpura sobre piedra andina y porcelana mineral fría junto a un vaso de vidrio borosilicato con bebida humeante color ciruela ahumado y cáustica violeta.',
       photoTag: 'RITUAL EN 30 SEGUNDOS • 72–75 °C',
       photoCaption:
         'Corte natural en trozos irregulares, medida simple con cuchara sopera y batido rápido en agua caliente sin hervir.',
@@ -571,7 +571,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
           : 'Next harvest in preparation · Reserve via WhatsApp',
       visualBadge: 'REAL CUT • UNFERMENTED • ZAMORA, ECUADOR',
       visualAlt:
-        'Frothy living purple cacao glass beside cut deep-purple raw cacao beans, artisan cacao block, and a vanilla blossom.',
+        'Borosilicate glass of steaming dusty plum-purple cacao drink casting violet-mauve caustics across cold mineral porcelain beside dense hand-broken plum-charcoal cacao chunks, crushed nibs, lemon verbena leaves, and a vanilla blossom.',
     },
     difference: {
       eyebrow: 'THE CORE CONTRAST • 5 CLEAR DIFFERENCES',
@@ -582,7 +582,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       colConventional: 'Conventional Cacao',
       colOro: 'ORO PÚRPURA',
       photoAlt:
-        'Macro comparison on volcanic slate: unfermented living purple cacao bean, roasted brown conventional bean, and an Oro Púrpura paste wedge.',
+        'Macro comparison on honed pale Andean stone in morning sunlight with violet-mauve caustics: unfermented living purple cacao bean, roasted brown conventional bean, and dense Oro Púrpura paste wedge with crushed nibs.',
       photoLegendLeft: 'Living bean · Purple',
       photoLegendMid: 'Roasted bean · Brown',
       photoLegendRight: 'Oro Púrpura paste',
@@ -639,7 +639,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       lead:
         'With polyphenols and native theobromine preserved intact, a daily cup works as a clean vascular and cognitive tonic.',
       photoAlt:
-        'Split raw purple cacao beans and broken living cacao chunks resting on sunlit pale stone.',
+        'Split raw purple cacao bean, dense hand-broken plum-charcoal cacao chunks with cocoa-butter frost, and crushed purple-black nibs on sunlit cold mineral porcelain with violet-mauve caustics.',
       photoTag: 'PEELED BEAN • 100% PURE',
       photoCaption:
         'Raw split purple cacao: anthocyanins, magnesium, and active polyphenols preserved without fermentation or husk.',
@@ -696,7 +696,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       subtitle:
         'No kitchen scale or special gear required. Cut with a knife, pure cacao naturally fractures into rough chunks and crumbles you can scoop with a spoon.',
       photoAlt:
-        'Artisan purple cacao block cut into rough irregular chunks beside a kitchen knife, a tablespoon heaped with purple chunks, and a glass mug of frothy ruby-purple cacao.',
+        'Artisan hands cleaving a dense raw purple cacao monolith with a brushed stainless steel knife on honed Andean stone and cold mineral porcelain beside a steaming borosilicate glass of dusty plum-purple cacao.',
       photoTag: '30-SECOND RITUAL • 72–75 °C',
       photoCaption:
         'Natural hand-broken chunks, simple tablespoon dosing, and a quick whisk in hot water below boiling.',

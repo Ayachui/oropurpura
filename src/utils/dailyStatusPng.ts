@@ -60,26 +60,26 @@ export const PRODUCT_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'product-living',
     pillar: 'product',
-    image: '/images/bg-diferencia.jpg',
+    image: '/hero-oro-purpura-full.jpg',
     palette: {
-      bgStart: '#23063D',
-      bgMid: '#4C1D95',
-      bgEnd: '#86198F',
-      accent: '#F5D0FE',
-      glow: 'rgba(232, 121, 249, 0.34)',
-      badgeBg: 'rgba(255, 255, 255, 0.16)',
-      badgeText: '#FFFFFF',
+      bgStart: '#190B28',
+      bgMid: '#3B0764',
+      bgEnd: '#6B4E71',
+      accent: '#E9D5FF',
+      glow: 'rgba(196, 181, 253, 0.30)',
+      badgeBg: 'rgba(244, 242, 247, 0.16)',
+      badgeText: '#F4F2F7',
     },
     es: {
       eyebrow: 'ORO PÚRPURA • CACAO VIVO',
       headline: 'NO ES CHOCOLATE.\nES CACAO VIVO.',
-      body: 'Sin fermentar ni tostar. Conserva el color púrpura natural y toda la fuerza del grano pelado.',
+      body: 'Sin fermentar ni tostar. Conserva el color ciruela-púrpura natural y toda la fuerza del grano pelado.',
       chips: ['0% FERMENTACIÓN', '0% TUESTE', 'SIN CASCARILLA'],
     },
     en: {
       eyebrow: 'ORO PÚRPURA • LIVING CACAO',
       headline: 'NOT CHOCOLATE.\nLIVING CACAO.',
-      body: 'Never fermented or roasted. Preserves its natural purple pigment and full peeled-bean vitality.',
+      body: 'Never fermented or roasted. Preserves its natural dusty plum-purple pigment and full peeled-bean vitality.',
       chips: ['0% FERMENTATION', '0% ROAST', 'HULL-FREE'],
     },
   },
@@ -88,13 +88,13 @@ export const PRODUCT_SLIDES: StatusSlideBlueprint[] = [
     pillar: 'product',
     image: '/images/glassy-fracture.jpg',
     palette: {
-      bgStart: '#2B0622',
-      bgMid: '#701A75',
-      bgEnd: '#B45309',
-      accent: '#FDE68A',
-      glow: 'rgba(251, 191, 36, 0.30)',
-      badgeBg: 'rgba(253, 230, 138, 0.18)',
-      badgeText: '#FEF3C7',
+      bgStart: '#181424',
+      bgMid: '#3B0764',
+      bgEnd: '#524D5C',
+      accent: '#DDD6FE',
+      glow: 'rgba(167, 139, 250, 0.28)',
+      badgeBg: 'rgba(244, 242, 247, 0.16)',
+      badgeText: '#F4F2F7',
     },
     es: {
       eyebrow: 'EL GRAN CONTRASTE',
@@ -112,26 +112,26 @@ export const PRODUCT_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'product-ritual',
     pillar: 'product',
-    image: '/images/lot-napurak-clasico.jpg',
+    image: '/images/ritual-chunks-cup.jpg',
     palette: {
       bgStart: '#180B33',
-      bgMid: '#4C1D95',
-      bgEnd: '#047857',
+      bgMid: '#4A2545',
+      bgEnd: '#065F46',
       accent: '#A7F3D0',
-      glow: 'rgba(52, 211, 153, 0.28)',
-      badgeBg: 'rgba(167, 243, 208, 0.18)',
-      badgeText: '#ECFDF5',
+      glow: 'rgba(167, 139, 250, 0.28)',
+      badgeBg: 'rgba(244, 242, 247, 0.16)',
+      badgeText: '#F4F2F7',
     },
     es: {
       eyebrow: 'RITUAL EN 30 SEGUNDOS',
       headline: 'PARTE, BATE\nY DISFRUTA.',
-      body: 'Dos cucharadas (20 g) en agua caliente a 72–75 °C sin hervir. Sabor a mora silvestre sin acidez.',
+      body: 'Dos cucharadas (20 g) en agua caliente a 72–75 °C sin hervir. Emulsión ciruela aterciopelada sin acidez.',
       chips: ['20 g = 1 TAZA', '72–75 °C', '30 SEGUNDOS'],
     },
     en: {
       eyebrow: '30-SECOND DAILY RITUAL',
       headline: 'BREAK, WHISK\nAND SAVOR.',
-      body: 'Two tablespoons (20 g) in hot water at 72–75 °C (never boiling). Wild berry notes, zero acidity.',
+      body: 'Two tablespoons (20 g) in hot water at 72–75 °C (never boiling). Velvety plum-mauve emulsion, zero acidity.',
       chips: ['20 g = 1 CUP', '72–75 °C', '30 SECONDS'],
     },
   },
@@ -140,18 +140,18 @@ export const PRODUCT_SLIDES: StatusSlideBlueprint[] = [
     pillar: 'product',
     image: '/images/bg-b2b.jpg',
     palette: {
-      bgStart: '#140F24',
+      bgStart: '#121016',
       bgMid: '#3B0764',
-      bgEnd: '#9A3412',
-      accent: '#FDE68A',
-      glow: 'rgba(245, 158, 11, 0.28)',
-      badgeBg: 'rgba(255, 255, 255, 0.16)',
-      badgeText: '#FFFFFF',
+      bgEnd: '#475569',
+      accent: '#E9D5FF',
+      glow: 'rgba(192, 132, 252, 0.26)',
+      badgeBg: 'rgba(244, 242, 247, 0.16)',
+      badgeText: '#F4F2F7',
     },
     es: {
       eyebrow: 'MICRO-LOTES ARTESANALES',
       headline: 'BLOQUES ÚNICOS.\nPESO REAL.',
-      body: 'Cada monolito se corta a mano, se sella al vacío y lleva su peso exacto con QR de trazabilidad.',
+      body: 'Cada monolito se parte a mano, se sella al vacío y lleva su peso exacto con QR de trazabilidad.',
       chips: ['PESO REAL', 'SELLADO AL VACÍO', 'QR TRAZABLE'],
     },
     en: {
@@ -169,13 +169,13 @@ export const BENEFIT_SLIDES: StatusSlideBlueprint[] = [
     pillar: 'benefit',
     image: '/images/ruby-lavender-elixir.jpg',
     palette: {
-      bgStart: '#2D074A',
-      bgMid: '#9D174D',
-      bgEnd: '#DB2777',
-      accent: '#FBCFE8',
-      glow: 'rgba(244, 114, 182, 0.38)',
-      badgeBg: 'rgba(255, 255, 255, 0.18)',
-      badgeText: '#FFFFFF',
+      bgStart: '#1B0E2E',
+      bgMid: '#4A2545',
+      bgEnd: '#6B4E71',
+      accent: '#E9D5FF',
+      glow: 'rgba(196, 181, 253, 0.34)',
+      badgeBg: 'rgba(244, 242, 247, 0.18)',
+      badgeText: '#F4F2F7',
     },
     es: {
       eyebrow: 'BENEFICIOS • TEOBROMINA NATIVA',
@@ -197,13 +197,13 @@ export const BENEFIT_SLIDES: StatusSlideBlueprint[] = [
     pillar: 'benefit',
     image: '/images/lot-napurak-clasico.jpg',
     palette: {
-      bgStart: '#1E1B4B',
-      bgMid: '#6D28D9',
-      bgEnd: '#D97706',
-      accent: '#FEF08A',
-      glow: 'rgba(251, 191, 36, 0.34)',
-      badgeBg: 'rgba(255, 255, 255, 0.18)',
-      badgeText: '#FFFFFF',
+      bgStart: '#181424',
+      bgMid: '#3B0764',
+      bgEnd: '#5B4B72',
+      accent: '#DDD6FE',
+      glow: 'rgba(167, 139, 250, 0.32)',
+      badgeBg: 'rgba(244, 242, 247, 0.18)',
+      badgeText: '#F4F2F7',
     },
     es: {
       eyebrow: 'BENEFICIOS • POTENCIA CELULAR',
@@ -225,13 +225,13 @@ export const BENEFIT_SLIDES: StatusSlideBlueprint[] = [
     pillar: 'benefit',
     image: '/images/lot-bayanes-seleccion.jpg',
     palette: {
-      bgStart: '#3F0519',
-      bgMid: '#9F1239',
+      bgStart: '#141B24',
+      bgMid: '#3B0764',
       bgEnd: '#0F766E',
-      accent: '#99F6E4',
-      glow: 'rgba(45, 212, 191, 0.32)',
-      badgeBg: 'rgba(255, 255, 255, 0.18)',
-      badgeText: '#FFFFFF',
+      accent: '#A7F3D0',
+      glow: 'rgba(110, 231, 183, 0.28)',
+      badgeBg: 'rgba(244, 242, 247, 0.18)',
+      badgeText: '#F4F2F7',
     },
     es: {
       eyebrow: 'BENEFICIOS • ÓXIDO NÍTRICO',
@@ -251,15 +251,15 @@ export const BENEFIT_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'benefit-mood',
     pillar: 'benefit',
-    image: '/images/ruby-lavender-elixir.jpg',
+    image: '/images/bg-beneficios.jpg',
     palette: {
-      bgStart: '#230847',
-      bgMid: '#7E22CE',
+      bgStart: '#1E1430',
+      bgMid: '#5B3A6E',
       bgEnd: '#0D9488',
-      accent: '#A5F3FC',
-      glow: 'rgba(34, 211, 238, 0.32)',
-      badgeBg: 'rgba(255, 255, 255, 0.18)',
-      badgeText: '#FFFFFF',
+      accent: '#E9D5FF',
+      glow: 'rgba(196, 181, 253, 0.30)',
+      badgeBg: 'rgba(244, 242, 247, 0.18)',
+      badgeText: '#F4F2F7',
     },
     es: {
       eyebrow: 'BENEFICIOS • ANANDAMIDA + MAGNESIO',
@@ -286,9 +286,9 @@ export const ORIGIN_SLIDES: StatusSlideBlueprint[] = [
     palette: {
       bgStart: '#022C22',
       bgMid: '#065F46',
-      bgEnd: '#B45309',
-      accent: '#FDE68A',
-      glow: 'rgba(250, 204, 21, 0.30)',
+      bgEnd: '#334155',
+      accent: '#A7F3D0',
+      glow: 'rgba(110, 231, 183, 0.28)',
       badgeBg: 'rgba(6, 95, 70, 0.72)',
       badgeText: '#ECFDF5',
     },
@@ -314,9 +314,9 @@ export const ORIGIN_SLIDES: StatusSlideBlueprint[] = [
     palette: {
       bgStart: '#042F2E',
       bgMid: '#0F766E',
-      bgEnd: '#6D28D9',
+      bgEnd: '#4C1D95',
       accent: '#A7F3D0',
-      glow: 'rgba(52, 211, 153, 0.30)',
+      glow: 'rgba(52, 211, 153, 0.28)',
       badgeBg: 'rgba(4, 47, 46, 0.76)',
       badgeText: '#ECFDF5',
     },
@@ -344,7 +344,7 @@ export const ORIGIN_SLIDES: StatusSlideBlueprint[] = [
       bgMid: '#3B0764',
       bgEnd: '#065F46',
       accent: '#E9D5FF',
-      glow: 'rgba(168, 85, 247, 0.32)',
+      glow: 'rgba(168, 85, 247, 0.30)',
       badgeBg: 'rgba(18, 16, 22, 0.76)',
       badgeText: '#F4F2F7',
     },
@@ -370,9 +370,9 @@ export const ORIGIN_SLIDES: StatusSlideBlueprint[] = [
     palette: {
       bgStart: '#052E16',
       bgMid: '#0F766E',
-      bgEnd: '#D97706',
+      bgEnd: '#475569',
       accent: '#BBF7D0',
-      glow: 'rgba(16, 185, 129, 0.32)',
+      glow: 'rgba(16, 185, 129, 0.30)',
       badgeBg: 'rgba(5, 46, 22, 0.72)',
       badgeText: '#DCFCE7',
     },
@@ -470,16 +470,58 @@ function buildCrestDataUrl(ink: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-function loadImg(src: string): Promise<HTMLImageElement | null> {
+function loadImgElement(src: string, crossOrigin?: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
-    if (/^https?:\/\//i.test(src) && typeof window !== 'undefined' && !src.startsWith(window.location.origin)) {
-      img.crossOrigin = 'anonymous';
-    }
+    if (crossOrigin) img.crossOrigin = crossOrigin;
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
     img.src = src;
   });
+}
+
+async function loadImg(src: string, fallbackSrc?: string): Promise<HTMLImageElement | null> {
+  const candidates = fallbackSrc && fallbackSrc !== src ? [src, fallbackSrc] : [src];
+  for (const url of candidates) {
+    if (!url) continue;
+    const isExternal =
+      /^https?:\/\//i.test(url) &&
+      typeof window !== 'undefined' &&
+      !url.startsWith(window.location.origin);
+
+    if (!isExternal || url.startsWith('data:')) {
+      const localImg = await loadImgElement(url);
+      if (localImg) return localImg;
+      continue;
+    }
+
+    const directCors = await loadImgElement(url, 'anonymous');
+    if (directCors) return directCors;
+
+    const encoded = encodeURIComponent(url);
+    const proxies = [
+      `/api/oropurpura/image-proxy?url=${encoded}`,
+      `https://www.tzunki.com/api/oropurpura/image-proxy?url=${encoded}`,
+    ];
+    for (const proxyUrl of proxies) {
+      try {
+        const res = await fetch(proxyUrl);
+        if (!res.ok) continue;
+        const blob = await res.blob();
+        if (blob.size <= 0) continue;
+        const objUrl = URL.createObjectURL(blob);
+        try {
+          const loaded = await loadImgElement(objUrl);
+          if (loaded) return loaded;
+        } finally {
+          URL.revokeObjectURL(objUrl);
+        }
+      } catch {
+        // try next proxy
+      }
+    }
+  }
+  return null;
 }
 
 function drawCover(
@@ -1094,6 +1136,7 @@ export async function renderDailyStatusSlide(
   config: InventoryConfig,
   lots: InventoryLot[],
   lang: Lang = 'es',
+  customImageUrl?: string,
 ): Promise<DailyStatusRenderResult> {
   await ensureStatusFontsLoaded();
 
@@ -1112,8 +1155,9 @@ export async function renderDailyStatusSlide(
     .reduce((sum, l) => sum + l.blocks.filter((b) => b.status === 'disponible').length, 0);
   const phoneDisplay = formatWaDisplay(config.whatsappPhone);
 
+  const primaryImage = customImageUrl?.trim() || slide.image;
   const [photo, crestImg] = await Promise.all([
-    loadImg(slide.image),
+    loadImg(primaryImage, slide.image),
     loadImg(buildCrestDataUrl('#FFFFFF')),
   ]);
 
@@ -1158,11 +1202,16 @@ export async function generateDailyStatusPack(
   config: InventoryConfig,
   lots: InventoryLot[],
   lang: Lang = 'es',
+  customImages?: Partial<Record<StatusPillar, string>>,
 ): Promise<DailyStatusRenderResult[]> {
   const slides = [
     PRODUCT_SLIDES[selection.productIndex % PRODUCT_SLIDES.length],
     BENEFIT_SLIDES[selection.benefitIndex % BENEFIT_SLIDES.length],
     ORIGIN_SLIDES[selection.originIndex % ORIGIN_SLIDES.length],
   ];
-  return Promise.all(slides.map((slide) => renderDailyStatusSlide(slide, config, lots, lang)));
+  return Promise.all(
+    slides.map((slide) =>
+      renderDailyStatusSlide(slide, config, lots, lang, customImages?.[slide.pillar]),
+    ),
+  );
 }
