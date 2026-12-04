@@ -8,8 +8,10 @@ import {
   resolveLotCategory,
   resolveLotImageUrl,
 } from '../utils/lotCategories';
+import { trackLotSelect } from '../utils/marketingTracking';
 import {
   buildBlockWhatsAppMessage,
+  buildWaitlistWhatsAppMessage,
   formatBlockPrice,
   resolveLotPricePerGram,
   resolveLotPricePerKg,
@@ -180,7 +182,10 @@ export function LiveLotShowcase({
                           }
                         : undefined
                     }
-                    onClick={() => setSelectedLotId(lot.lotId)}
+                    onClick={() => {
+                      setSelectedLotId(lot.lotId);
+                      trackLotSelect(lot.lotId, lot.title[lang], lotPricePerKg);
+                    }}
                   >
                     {/* Gradient Category Ribbon */}
                     <div
@@ -280,8 +285,23 @@ export function LiveLotShowcase({
         )}
 
         {activeLots.length === 0 ? (
-          <div className="empty-lot-card">
-            <p>{t.showcase.noLotsFallback}</p>
+          <div className="waitlist-card">
+            <div className="waitlist-copy">
+              <p className="eyebrow">{t.waitlist.eyebrow}</p>
+              <h2 className="waitlist-title">{t.waitlist.soldOutTitle}</h2>
+              <p className="waitlist-body">{t.waitlist.soldOutBody}</p>
+            </div>
+            <div className="waitlist-actions">
+              <WhatsAppAction
+                phone={config.whatsappPhone}
+                label={t.waitlist.ctaLabel}
+                message={buildWaitlistWhatsAppMessage({ lang })}
+                copyLabel={t.common.copyText}
+                copiedLabel={t.common.copied}
+                appendUtm={config.marketing?.appendUtmToWhatsApp !== false}
+                tracking={{ kind: 'waitlist', source: 'storefront_empty' }}
+              />
+            </div>
           </div>
         ) : (
           <div className="lots-stack">
@@ -470,12 +490,44 @@ export function LiveLotShowcase({
                     </div>
                   </div>
 
+                  {/* Per-lot sold-out waitlist bar */}
+                  {availableBlocks.length === 0 && (
+                    <div className="waitlist-lot-bar">
+                      <div className="waitlist-copy">
+                        <p className="eyebrow">{t.waitlist.eyebrow}</p>
+                        <h4 className="waitlist-title">{t.waitlist.lotSoldOutTitle}</h4>
+                        <p className="waitlist-body">{t.waitlist.lotSoldOutBody}</p>
+                      </div>
+                      <div className="waitlist-actions">
+                        <WhatsAppAction
+                          phone={config.whatsappPhone}
+                          label={t.waitlist.lotCtaLabel}
+                          message={buildWaitlistWhatsAppMessage({
+                            lang,
+                            lotId: lot.lotId,
+                            lotTitle,
+                          })}
+                          copyLabel={t.common.copyText}
+                          copiedLabel={t.common.copied}
+                          variant="secondary"
+                          appendUtm={config.marketing?.appendUtmToWhatsApp !== false}
+                          tracking={{
+                            kind: 'waitlist',
+                            source: 'storefront_lot_soldout',
+                            lotId: lot.lotId,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
                   {/* Actual-Weight Blocks Grid (Available first, Sold last) */}
                   <div className="blocks-grid">
                     {orderedBlocks.map((block) => {
                       const isAvailable = block.status === 'disponible';
                       const isStarter = isAvailable && block.blockId === starterBlockId;
                       const priceFormatted = formatBlockPrice(block.weight_g, lotPricePerGram);
+                      const blockPriceUsd = Math.round(block.weight_g * lotPricePerGram * 100) / 100;
                       const cupsEstimate = Math.max(1, Math.round(block.weight_g / 20));
                       const waMessage = buildBlockWhatsAppMessage({
                         lang,
@@ -563,6 +615,14 @@ export function LiveLotShowcase({
                                 variant="primary"
                                 fullWidth
                                 compactCopy
+                                appendUtm={config.marketing?.appendUtmToWhatsApp !== false}
+                                tracking={{
+                                  kind: 'block',
+                                  source: 'storefront_block',
+                                  lotId: lot.lotId,
+                                  blockId: block.blockId,
+                                  valueUsd: blockPriceUsd,
+                                }}
                               />
                             ) : (
                               <button
@@ -592,6 +652,27 @@ export function LiveLotShowcase({
             </li>
           ))}
         </ol>
+
+        {totalAvailable <= 12 && (
+          <div className="waitlist-strip">
+            <div className="waitlist-copy">
+              <p className="eyebrow">{t.waitlist.eyebrow}</p>
+              <p className="waitlist-body">{t.waitlist.lowStockNotice}</p>
+            </div>
+            <div className="waitlist-actions">
+              <WhatsAppAction
+                phone={config.whatsappPhone}
+                label={t.waitlist.ctaLabel}
+                message={buildWaitlistWhatsAppMessage({ lang })}
+                copyLabel={t.common.copyText}
+                copiedLabel={t.common.copied}
+                variant="secondary"
+                appendUtm={config.marketing?.appendUtmToWhatsApp !== false}
+                tracking={{ kind: 'waitlist', source: 'storefront_strip' }}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Shipping & Local Payments Reference directly on the Storefront Page */}
         <div className="storefront-logistics-block">

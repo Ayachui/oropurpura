@@ -27,6 +27,7 @@ export interface SiteContent {
     howToUse: string;
     origin: string;
     b2b: string;
+    faq: string;
     buyCta: string;
     whatsappDirect: string;
   };
@@ -190,6 +191,27 @@ export interface SiteContent {
     paymentsTitle: string;
     paymentsSummary: string;
   };
+  faq: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    items: Array<{
+      id: string;
+      q: string;
+      a: string;
+    }>;
+  };
+  waitlist: {
+    eyebrow: string;
+    soldOutTitle: string;
+    soldOutBody: string;
+    lotSoldOutTitle: string;
+    lotSoldOutBody: string;
+    lowStockNotice: string;
+    ctaLabel: string;
+    lotCtaLabel: string;
+    shortCardBtn: string;
+  };
   footer: {
     address: string;
     ecosystem: string;
@@ -229,6 +251,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       howToUse: 'Cómo Usar',
       origin: 'Origen',
       b2b: 'B2B',
+      faq: 'FAQ',
       buyCta: 'Comprar',
       whatsappDirect: 'WhatsApp',
     },
@@ -512,6 +535,58 @@ export const CONTENT: Record<Lang, SiteContent> = {
       paymentsSummary:
         'Deuna! (QR) • Transferencia Pichincha / Guayaquil / Produbanco • Tarjetas vía PayPhone.',
     },
+    faq: {
+      eyebrow: 'PREGUNTAS FRECUENTES • RESOLVEMOS TUS DUDAS',
+      title: 'Todo sobre el cacao púrpura vivo',
+      subtitle:
+        'Respuestas claras sobre sabor sin tostar, energía limpia, preparación en 30 segundos y envíos a todo Ecuador.',
+      items: [
+        {
+          id: 'sabor',
+          q: '¿A qué sabe el cacao púrpura vivo sin fermentar ni tostar?',
+          a: 'Tiene un perfil botánico fresco de frutos rojos, ciruela silvestre y notas florales amazónicas, sin notas quemadas ni el amargor ácido del cacao tostado convencional. Al no tener azúcar añadido, sientes la pureza del grano Nacional vivo.',
+        },
+        {
+          id: 'cafeina',
+          q: '¿Contiene cafeína o produce ansiedad? ¿Cuál es la diferencia con el café?',
+          a: 'Es prácticamente libre de cafeína. Su compuesto activo principal es la teobromina natural, que vasodilata suavemente y aporta enfoque y vitalidad sostenida durante 3 a 5 horas sin taquicardia, nerviosismo ni bajón posterior.',
+        },
+        {
+          id: 'preparacion',
+          q: '¿Cómo se prepara en 30 segundos si no es cacao en polvo instantáneo?',
+          a: 'Pica o ralla 15 a 25 g de tu bloque sólido (1–2 cucharadas), añade 150 ml de agua caliente entre 72 y 75 °C (sin hervir) y bate durante 20–30 segundos con batidor de leche o licuadora de mano hasta formar una espuma violeta-malva sedosa.',
+        },
+        {
+          id: 'envio-calor',
+          q: '¿Se derrite durante el envío con Servientrega o cómo llega a mi ciudad?',
+          a: 'Cada bloque viaja sellado al vacío en empaque metalizado de barrera térmica dentro de caja protectora. Resiste perfectamente el trayecto de 24–48 h hacia Quito, Guayaquil, Cuenca y las 24 provincias; en ciudades cálidas basta refrigerarlo 20 min antes de trocear.',
+        },
+        {
+          id: 'pagos',
+          q: '¿Qué formas de pago aceptan en Ecuador y cuánto tarda en llegar?',
+          a: 'Aceptamos Deuna! (QR), transferencia bancaria directa (Pichincha, Guayaquil, Produbanco) y tarjetas de crédito/débito vía PayPhone. Despachamos el mismo día hábil desde Zamora tras tu confirmación por WhatsApp.',
+        },
+        {
+          id: 'agotado',
+          q: 'Si un micro-lote aparece agotado, ¿puedo reservar el próximo?',
+          a: 'Sí. Cada cosecha de Zamora-Chinchipe produce pocos kilos reales. Si tu lote preferido está agotado o buscas un gramaje específico, anótate sin costo en nuestra lista prioritaria por WhatsApp y te avisamos antes del lanzamiento.',
+        },
+      ],
+    },
+    waitlist: {
+      eyebrow: 'LISTA PRIORITARIA • PRÓXIMA COSECHA DE ZAMORA',
+      soldOutTitle: 'Esta cosecha alcanzó el 100% de reservas',
+      soldOutBody:
+        'Ya estamos estabilizando el próximo micro-lote de cacao púrpura vivo sin fermentar ni tostar. Anótate por WhatsApp para recibir aviso prioritario y elegir primero tus bloques.',
+      lotSoldOutTitle: 'Todos los bloques de este micro-lote ya fueron reservados',
+      lotSoldOutBody:
+        '¿Buscabas esta receta? Escríbenos por WhatsApp y te reservamos prioridad en la próxima extracción.',
+      lowStockNotice:
+        'Nuestros micro-lotes son limitados por cosecha. ¿Quieres acceso anticipado antes de la liberación pública?',
+      ctaLabel: 'Avisarme del próximo lote por WhatsApp →',
+      lotCtaLabel: 'Reservar prioridad para lote similar →',
+      shortCardBtn: 'Anotarme al próximo lote →',
+    },
     footer: {
       address: 'Zamora, Zamora-Chinchipe, Ecuador',
       ecosystem:
@@ -550,6 +625,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       howToUse: 'How to Use',
       origin: 'Origin',
       b2b: 'B2B',
+      faq: 'FAQ',
       buyCta: 'Buy',
       whatsappDirect: 'WhatsApp',
     },
@@ -832,6 +908,58 @@ export const CONTENT: Record<Lang, SiteContent> = {
       paymentsTitle: 'Payments in Ecuador',
       paymentsSummary:
         'Deuna! (QR) • Bank Transfer (Pichincha / Guayaquil / Produbanco) • Cards via PayPhone.',
+    },
+    faq: {
+      eyebrow: 'FREQUENTLY ASKED QUESTIONS',
+      title: 'Everything about living purple cacao',
+      subtitle:
+        'Clear answers on unroasted botanical flavor, clean theobromine energy, 30-second brewing, and Servientrega shipping.',
+      items: [
+        {
+          id: 'taste',
+          q: 'What does unfermented, unroasted living purple cacao taste like?',
+          a: 'It delivers a bright botanical profile of wild plum, berries, and Amazonian florals—zero burnt notes and zero harsh roasted bitterness. With no added sugar, you taste pure living Cacao Nacional.',
+        },
+        {
+          id: 'caffeine',
+          q: 'Does it contain caffeine or cause jitters? How does it compare to coffee?',
+          a: 'It is virtually caffeine-free. Its main active compound is natural theobromine, which gently boosts blood flow for 3–5 hours of calm focus and vitality without cortisol spikes, jitters, or a crash.',
+        },
+        {
+          id: 'brewing',
+          q: 'How do you prepare a solid block in 30 seconds if it is not instant powder?',
+          a: 'Chop or shave 15–25 g from your solid block (1–2 tablespoons), add 150 ml hot water at 72–75 °C (never boiling), and froth for 20–30 seconds with a handheld milk frother or immersion blender until silky violet-mauve foam forms.',
+        },
+        {
+          id: 'shipping',
+          q: 'Will it melt during Servientrega shipping or how does it arrive?',
+          a: 'Every block travels vacuum-sealed inside a metallized thermal-barrier pouch and rigid box. It easily handles 24–48 h transit to Quito, Guayaquil, Cuenca, and all 24 provinces; in warmer climates simply chill for 20 minutes before slicing.',
+        },
+        {
+          id: 'payments',
+          q: 'What payment methods do you accept in Ecuador and how fast do you ship?',
+          a: 'We accept Deuna! (QR), direct bank transfers (Banco Pichincha, Guayaquil, Produbanco), and credit/debit cards via PayPhone. Orders ship the same business day from Zamora once confirmed on WhatsApp.',
+        },
+        {
+          id: 'waitlist',
+          q: 'If a micro-lot is sold out, can I reserve the next harvest?',
+          a: 'Yes. Each Zamora-Chinchipe harvest yields only a small number of real kilos. If your favorite lot is sold out, join our free WhatsApp priority list to get early access before public release.',
+        },
+      ],
+    },
+    waitlist: {
+      eyebrow: 'PRIORITY WAITLIST • NEXT ZAMORA HARVEST',
+      soldOutTitle: 'This harvest is 100% reserved',
+      soldOutBody:
+        'We are stabilizing the next unfermented, unroasted living purple cacao micro-lot. Join our WhatsApp list for priority early access to choose your blocks first.',
+      lotSoldOutTitle: 'All blocks in this micro-lot have been reserved',
+      lotSoldOutBody:
+        'Looking for this recipe? Message us on WhatsApp to claim priority access on the next pressing.',
+      lowStockNotice:
+        'Micro-lots are strictly limited per harvest. Want early WhatsApp access before public release?',
+      ctaLabel: 'Notify me via WhatsApp for next harvest →',
+      lotCtaLabel: 'Join priority list for similar lot →',
+      shortCardBtn: 'Join waitlist →',
     },
     footer: {
       address: 'Zamora, Zamora-Chinchipe, Ecuador',

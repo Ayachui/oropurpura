@@ -94,6 +94,23 @@ export function buildGeneralWhatsAppMessage(
     : templates?.generalEn?.trim() || DEFAULT_WHATSAPP_TEMPLATES.generalEn;
 }
 
+export function buildWaitlistWhatsAppMessage(params: {
+  lang: Lang;
+  lotId?: string;
+  lotTitle?: string;
+}): string {
+  const { lang, lotId, lotTitle } = params;
+  if (lotId) {
+    const titlePart = lotTitle ? ` (${lotTitle})` : '';
+    return lang === 'es'
+      ? `¡Hola ORO PÚRPURA! Vi que ${lotId}${titlePart} está agotado. Quiero anotarme en la lista prioritaria para el próximo micro-lote similar. Mi ciudad en Ecuador es: `
+      : `Hello ORO PÚRPURA! I saw ${lotId}${titlePart} is sold out. Please add me to the priority waitlist for the next similar micro-lot. My city / shipping destination is: `;
+  }
+  return lang === 'es'
+    ? '¡Hola ORO PÚRPURA! Quiero recibir aviso prioritario por WhatsApp antes de liberar los próximos bloques de cosecha viva en Zamora. Mi ciudad es: '
+    : 'Hello ORO PÚRPURA! I would like priority WhatsApp early access when the next living purple cacao blocks are released from Zamora. My city is: ';
+}
+
 export async function copyOrderText(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard && window.isSecureContext) {

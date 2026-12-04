@@ -94,6 +94,13 @@ export interface LogisticsSettings {
   paymentsSummaryEn: string;
 }
 
+export interface MarketingTrackingConfig {
+  ga4MeasurementId?: string;
+  metaPixelId?: string;
+  tiktokPixelId?: string;
+  appendUtmToWhatsApp?: boolean;
+}
+
 export interface InventoryConfig {
   whatsappPhone: string;
   pricePerGramUsd: number;
@@ -103,6 +110,7 @@ export interface InventoryConfig {
   googleSheetsCsvUrl: string;
   whatsappTemplates?: Partial<WhatsAppTemplates>;
   logistics?: Partial<LogisticsSettings>;
+  marketing?: Partial<MarketingTrackingConfig>;
 }
 
 export interface InventoryData {

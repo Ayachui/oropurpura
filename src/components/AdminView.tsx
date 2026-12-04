@@ -43,6 +43,11 @@ import { linkLabRecipeToLotApi } from '../utils/labApi';
 import type { CloudInventorySaveResult, CloudSyncState } from '../utils/inventoryCloud';
 import type { RecipeToLotPayload } from '../types/lab';
 import type { EquatorialTemplateMode } from '../utils/equatorialHelioPrompts';
+import {
+  sanitizeGa4Id,
+  sanitizeMetaPixelId,
+  sanitizeTikTokPixelId,
+} from '../utils/marketingTracking';
 import type { StatusPillar } from '../utils/dailyStatusPng';
 import { AdminAnalyticsTab, type AdminTabId } from './AdminAnalyticsTab';
 import { DailyStatusModal } from './DailyStatusModal';
@@ -181,6 +186,15 @@ export function AdminView({
   const [paymentsSummaryEn, setPaymentsSummaryEn] = useState(
     inventory.config.logistics?.paymentsSummaryEn || CONTENT.en.logistics.paymentsSummary,
   );
+  const [ga4Draft, setGa4Draft] = useState<string | null>(null);
+  const [metaPixelDraft, setMetaPixelDraft] = useState<string | null>(null);
+  const [tiktokPixelDraft, setTiktokPixelDraft] = useState<string | null>(null);
+  const [appendUtmDraft, setAppendUtmDraft] = useState<boolean | null>(null);
+  const ga4MeasurementId = ga4Draft ?? (inventory.config.marketing?.ga4MeasurementId || '');
+  const metaPixelId = metaPixelDraft ?? (inventory.config.marketing?.metaPixelId || '');
+  const tiktokPixelId = tiktokPixelDraft ?? (inventory.config.marketing?.tiktokPixelId || '');
+  const appendUtmToWhatsApp =
+    appendUtmDraft ?? (inventory.config.marketing?.appendUtmToWhatsApp !== false);
   const [settingsSavedMsg, setSettingsSavedMsg] = useState('');
   const [dataNoticeMsg, setDataNoticeMsg] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
@@ -2150,6 +2164,14 @@ export function AdminView({
                 const parsedDiscount = Number.parseFloat(b2bDiscount);
                 const parsedMin = Number.parseFloat(b2bMinKg);
 
+                const cleanGa4 = sanitizeGa4Id(ga4MeasurementId);
+                const cleanMeta = sanitizeMetaPixelId(metaPixelId);
+                const cleanTiktok = sanitizeTikTokPixelId(tiktokPixelId);
+                setGa4Draft(null);
+                setMetaPixelDraft(null);
+                setTiktokPixelDraft(null);
+                setAppendUtmDraft(null);
+
                 const saveRes = await onSaveInventory((prev) => ({
                   ...prev,
                   config: {
@@ -2176,6 +2198,12 @@ export function AdminView({
                       paymentsTitleEs,
                       paymentsSummaryEs,
                       paymentsSummaryEn,
+                    },
+                    marketing: {
+                      ga4MeasurementId: cleanGa4 || undefined,
+                      metaPixelId: cleanMeta || undefined,
+                      tiktokPixelId: cleanTiktok || undefined,
+                      appendUtmToWhatsApp,
                     },
                   },
                 }));
@@ -2387,6 +2415,98 @@ export function AdminView({
                     value={paymentsSummaryEn}
                     onChange={(e) => setPaymentsSummaryEn(e.target.value)}
                   />
+                </div>
+
+                <div className="admin-pixel-panel">
+                  <div className="admin-pixel-panel-head">
+                    <div>
+                      <h3 className="admin-pixel-panel-title">
+                        Analítica, Píxeles de Anuncios &amp; Atribución UTM
+                      </h3>
+                      <p className="admin-pixel-panel-sub">
+                        Pega tus IDs oficiales para medir visitas, selección de lotes y clics a WhatsApp (no se cargan en /admin).
+                      </p>
+                    </div>
+                    <div className="admin-pixel-status-row">
+                      <span
+                        className={`admin-pixel-pill mono ${sanitizeGa4Id(ga4MeasurementId) ? 'is-active' : ''}`}
+                      >
+                        GA4: {sanitizeGa4Id(ga4MeasurementId) ? 'Activo' : 'Inactivo'}
+                      </span>
+                      <span
+                        className={`admin-pixel-pill mono ${sanitizeMetaPixelId(metaPixelId) ? 'is-active' : ''}`}
+                      >
+                        Meta: {sanitizeMetaPixelId(metaPixelId) ? 'Activo' : 'Inactivo'}
+                      </span>
+                      <span
+                        className={`admin-pixel-pill mono ${sanitizeTikTokPixelId(tiktokPixelId) ? 'is-active' : ''}`}
+                      >
+                        TikTok: {sanitizeTikTokPixelId(tiktokPixelId) ? 'Activo' : 'Inactivo'}
+                      </span>
+                      <span
+                        className={`admin-pixel-pill mono ${appendUtmToWhatsApp ? 'is-active' : ''}`}
+                      >
+                        UTM → WA: {appendUtmToWhatsApp ? 'ON' : 'OFF'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="admin-pixel-grid">
+                    <div className="admin-field">
+                      <label htmlFor="cfg-ga4-id" className="mono admin-label">
+                        Google Analytics 4 (Measurement ID)
+                      </label>
+                      <input
+                        id="cfg-ga4-id"
+                        type="text"
+                        className="admin-input mono"
+                        value={ga4MeasurementId}
+                        onChange={(e) => setGa4Draft(e.target.value)}
+                        placeholder="G-XXXXXXXXXX"
+                      />
+                    </div>
+
+                    <div className="admin-field">
+                      <label htmlFor="cfg-meta-pixel" className="mono admin-label">
+                        Meta / Facebook Pixel ID
+                      </label>
+                      <input
+                        id="cfg-meta-pixel"
+                        type="text"
+                        inputMode="numeric"
+                        className="admin-input mono"
+                        value={metaPixelId}
+                        onChange={(e) => setMetaPixelDraft(e.target.value)}
+                        placeholder="123456789012345"
+                      />
+                    </div>
+
+                    <div className="admin-field">
+                      <label htmlFor="cfg-tiktok-pixel" className="mono admin-label">
+                        TikTok Pixel ID
+                      </label>
+                      <input
+                        id="cfg-tiktok-pixel"
+                        type="text"
+                        className="admin-input mono"
+                        value={tiktokPixelId}
+                        onChange={(e) => setTiktokPixelDraft(e.target.value)}
+                        placeholder="CXXXXXXXXXXXXXXX"
+                      />
+                    </div>
+                  </div>
+
+                  <label className="admin-checkbox-row" htmlFor="cfg-append-utm">
+                    <input
+                      id="cfg-append-utm"
+                      type="checkbox"
+                      checked={appendUtmToWhatsApp}
+                      onChange={(e) => setAppendUtmDraft(e.target.checked)}
+                    />
+                    <span>
+                      Adjuntar etiqueta corta de origen/campaña (<code>[Ref: utm_source · utm_campaign]</code>) al mensaje de WhatsApp cuando el cliente llegue desde un anuncio
+                    </span>
+                  </label>
                 </div>
               </div>
 

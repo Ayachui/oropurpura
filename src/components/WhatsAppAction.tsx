@@ -1,4 +1,10 @@
 import { useState } from 'react';
+import {
+  appendAttributionToMessage,
+  readStoredAttribution,
+  trackWhatsAppLead,
+  type WhatsAppLeadTrackingParams,
+} from '../utils/marketingTracking';
 import { buildWhatsAppUrl, copyOrderText } from '../utils/whatsapp';
 
 interface WhatsAppActionProps {
@@ -10,6 +16,8 @@ interface WhatsAppActionProps {
   variant?: 'primary' | 'secondary' | 'dark';
   fullWidth?: boolean;
   compactCopy?: boolean;
+  tracking?: Omit<WhatsAppLeadTrackingParams, 'copied'>;
+  appendUtm?: boolean;
 }
 
 export function WhatsAppAction({
@@ -21,14 +29,25 @@ export function WhatsAppAction({
   variant = 'primary',
   fullWidth = false,
   compactCopy = false,
+  tracking,
+  appendUtm = true,
 }: WhatsAppActionProps) {
   const [copied, setCopied] = useState(false);
 
+  const enrichedMessage = appendAttributionToMessage(
+    message,
+    readStoredAttribution(),
+    appendUtm,
+  );
+
   const handleCopy = async () => {
-    const ok = await copyOrderText(message);
+    const ok = await copyOrderText(enrichedMessage);
     if (ok) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
+    }
+    if (tracking) {
+      trackWhatsAppLead({ ...tracking, copied: true });
     }
   };
 
@@ -39,10 +58,15 @@ export function WhatsAppAction({
       }`}
     >
       <a
-        href={buildWhatsAppUrl(phone, message)}
+        href={buildWhatsAppUrl(phone, enrichedMessage)}
         target="_blank"
         rel="noopener noreferrer"
         className={`btn btn-${variant}`}
+        onClick={() => {
+          if (tracking) {
+            trackWhatsAppLead({ ...tracking, copied: false });
+          }
+        }}
       >
         <span className="wa-dot" aria-hidden="true" />
         <span>{label}</span>

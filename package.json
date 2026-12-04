@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "npx --yes tsx --test src/lib/labEngine.test.ts",
+    "test": "npx --yes tsx --test src/lib/labEngine.test.ts src/utils/marketingTracking.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {

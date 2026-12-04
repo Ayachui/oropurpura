@@ -21,8 +21,19 @@ import {
   resolveLotImageUrl,
 } from './utils/lotCategories';
 import {
+  appendAttributionToMessage,
+  captureAttributionFromUrl,
+  initMarketingPixels,
+  readStoredAttribution,
+  trackLotSelect,
+  trackPageView,
+  trackViewStorefront,
+  trackWhatsAppLead,
+} from './utils/marketingTracking';
+import {
   buildB2BWhatsAppMessage,
   buildGeneralWhatsAppMessage,
+  buildWaitlistWhatsAppMessage,
   buildWhatsAppUrl,
   formatBlockPrice,
   resolveLotPricePerGram,
@@ -326,6 +337,9 @@ export function App() {
       void pullFromCloud();
     }
     if (anchorId && nextPage === 'home') {
+      if (typeof window !== 'undefined') {
+        window.history.replaceState({}, '', `/#${anchorId}`);
+      }
       window.setTimeout(() => {
         document.getElementById(anchorId)?.scrollIntoView({ behavior: 'smooth' });
       }, 40);
@@ -340,6 +354,44 @@ export function App() {
     0,
   );
 
+  useEffect(() => {
+    captureAttributionFromUrl();
+    if (page === 'home' && typeof window !== 'undefined' && window.location.hash) {
+      const hashId = window.location.hash.replace(/^#/, '').trim();
+      if (hashId) {
+        window.setTimeout(() => {
+          document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth' });
+        }, 60);
+      }
+    }
+  }, [page]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+
+    const robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (robotsMeta) {
+      robotsMeta.content = page === 'admin' ? 'noindex, nofollow' : 'index, follow';
+    }
+
+    const canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonicalLink) {
+      canonicalLink.href =
+        page === 'storefront'
+          ? 'https://oropurpura.incatrailfoods.com/bloques'
+          : page === 'trace'
+            ? `https://oropurpura.incatrailfoods.com${window.location.pathname}`
+            : 'https://oropurpura.incatrailfoods.com/';
+    }
+
+    const isAdminRoute = page === 'admin';
+    initMarketingPixels(inventory.config.marketing, isAdminRoute);
+    trackPageView(window.location.pathname, document.title, isAdminRoute);
+    if (page === 'storefront') {
+      trackViewStorefront(activeLots.length, totalAvailableBlocks);
+    }
+  }, [page, inventory.config.marketing, activeLots.length, totalAvailableBlocks]);
+
   const b2bDiscount = inventory.config.b2bDiscountPercent ?? 40;
   const generalWaMessage = buildGeneralWhatsAppMessage(
     lang,
@@ -351,16 +403,32 @@ export function App() {
     inventory.config.b2bMinKgPerMonth,
     inventory.config.whatsappTemplates,
   );
+  const appendUtmEnabled = inventory.config.marketing?.appendUtmToWhatsApp !== false;
+  const trackedGeneralWaMessage = appendAttributionToMessage(
+    generalWaMessage,
+    readStoredAttribution(),
+    appendUtmEnabled,
+  );
+  const waitlistGeneralMessage = buildWaitlistWhatsAppMessage({ lang });
+  const trackedWaitlistGeneralMessage = appendAttributionToMessage(
+    waitlistGeneralMessage,
+    readStoredAttribution(),
+    appendUtmEnabled,
+  );
 
   const handleAnchorClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
     anchorId: string,
   ) => {
+    e.preventDefault();
     if (page !== 'home') {
-      e.preventDefault();
       navigateTo('home', anchorId);
     } else {
       setMobileMenuOpen(false);
+      if (typeof window !== 'undefined') {
+        window.history.replaceState({}, '', `/#${anchorId}`);
+      }
+      document.getElementById(anchorId)?.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -382,23 +450,26 @@ export function App() {
           />
 
           <nav className="header-nav" aria-label="Primary">
-            <a href="#diferencia" onClick={(e) => handleAnchorClick(e, 'diferencia')}>
+            <a href="/#diferencia" onClick={(e) => handleAnchorClick(e, 'diferencia')}>
               {t.nav.difference}
             </a>
-            <a href="#cosechas" onClick={(e) => handleAnchorClick(e, 'cosechas')}>
+            <a href="/#cosechas" onClick={(e) => handleAnchorClick(e, 'cosechas')}>
               {t.nav.blocks}
             </a>
-            <a href="#beneficios" onClick={(e) => handleAnchorClick(e, 'beneficios')}>
+            <a href="/#beneficios" onClick={(e) => handleAnchorClick(e, 'beneficios')}>
               {t.nav.benefits}
             </a>
-            <a href="#como-usar" onClick={(e) => handleAnchorClick(e, 'como-usar')}>
+            <a href="/#como-usar" onClick={(e) => handleAnchorClick(e, 'como-usar')}>
               {t.nav.howToUse}
             </a>
-            <a href="#origen" onClick={(e) => handleAnchorClick(e, 'origen')}>
+            <a href="/#origen" onClick={(e) => handleAnchorClick(e, 'origen')}>
               {t.nav.origin}
             </a>
+            <a href="/#faq" onClick={(e) => handleAnchorClick(e, 'faq')}>
+              {t.nav.faq}
+            </a>
             <a
-              href="#b2b"
+              href="/#b2b"
               className="nav-b2b-pill"
               onClick={(e) => handleAnchorClick(e, 'b2b')}
             >
@@ -451,10 +522,13 @@ export function App() {
             )}
 
             <a
-              href={buildWhatsAppUrl(inventory.config.whatsappPhone, generalWaMessage)}
+              href={buildWhatsAppUrl(inventory.config.whatsappPhone, trackedGeneralWaMessage)}
               target="_blank"
               rel="noopener noreferrer"
               className="header-wa-outline"
+              onClick={() =>
+                trackWhatsAppLead({ kind: 'general', source: 'header_wa_btn' })
+              }
             >
               <span className="wa-dot" aria-hidden="true" />
               <span>{t.nav.whatsappDirect}</span>
@@ -488,23 +562,26 @@ export function App() {
             <a href="/bloques" className="mobile-shop-link" onClick={(e) => openStorefront(e)}>
               {t.nav.buyCta} — {t.nav.blocks} ({totalAvailableBlocks}) →
             </a>
-            <a href="#diferencia" onClick={(e) => handleAnchorClick(e, 'diferencia')}>
+            <a href="/#diferencia" onClick={(e) => handleAnchorClick(e, 'diferencia')}>
               {t.nav.difference}
             </a>
-            <a href="#cosechas" onClick={(e) => handleAnchorClick(e, 'cosechas')}>
+            <a href="/#cosechas" onClick={(e) => handleAnchorClick(e, 'cosechas')}>
               {t.nav.blocks}
             </a>
-            <a href="#beneficios" onClick={(e) => handleAnchorClick(e, 'beneficios')}>
+            <a href="/#beneficios" onClick={(e) => handleAnchorClick(e, 'beneficios')}>
               {t.nav.benefits}
             </a>
-            <a href="#como-usar" onClick={(e) => handleAnchorClick(e, 'como-usar')}>
+            <a href="/#como-usar" onClick={(e) => handleAnchorClick(e, 'como-usar')}>
               {t.nav.howToUse}
             </a>
-            <a href="#origen" onClick={(e) => handleAnchorClick(e, 'origen')}>
+            <a href="/#origen" onClick={(e) => handleAnchorClick(e, 'origen')}>
               {t.nav.origin}
             </a>
+            <a href="/#faq" onClick={(e) => handleAnchorClick(e, 'faq')}>
+              {t.nav.faq}
+            </a>
             <a
-              href="#b2b"
+              href="/#b2b"
               className="mobile-b2b-link"
               onClick={(e) => handleAnchorClick(e, 'b2b')}
             >
@@ -517,6 +594,8 @@ export function App() {
                 message={generalWaMessage}
                 copyLabel={t.common.copyText}
                 copiedLabel={t.common.copied}
+                appendUtm={appendUtmEnabled}
+                tracking={{ kind: 'general', source: 'mobile_drawer' }}
                 fullWidth
               />
             </div>
@@ -593,14 +672,36 @@ export function App() {
                   </ul>
 
                   <div className="hero-cta-row">
+                    {totalAvailableBlocks > 0 ? (
+                      <a
+                        href="/bloques"
+                        className="btn btn-primary btn-lg"
+                        onClick={(e) => openStorefront(e)}
+                      >
+                        {t.hero.ctaPrimary}
+                      </a>
+                    ) : (
+                      <a
+                        href={buildWhatsAppUrl(
+                          inventory.config.whatsappPhone,
+                          trackedWaitlistGeneralMessage,
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-primary btn-lg"
+                        onClick={() =>
+                          trackWhatsAppLead({ kind: 'waitlist', source: 'hero_waitlist' })
+                        }
+                      >
+                        <span className="wa-dot" aria-hidden="true" />
+                        <span>{t.waitlist.ctaLabel}</span>
+                      </a>
+                    )}
                     <a
-                      href="/bloques"
-                      className="btn btn-primary btn-lg"
-                      onClick={(e) => openStorefront(e)}
+                      href="/#diferencia"
+                      className="btn btn-secondary btn-lg"
+                      onClick={(e) => handleAnchorClick(e, 'diferencia')}
                     >
-                      {t.hero.ctaPrimary}
-                    </a>
-                    <a href="#diferencia" className="btn btn-secondary btn-lg">
                       {t.hero.ctaSecondary}
                     </a>
                   </div>
@@ -739,7 +840,10 @@ export function App() {
                           <a
                             href="/bloques"
                             className="home-lot-media"
-                            onClick={(e) => openStorefront(e, lot.lotId)}
+                            onClick={(e) => {
+                              trackLotSelect(lot.lotId, lot.title[lang], lotPricePerKg);
+                              openStorefront(e, lot.lotId);
+                            }}
                             aria-label={`${lot.title[lang]} — ${t.homeLots.chooseLotBtn}`}
                           >
                             <img
@@ -797,15 +901,46 @@ export function App() {
                                 </span>
                               </div>
 
-                              <a
-                                href="/bloques"
-                                className="btn btn-primary home-lot-cta"
-                                onClick={(e) => openStorefront(e, lot.lotId)}
-                              >
-                                {availBlocks.length > 0
-                                  ? t.homeLots.chooseLotBtn
-                                  : t.homeLots.soldOutBtn}
-                              </a>
+                              {availBlocks.length > 0 ? (
+                                <a
+                                  href="/bloques"
+                                  className="btn btn-primary home-lot-cta"
+                                  onClick={(e) => {
+                                    trackLotSelect(lot.lotId, lot.title[lang], lotPricePerKg);
+                                    openStorefront(e, lot.lotId);
+                                  }}
+                                >
+                                  {t.homeLots.chooseLotBtn}
+                                </a>
+                              ) : (
+                                <a
+                                  href={buildWhatsAppUrl(
+                                    inventory.config.whatsappPhone,
+                                    appendAttributionToMessage(
+                                      buildWaitlistWhatsAppMessage({
+                                        lang,
+                                        lotId: lot.lotId,
+                                        lotTitle: lot.title[lang],
+                                      }),
+                                      readStoredAttribution(),
+                                      appendUtmEnabled,
+                                    ),
+                                  )}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="btn btn-secondary home-lot-cta"
+                                  onClick={() =>
+                                    trackWhatsAppLead({
+                                      kind: 'waitlist',
+                                      source: 'home_lot_soldout',
+                                      lotId: lot.lotId,
+                                    })
+                                  }
+                                >
+                                  <span className="wa-dot" aria-hidden="true" />
+                                  <span>{t.waitlist.shortCardBtn}</span>
+                                </a>
+                              )}
                             </div>
                           </div>
                         </article>
@@ -1074,6 +1209,8 @@ export function App() {
                         copyLabel={t.common.copyText}
                         copiedLabel={t.common.copied}
                         variant="dark"
+                        appendUtm={appendUtmEnabled}
+                        tracking={{ kind: 'b2b', source: 'b2b_section' }}
                         fullWidth
                       />
                     </div>
@@ -1082,7 +1219,32 @@ export function App() {
               </div>
             </section>
 
-            {/* SCREEN 8: Logistics, Payments & Final Closing Buy Invitation */}
+            {/* SCREEN 8: Frequently Asked Questions */}
+            <section id="faq" className="section section-alabaster">
+              <div className="container">
+                <div className="section-header">
+                  <p className="eyebrow">{t.faq.eyebrow}</p>
+                  <h2 className="editorial-h2">{t.faq.title}</h2>
+                  <p className="section-subtitle">{t.faq.subtitle}</p>
+                </div>
+
+                <div className="faq-list">
+                  {t.faq.items.map((item, idx) => (
+                    <details key={item.id} className="faq-item" open={idx === 0}>
+                      <summary className="faq-question">
+                        <span>{item.q}</span>
+                        <span className="faq-toggle-icon mono" aria-hidden="true">
+                          +
+                        </span>
+                      </summary>
+                      <div className="faq-answer">{item.a}</div>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* SCREEN 9: Logistics, Payments & Final Closing Buy Invitation */}
             <section className="section section-porcelain section-closing">
               <div className="container">
                 <div className="logistics-grid">
@@ -1121,25 +1283,57 @@ export function App() {
 
                 <div className="closing-buy-band">
                   <div className="closing-buy-copy">
-                    <p className="eyebrow">{t.homeCtas.closingEyebrow}</p>
-                    <h2 className="editorial-h2 closing-buy-title">{t.homeCtas.closingTitle}</h2>
+                    <p className="eyebrow">
+                      {totalAvailableBlocks > 0 ? t.homeCtas.closingEyebrow : t.waitlist.eyebrow}
+                    </p>
+                    <h2 className="editorial-h2 closing-buy-title">
+                      {totalAvailableBlocks > 0
+                        ? t.homeCtas.closingTitle
+                        : t.waitlist.soldOutTitle}
+                    </h2>
                     <p className="closing-buy-sub">
-                      {t.homeCtas.closingSub(totalAvailableBlocks)}
+                      {totalAvailableBlocks > 0
+                        ? t.homeCtas.closingSub(totalAvailableBlocks)
+                        : t.waitlist.soldOutBody}
                     </p>
                   </div>
                   <div className="closing-buy-actions">
+                    {totalAvailableBlocks > 0 ? (
+                      <a
+                        href="/bloques"
+                        className="btn btn-primary btn-lg"
+                        onClick={(e) => openStorefront(e)}
+                      >
+                        {t.homeCtas.closingBtn}
+                      </a>
+                    ) : (
+                      <a
+                        href={buildWhatsAppUrl(
+                          inventory.config.whatsappPhone,
+                          trackedWaitlistGeneralMessage,
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-primary btn-lg"
+                        onClick={() =>
+                          trackWhatsAppLead({ kind: 'waitlist', source: 'closing_waitlist' })
+                        }
+                      >
+                        <span className="wa-dot" aria-hidden="true" />
+                        <span>{t.waitlist.ctaLabel}</span>
+                      </a>
+                    )}
                     <a
-                      href="/bloques"
-                      className="btn btn-primary btn-lg"
-                      onClick={(e) => openStorefront(e)}
-                    >
-                      {t.homeCtas.closingBtn}
-                    </a>
-                    <a
-                      href={buildWhatsAppUrl(inventory.config.whatsappPhone, generalWaMessage)}
+                      href={buildWhatsAppUrl(
+                        inventory.config.whatsappPhone,
+                        trackedGeneralWaMessage,
+                      )}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn btn-secondary btn-lg"
+                      onClick={() =>
+                        trackWhatsAppLead({ kind: 'general', source: 'closing_band' })
+                      }
                     >
                       <span className="wa-dot" aria-hidden="true" />
                       <span>{t.homeCtas.closingWaBtn}</span>
@@ -1192,10 +1386,17 @@ export function App() {
               <a href="/bloques" onClick={(e) => openStorefront(e)}>
                 {t.nav.buyCta} ({totalAvailableBlocks})
               </a>
+              <a href="/#faq" onClick={(e) => handleAnchorClick(e, 'faq')}>
+                {t.nav.faq}
+              </a>
               <a
-                href={buildWhatsAppUrl(inventory.config.whatsappPhone, generalWaMessage)}
+                href={buildWhatsAppUrl(
+                  inventory.config.whatsappPhone,
+                  trackedGeneralWaMessage,
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackWhatsAppLead({ kind: 'general', source: 'footer' })}
               >
                 WhatsApp Business
               </a>

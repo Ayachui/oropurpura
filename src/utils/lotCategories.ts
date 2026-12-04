@@ -238,10 +238,21 @@ export function extractIngredientHighlights(
 
   const distinctive: string[] = [];
   for (const part of rawParts) {
-    const clean = part.replace(/^\d+\s*%\s*/i, '').trim();
+    const clean = part
+      .replace(/^\d+\s*%\s*/i, '')
+      .replace(/[.,;:]+$/g, '')
+      .trim();
     if (!clean || clean.length < 2) continue;
     if (GENERIC_BASE_INGREDIENT_PATTERNS.some((re) => re.test(clean))) continue;
-    const label = capitalizeFirst(clean.length > 26 ? `${clean.slice(0, 24).trim()}…` : clean);
+
+    let truncated = clean;
+    if (clean.length > 32) {
+      const slice = clean.slice(0, 31).trim();
+      const lastSpace = slice.lastIndexOf(' ');
+      const cut = lastSpace >= 16 ? slice.slice(0, lastSpace).trim() : slice;
+      truncated = `${cut}…`;
+    }
+    const label = capitalizeFirst(truncated);
     if (!distinctive.some((existing) => existing.toLowerCase() === label.toLowerCase())) {
       distinctive.push(label);
     }
