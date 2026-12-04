@@ -6,10 +6,23 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://oropurpura.incatrailfoods.com/" />
+    <link rel="alternate" hreflang="es-EC" href="https://oropurpura.incatrailfoods.com/" />
+    <link rel="alternate" hreflang="en" href="https://oropurpura.incatrailfoods.com/" />
+    <link rel="alternate" hreflang="x-default" href="https://oropurpura.incatrailfoods.com/" />
+    <link
+      rel="preload"
+      as="image"
+      href="/images/helio-v2/hero-oro-purpura-full.jpg"
+      fetchpriority="high"
+    />
     <title>ORO PÚRPURA — Origen 5300: No es chocolate. Es cacao vivo.</title>
     <meta
       name="description"
       content="Pasta viva de cacao púrpura ancestral de Zamora-Chinchipe sin fermentar ni tostar, elaborada exclusivamente con grano pelado. Bloques únicos por peso real ($100/kg). Envíos Servientrega a todo el Ecuador."
+    />
+    <meta
+      name="keywords"
+      content="cacao púrpura vivo, pasta de cacao sin fermentar, cacao sin tostar Ecuador, cacao ceremonial Zamora Chinchipe, teobromina cacao vivo, comprar cacao puro Quito Guayaquil Cuenca, ORO PÚRPURA, living purple cacao Ecuador"
     />
     <meta property="og:site_name" content="ORO PÚRPURA" />
     <meta property="og:locale" content="es_EC" />
@@ -51,14 +64,29 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "WebSite",
+            "@id": "https://oropurpura.incatrailfoods.com/#website",
+            "name": "ORO PÚRPURA — Origen 5300",
+            "url": "https://oropurpura.incatrailfoods.com/",
+            "inLanguage": ["es", "en"]
+          },
+          {
             "@type": "Organization",
+            "@id": "https://oropurpura.incatrailfoods.com/#organization",
             "name": "ORO PÚRPURA — The Inca Trail Foods / Cacao Zamora",
             "url": "https://oropurpura.incatrailfoods.com/",
             "logo": "https://oropurpura.incatrailfoods.com/oro-purpura-logo-white-square.png",
+            "parentOrganization": {
+              "@type": "Organization",
+              "name": "The Inca Trail Foods",
+              "url": "https://incatrailfoods.com/"
+            },
             "sameAs": [
+              "https://incatrailfoods.com/",
+              "https://www.tzunki.com/",
               "https://tiktok.com/@ayachui.ec",
               "https://facebook.com/eugenio.ec",
-              "https://incatrailfoods.com",
+              "https://www.youtube.com/@hermanosdelabuelo",
               "https://wa.me/593982873007"
             ]
           },
@@ -79,6 +107,17 @@
               "availability": "https://schema.org/InStock",
               "url": "https://oropurpura.incatrailfoods.com/bloques"
             }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Inicio",
+                "item": "https://oropurpura.incatrailfoods.com/"
+              }
+            ]
           },
           {
             "@type": "FAQPage",
@@ -144,6 +183,23 @@
     />
   </head>
   <body>
+    <noscript>
+      <main style="max-width:780px;margin:40px auto;padding:24px;font-family:sans-serif;line-height:1.6;">
+        <h1>ORO PÚRPURA — No es chocolate. Es cacao púrpura vivo.</h1>
+        <p>
+          Pasta pura de cacao ancestral Nacional de Zamora-Chinchipe, Ecuador (0% fermentación, 0% tueste, grano 100% pelado sin cascarilla). Bloques artesanales únicos por peso real ($100/kg) ricos en antocianinas, polifenoles y teobromina natural.
+        </p>
+        <p>
+          Envíos en 24–48 h por Servientrega a Quito, Guayaquil, Cuenca y todo el Ecuador. Pagos directos con Deuna!, transferencia bancaria o PayPhone.
+        </p>
+        <p>
+          <a href="/bloques">Ver bloques disponibles</a> ·
+          <a href="https://wa.me/593982873007">Reservar por WhatsApp</a> ·
+          <a href="https://incatrailfoods.com/">The Inca Trail Foods</a> ·
+          <a href="https://www.tzunki.com/">Familia Tzunki</a>
+        </p>
+      </main>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -369,28 +369,71 @@ export function App() {
   useEffect(() => {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
 
-    const robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
-    if (robotsMeta) {
-      robotsMeta.content = page === 'admin' ? 'noindex, nofollow' : 'index, follow';
-    }
+    const isAdminRoute = page === 'admin';
+    const canonicalUrl =
+      page === 'storefront'
+        ? 'https://oropurpura.incatrailfoods.com/bloques'
+        : page === 'trace'
+          ? `https://oropurpura.incatrailfoods.com${window.location.pathname}`
+          : page === 'admin'
+            ? 'https://oropurpura.incatrailfoods.com/admin'
+            : 'https://oropurpura.incatrailfoods.com/';
+
+    const pageTitle =
+      page === 'storefront'
+        ? `${t.showcase.title} — ORO PÚRPURA`
+        : page === 'admin'
+          ? 'Admin Producción — ORO PÚRPURA'
+          : page === 'trace'
+            ? 'Trazabilidad de Lotes — ORO PÚRPURA'
+            : t.meta.title;
+
+    const pageDescription =
+      page === 'storefront'
+        ? lang === 'es'
+          ? 'Explora y reserva bloques artesanales únicos de cacao púrpura vivo de Zamora-Chinchipe por peso real exacto ($100/kg+). Envíos en 24–48 h por Servientrega a todo el Ecuador.'
+          : 'Browse and reserve unique actual-weight blocks of unfermented living purple cacao from Zamora-Chinchipe, Ecuador.'
+        : page === 'trace'
+          ? lang === 'es'
+            ? 'Pasaporte público de origen en Zamora-Chinchipe, productores Shuar, fecha de cosecha, estabilización FMAD y trazabilidad verificable en Base L2.'
+            : 'Public origin passport from Zamora-Chinchipe, Shuar harvest provenance, FMAD stabilization, and Base L2 blockchain traceability.'
+          : page === 'admin'
+            ? 'Oficina privada de gestión de inventario, lotes y etiquetas ORO PÚRPURA.'
+            : lang === 'es'
+              ? 'Pasta viva de cacao púrpura ancestral de Zamora-Chinchipe sin fermentar ni tostar, elaborada exclusivamente con grano pelado. Bloques únicos por peso real ($100/kg). Envíos Servientrega a todo el Ecuador.'
+              : 'Pure unfermented, unroasted heirloom purple cacao paste from Zamora-Chinchipe, Ecuador. Actual-weight artisan blocks with Servientrega nationwide shipping.';
+
+    document.title = pageTitle;
+
+    const setMetaContent = (selector: string, content: string) => {
+      const el = document.querySelector<HTMLMetaElement>(selector);
+      if (el) el.content = content;
+    };
+
+    setMetaContent('meta[name="robots"]', isAdminRoute ? 'noindex, nofollow' : 'index, follow');
+    setMetaContent('meta[name="description"]', pageDescription);
+    setMetaContent('meta[property="og:title"]', pageTitle);
+    setMetaContent('meta[property="og:description"]', pageDescription);
+    setMetaContent('meta[property="og:url"]', canonicalUrl);
+    setMetaContent('meta[name="twitter:title"]', pageTitle);
+    setMetaContent('meta[name="twitter:description"]', pageDescription);
 
     const canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonicalLink) {
-      canonicalLink.href =
-        page === 'storefront'
-          ? 'https://oropurpura.incatrailfoods.com/bloques'
-          : page === 'trace'
-            ? `https://oropurpura.incatrailfoods.com${window.location.pathname}`
-            : 'https://oropurpura.incatrailfoods.com/';
+      canonicalLink.href = canonicalUrl;
+    }
+    if (!isAdminRoute) {
+      document.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]').forEach((link) => {
+        link.href = canonicalUrl;
+      });
     }
 
-    const isAdminRoute = page === 'admin';
     initMarketingPixels(inventory.config.marketing, isAdminRoute);
-    trackPageView(window.location.pathname, document.title, isAdminRoute);
+    trackPageView(window.location.pathname, pageTitle, isAdminRoute);
     if (page === 'storefront') {
       trackViewStorefront(activeLots.length, totalAvailableBlocks);
     }
-  }, [page, inventory.config.marketing, activeLots.length, totalAvailableBlocks]);
+  }, [page, lang, t.meta.title, t.showcase.title, inventory.config.marketing, activeLots.length, totalAvailableBlocks]);
 
   const b2bDiscount = inventory.config.b2bDiscountPercent ?? 40;
   const generalWaMessage = buildGeneralWhatsAppMessage(
@@ -651,6 +694,10 @@ export function App() {
                     src="/images/helio-v2/hero-oro-purpura-full.jpg"
                     alt={t.hero.visualAlt}
                     className="hero-stage-img"
+                    width={900}
+                    height={1200}
+                    fetchPriority="high"
+                    decoding="async"
                   />
                   <figcaption className="hero-stage-caption mono">
                     {t.hero.visualBadge}
@@ -730,7 +777,10 @@ export function App() {
                         src="/images/helio-v2/glassy-fracture.jpg"
                         alt={t.difference.photoAlt}
                         className="editorial-photo"
+                        width={1200}
+                        height={896}
                         loading="lazy"
+                        decoding="async"
                       />
                     </div>
                     <div className="photo-legend-bar mono" aria-hidden="true">
@@ -966,7 +1016,10 @@ export function App() {
                           src="/images/helio-v2/bg-diferencia.jpg"
                           alt={t.benefits.photoAlt}
                           className="editorial-photo"
+                          width={1376}
+                          height={768}
                           loading="lazy"
+                          decoding="async"
                         />
                       </div>
                       <figcaption className="editorial-caption">
@@ -1004,7 +1057,10 @@ export function App() {
                         src="/images/helio-v2/ritual-chunks-cup.jpg"
                         alt={t.howToUse.photoAlt}
                         className="editorial-photo"
+                        width={1200}
+                        height={896}
                         loading="lazy"
+                        decoding="async"
                       />
                     </div>
                     <figcaption className="editorial-caption">
@@ -1080,7 +1136,10 @@ export function App() {
                         src="/images/helio-v2/zamora-origin.jpg"
                         alt={t.origin.terroirCaption}
                         className="editorial-photo"
+                        width={1376}
+                        height={768}
                         loading="lazy"
+                        decoding="async"
                       />
                     </div>
                     <figcaption className="editorial-caption editorial-caption-split">
@@ -1097,7 +1156,10 @@ export function App() {
                         src="/images/helio-v2/apothecary-packaging.jpg"
                         alt={t.origin.packagingCaption}
                         className="editorial-photo"
+                        width={1200}
+                        height={896}
                         loading="lazy"
+                        decoding="async"
                       />
                     </div>
                     <figcaption className="editorial-caption editorial-caption-split">
@@ -1117,7 +1179,7 @@ export function App() {
                     <div className="tznk-box">
                       <span className="tznk-box-badge mono">{t.origin.tznkBadge}</span>
                       <a
-                        href="https://www.incatrailfoods.com/products"
+                        href="https://incatrailfoods.com/products"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="tznk-link mono"
@@ -1406,11 +1468,14 @@ export function App() {
               <a href="https://tiktok.com/@ayachui.ec" target="_blank" rel="noopener noreferrer">
                 TikTok (@ayachui.ec)
               </a>
-              <a href="https://incatrailfoods.com" target="_blank" rel="noopener noreferrer">
+              <a href="https://incatrailfoods.com/" target="_blank" rel="noopener noreferrer">
                 incatrailfoods.com
               </a>
-              <a href="https://www.incatrailfoods.com/products" target="_blank" rel="noopener noreferrer">
+              <a href="https://incatrailfoods.com/products" target="_blank" rel="noopener noreferrer">
                 Trazabilidad Inca Trail
+              </a>
+              <a href="https://www.tzunki.com/" target="_blank" rel="noopener noreferrer">
+                Familia Tzunki
               </a>
               <a
                 href="/admin"

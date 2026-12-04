@@ -1,0 +1,181 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const SITE_URL = 'https://oropurpura.incatrailfoods.com';
+const DIST_DIR = path.resolve(process.cwd(), 'dist');
+const INDEX_HTML_PATH = path.join(DIST_DIR, 'index.html');
+
+function escapeHtmlAttr(val) {
+  return val
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function replaceTag(html, regex, replacement) {
+  if (!regex.test(html)) {
+    throw new Error(`Pattern not found in dist/index.html: ${regex}`);
+  }
+  return html.replace(regex, () => replacement);
+}
+
+function buildRouteHtml(baseHtml, route) {
+  let out = baseHtml;
+  const canonicalUrl = `${SITE_URL}${route.path}`;
+
+  out = replaceTag(out, /<title>[\s\S]*?<\/title>/, `<title>${route.title}</title>`);
+  out = replaceTag(
+    out,
+    /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/,
+    `<meta name="robots" content="${route.robots}" />`,
+  );
+  out = replaceTag(
+    out,
+    /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/,
+    `<link rel="canonical" href="${canonicalUrl}" />`,
+  );
+  out = out.replace(
+    /<link\s+rel="alternate"\s+hreflang="[^"]*"\s+href="[^"]*"\s*\/?>/g,
+    (tag) =>
+      route.noHreflang
+        ? ''
+        : tag.replace(/href="[^"]*"/, () => `href="${canonicalUrl}"`),
+  );
+  out = replaceTag(
+    out,
+    /<meta\s+name="description"[\s\S]*?\/>/,
+    `<meta name="description" content="${escapeHtmlAttr(route.description)}" />`,
+  );
+  out = replaceTag(
+    out,
+    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/,
+    `<meta property="og:title" content="${escapeHtmlAttr(route.title)}" />`,
+  );
+  out = replaceTag(
+    out,
+    /<meta\s+property="og:description"[\s\S]*?\/>/,
+    `<meta property="og:description" content="${escapeHtmlAttr(route.description)}" />`,
+  );
+  out = replaceTag(
+    out,
+    /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/,
+    `<meta property="og:url" content="${canonicalUrl}" />`,
+  );
+  out = replaceTag(
+    out,
+    /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/,
+    `<meta name="twitter:title" content="${escapeHtmlAttr(route.title)}" />`,
+  );
+  out = replaceTag(
+    out,
+    /<meta\s+name="twitter:description"[\s\S]*?\/>/,
+    `<meta name="twitter:description" content="${escapeHtmlAttr(route.description)}" />`,
+  );
+  out = replaceTag(
+    out,
+    /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/,
+    `<script type="application/ld+json">${JSON.stringify(route.jsonLd)}</script>`,
+  );
+
+  return out;
+}
+
+function main() {
+  if (!fs.existsSync(INDEX_HTML_PATH)) {
+    throw new Error(`dist/index.html missing at ${INDEX_HTML_PATH}`);
+  }
+  const baseHtml = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
+
+  const routes = [
+    {
+      filename: 'bloques.html',
+      path: '/bloques',
+      title: 'Bloques Disponibles por Peso Real — ORO PÚRPURA',
+      description:
+        'Explora y reserva bloques artesanales únicos de cacao púrpura vivo de Zamora-Chinchipe por peso real exacto ($100/kg+). Envíos en 24–48 h por Servientrega a todo el Ecuador.',
+      robots: 'index, follow',
+      noHreflang: false,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'CollectionPage',
+            name: 'Bloques Disponibles por Peso Real — ORO PÚRPURA',
+            url: `${SITE_URL}/bloques`,
+            description:
+              'Catálogo en vivo de micro-lotes de cacao púrpura ancestral sin fermentar ni tostar en bloques únicos por peso real.',
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE_URL}/` },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Bloques Disponibles',
+                item: `${SITE_URL}/bloques`,
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      filename: 'trace.html',
+      path: '/trace',
+      title: 'Trazabilidad de Lotes en Zamora y Base L2 — ORO PÚRPURA',
+      description:
+        'Pasaporte público de origen en Zamora-Chinchipe, productores Shuar, fecha de cosecha, estabilización FMAD y trazabilidad verificable en Base L2 para cada bloque ORO PÚRPURA.',
+      robots: 'index, follow',
+      noHreflang: false,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebPage',
+            name: 'Trazabilidad de Lotes — ORO PÚRPURA',
+            url: `${SITE_URL}/trace`,
+            description:
+              'Verificación de origen amazónico y registro on-chain de micro-lotes de cacao púrpura vivo.',
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE_URL}/` },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Trazabilidad',
+                item: `${SITE_URL}/trace`,
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      filename: 'admin.html',
+      path: '/admin',
+      title: 'Admin Producción — ORO PÚRPURA',
+      description: 'Oficina privada de gestión de inventario, lotes y etiquetas ORO PÚRPURA.',
+      robots: 'noindex, nofollow',
+      noHreflang: true,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'Admin Producción — ORO PÚRPURA',
+        url: `${SITE_URL}/admin`,
+      },
+    },
+  ];
+
+  for (const route of routes) {
+    const html = buildRouteHtml(baseHtml, route);
+    const outPath = path.join(DIST_DIR, route.filename);
+    fs.writeFileSync(outPath, html, 'utf8');
+    console.log(`Generated static SEO route HTML: ${route.filename}`);
+  }
+}
+
+main();
