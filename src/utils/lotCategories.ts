@@ -56,7 +56,7 @@ export const LOT_CATEGORIES: Record<LotCategoryId, LotCategoryMeta> = {
     softBg: 'linear-gradient(135deg, rgba(91, 33, 182, 0.08) 0%, rgba(124, 58, 237, 0.04) 100%)',
     accent: '#5B21B6',
     textOnGradient: '#FFFFFF',
-    fallbackImage: '/images/helio/lot-napurak-clasico.jpg',
+    fallbackImage: '/images/helio-v2/lot-napurak-clasico.jpg',
   },
   seleccion: {
     id: 'seleccion',
@@ -79,7 +79,7 @@ export const LOT_CATEGORIES: Record<LotCategoryId, LotCategoryMeta> = {
     softBg: 'linear-gradient(135deg, rgba(6, 78, 59, 0.09) 0%, rgba(16, 185, 129, 0.05) 100%)',
     accent: '#0F766E',
     textOnGradient: '#FFFFFF',
-    fallbackImage: '/images/helio/lot-bayanes-seleccion.jpg',
+    fallbackImage: '/images/helio-v2/lot-bayanes-seleccion.jpg',
   },
   reserva: {
     id: 'reserva',
@@ -102,7 +102,7 @@ export const LOT_CATEGORIES: Record<LotCategoryId, LotCategoryMeta> = {
     softBg: 'linear-gradient(135deg, rgba(159, 18, 57, 0.09) 0%, rgba(217, 119, 6, 0.06) 100%)',
     accent: '#9F1239',
     textOnGradient: '#FFFFFF',
-    fallbackImage: '/images/helio/ruby-lavender-elixir.jpg',
+    fallbackImage: '/images/helio-v2/ruby-lavender-elixir.jpg',
   },
   edicion: {
     id: 'edicion',
@@ -125,7 +125,7 @@ export const LOT_CATEGORIES: Record<LotCategoryId, LotCategoryMeta> = {
     softBg: 'linear-gradient(135deg, rgba(30, 27, 75, 0.09) 0%, rgba(202, 138, 4, 0.08) 100%)',
     accent: '#A16207',
     textOnGradient: '#FFFFFF',
-    fallbackImage: '/images/helio/ritual-chunks-cup.jpg',
+    fallbackImage: '/images/helio-v2/ritual-chunks-cup.jpg',
   },
 };
 
@@ -148,19 +148,32 @@ export function resolveLotCategory(
 }
 
 const LEGACY_IMAGE_REMAP: Record<string, string> = {
-  '/hero-oro-purpura-full.jpg': '/images/helio/hero-oro-purpura-full.jpg',
-  '/hero-oro-purpura.jpg': '/images/helio/hero-oro-purpura.jpg',
-  '/images/apothecary-packaging.jpg': '/images/helio/apothecary-packaging.jpg',
-  '/images/bg-b2b.jpg': '/images/helio/bg-b2b.jpg',
-  '/images/bg-beneficios.jpg': '/images/helio/bg-beneficios.jpg',
-  '/images/bg-diferencia.jpg': '/images/helio/bg-diferencia.jpg',
-  '/images/glassy-fracture.jpg': '/images/helio/glassy-fracture.jpg',
-  '/images/knife-shavings-scale.jpg': '/images/helio/knife-shavings-scale.jpg',
-  '/images/lot-bayanes-seleccion.jpg': '/images/helio/lot-bayanes-seleccion.jpg',
-  '/images/lot-napurak-clasico.jpg': '/images/helio/lot-napurak-clasico.jpg',
-  '/images/ritual-chunks-cup.jpg': '/images/helio/ritual-chunks-cup.jpg',
-  '/images/ruby-lavender-elixir.jpg': '/images/helio/ruby-lavender-elixir.jpg',
-  '/images/zamora-origin.jpg': '/images/helio/zamora-origin.jpg',
+  '/hero-oro-purpura-full.jpg': '/images/helio-v2/hero-oro-purpura-full.jpg',
+  '/hero-oro-purpura.jpg': '/images/helio-v2/hero-oro-purpura.jpg',
+  '/images/apothecary-packaging.jpg': '/images/helio-v2/apothecary-packaging.jpg',
+  '/images/bg-b2b.jpg': '/images/helio-v2/bg-b2b.jpg',
+  '/images/bg-beneficios.jpg': '/images/helio-v2/bg-beneficios.jpg',
+  '/images/bg-diferencia.jpg': '/images/helio-v2/bg-diferencia.jpg',
+  '/images/glassy-fracture.jpg': '/images/helio-v2/glassy-fracture.jpg',
+  '/images/knife-shavings-scale.jpg': '/images/helio-v2/knife-shavings-scale.jpg',
+  '/images/lot-bayanes-seleccion.jpg': '/images/helio-v2/lot-bayanes-seleccion.jpg',
+  '/images/lot-napurak-clasico.jpg': '/images/helio-v2/lot-napurak-clasico.jpg',
+  '/images/ritual-chunks-cup.jpg': '/images/helio-v2/ritual-chunks-cup.jpg',
+  '/images/ruby-lavender-elixir.jpg': '/images/helio-v2/ruby-lavender-elixir.jpg',
+  '/images/zamora-origin.jpg': '/images/helio-v2/zamora-origin.jpg',
+  '/images/helio/hero-oro-purpura-full.jpg': '/images/helio-v2/hero-oro-purpura-full.jpg',
+  '/images/helio/hero-oro-purpura.jpg': '/images/helio-v2/hero-oro-purpura.jpg',
+  '/images/helio/apothecary-packaging.jpg': '/images/helio-v2/apothecary-packaging.jpg',
+  '/images/helio/bg-b2b.jpg': '/images/helio-v2/bg-b2b.jpg',
+  '/images/helio/bg-beneficios.jpg': '/images/helio-v2/bg-beneficios.jpg',
+  '/images/helio/bg-diferencia.jpg': '/images/helio-v2/bg-diferencia.jpg',
+  '/images/helio/glassy-fracture.jpg': '/images/helio-v2/glassy-fracture.jpg',
+  '/images/helio/knife-shavings-scale.jpg': '/images/helio-v2/knife-shavings-scale.jpg',
+  '/images/helio/lot-bayanes-seleccion.jpg': '/images/helio-v2/lot-bayanes-seleccion.jpg',
+  '/images/helio/lot-napurak-clasico.jpg': '/images/helio-v2/lot-napurak-clasico.jpg',
+  '/images/helio/ritual-chunks-cup.jpg': '/images/helio-v2/ritual-chunks-cup.jpg',
+  '/images/helio/ruby-lavender-elixir.jpg': '/images/helio-v2/ruby-lavender-elixir.jpg',
+  '/images/helio/zamora-origin.jpg': '/images/helio-v2/zamora-origin.jpg',
 };
 
 export function resolveLotImageUrl(
@@ -175,13 +188,6 @@ export function resolveLotImageUrl(
   if (rawUrl) {
     if (rawUrl in LEGACY_IMAGE_REMAP) {
       return LEGACY_IMAGE_REMAP[rawUrl];
-    }
-    const isPreHelioGeneratedLotUrl =
-      rawUrl.includes('storage.googleapis.com') &&
-      rawUrl.includes('/oropurpura/lots/') &&
-      !lot.imagePromptSummary?.startsWith('equatorial-helio-realism');
-    if (isPreHelioGeneratedLotUrl) {
-      return categoryFallback;
     }
     return rawUrl;
   }

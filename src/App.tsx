@@ -11,6 +11,7 @@ import type { InventoryData, Lang } from './types/inventory';
 import {
   fetchCloudInventory,
   saveCloudInventory,
+  type CloudInventorySaveResult,
   type CloudSyncState,
 } from './utils/inventoryCloud';
 import { fetchInventoryOverride } from './utils/inventorySync';
@@ -89,7 +90,15 @@ export function App() {
   const [cloudSyncState, setCloudSyncState] = useState<CloudSyncState>('loading');
   const [cloudSyncError, setCloudSyncError] = useState<string | null>(null);
   const [cloudUpdatedAt, setCloudUpdatedAt] = useState<string | null>(null);
-  const isSavingToCloudRef = useRef(false);
+  const inventoryRef = useRef<InventoryData>(inventory);
+  useEffect(() => {
+    inventoryRef.current = inventory;
+  }, [inventory]);
+  const mutationVersionRef = useRef(0);
+  const inFlightSavesRef = useRef(0);
+  const saveQueueRef = useRef<Promise<CloudInventorySaveResult>>(
+    Promise.resolve({ ok: true }),
+  );
   const [storefrontInitialLotId, setStorefrontInitialLotId] = useState<string | null>(null);
   const [traceParams, setTraceParams] = useState<{ lote: string | null; bloque: string | null }>(
     extractTraceParams,
@@ -107,17 +116,31 @@ export function App() {
   }, []);
 
   const pullFromCloud = useCallback(async (signal?: AbortSignal) => {
-    if (isSavingToCloudRef.current) return;
+    if (inFlightSavesRef.current > 0) return;
+    const startVersion = mutationVersionRef.current;
     const cloudRes = await fetchCloudInventory(signal);
-    if (signal?.aborted) return;
+    if (
+      signal?.aborted ||
+      inFlightSavesRef.current > 0 ||
+      mutationVersionRef.current !== startVersion
+    ) {
+      return;
+    }
 
     if (cloudRes.ok && cloudRes.inventory) {
       let resolved = cloudRes.inventory;
       const sheetRes = await fetchInventoryOverride(resolved, signal);
-      if (signal?.aborted) return;
+      if (
+        signal?.aborted ||
+        inFlightSavesRef.current > 0 ||
+        mutationVersionRef.current !== startVersion
+      ) {
+        return;
+      }
       if (sheetRes.syncedFromSheets) {
         resolved = sheetRes.data;
       }
+      inventoryRef.current = resolved;
       setInventory(resolved);
       writeLocalInventoryCache(resolved);
       setCloudSyncState('synced');
@@ -130,7 +153,13 @@ export function App() {
       setCloudSyncState('empty');
       setCloudSyncError(null);
       const sheetRes = await fetchInventoryOverride(loadInitialInventory(), signal);
-      if (!signal?.aborted && sheetRes.syncedFromSheets) {
+      if (
+        !signal?.aborted &&
+        inFlightSavesRef.current === 0 &&
+        mutationVersionRef.current === startVersion &&
+        sheetRes.syncedFromSheets
+      ) {
+        inventoryRef.current = sheetRes.data;
         setInventory(sheetRes.data);
       }
       return;
@@ -139,7 +168,13 @@ export function App() {
     setCloudSyncState('error');
     setCloudSyncError(cloudRes.error ?? 'Error de conexión con la nube');
     const sheetRes = await fetchInventoryOverride(loadInitialInventory(), signal);
-    if (!signal?.aborted && sheetRes.syncedFromSheets) {
+    if (
+      !signal?.aborted &&
+      inFlightSavesRef.current === 0 &&
+      mutationVersionRef.current === startVersion &&
+      sheetRes.syncedFromSheets
+    ) {
+      inventoryRef.current = sheetRes.data;
       setInventory(sheetRes.data);
     }
   }, []);
@@ -153,25 +188,51 @@ export function App() {
         void pullFromCloud();
       }
     };
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        void pullFromCloud();
+      }
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== ADMIN_STORAGE_KEY || !e.newValue) return;
+      try {
+        const parsed = JSON.parse(e.newValue) as InventoryData;
+        if (parsed && Array.isArray(parsed.lots) && parsed.config) {
+          mutationVersionRef.current += 1;
+          inventoryRef.current = parsed;
+          setInventory(parsed);
+        }
+      } catch {
+        // ignore malformed storage updates
+      }
+    };
     window.addEventListener('focus', onVisibilityOrFocus);
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('storage', onStorage);
     document.addEventListener('visibilitychange', onVisibilityOrFocus);
 
     return () => {
       controller.abort();
       window.removeEventListener('focus', onVisibilityOrFocus);
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('storage', onStorage);
       document.removeEventListener('visibilitychange', onVisibilityOrFocus);
     };
   }, [pullFromCloud]);
 
   useEffect(() => {
     const onPopState = () => {
-      setPage(detectInitialPage());
+      const nextPage = detectInitialPage();
+      setPage(nextPage);
       setTraceParams(extractTraceParams());
+      if (nextPage === 'home' || nextPage === 'storefront') {
+        void pullFromCloud();
+      }
       window.scrollTo({ top: 0 });
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, []);
+  }, [pullFromCloud]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -186,40 +247,66 @@ export function App() {
     }
   }, [lang, page, t.meta.title, t.showcase.title]);
 
-  const pushToCloud = useCallback(async (next: InventoryData) => {
-    isSavingToCloudRef.current = true;
-    setCloudSyncState('saving');
-    setCloudSyncError(null);
-    try {
-      const res = await saveCloudInventory(next);
-      if (res.ok) {
-        setCloudSyncState('synced');
-        setCloudSyncError(null);
-        setCloudUpdatedAt(res.updatedAt ?? new Date().toISOString());
-      } else {
-        setCloudSyncState('error');
-        setCloudSyncError(res.error ?? 'No se pudo guardar en la nube');
-      }
-    } finally {
-      isSavingToCloudRef.current = false;
-    }
-  }, []);
+  const enqueueCloudSave = useCallback(
+    (next: InventoryData): Promise<CloudInventorySaveResult> => {
+      const queuedSave = saveQueueRef.current
+        .catch(() => ({ ok: false }) as CloudInventorySaveResult)
+        .then(async () => {
+          inFlightSavesRef.current += 1;
+          setCloudSyncState('saving');
+          setCloudSyncError(null);
+          try {
+            const res = await saveCloudInventory(next);
+            if (res.ok) {
+              setCloudSyncState('synced');
+              setCloudSyncError(null);
+              setCloudUpdatedAt(res.updatedAt ?? new Date().toISOString());
+            } else {
+              setCloudSyncState('error');
+              setCloudSyncError(res.error ?? 'No se pudo guardar en la nube');
+            }
+            return res;
+          } finally {
+            inFlightSavesRef.current = Math.max(0, inFlightSavesRef.current - 1);
+          }
+        });
+      saveQueueRef.current = queuedSave;
+      return queuedSave;
+    },
+    [],
+  );
 
-  const handleSaveInventory = (next: InventoryData) => {
-    setInventory(next);
-    writeLocalInventoryCache(next);
-    void pushToCloud(next);
-  };
+  const pushToCloud = useCallback(
+    (next?: InventoryData) => enqueueCloudSave(next ?? inventoryRef.current),
+    [enqueueCloudSave],
+  );
 
-  const handleResetInventory = () => {
+  const handleSaveInventory = useCallback(
+    (nextOrUpdater: InventoryData | ((prev: InventoryData) => InventoryData)) => {
+      const next =
+        typeof nextOrUpdater === 'function'
+          ? nextOrUpdater(inventoryRef.current)
+          : nextOrUpdater;
+      mutationVersionRef.current += 1;
+      inventoryRef.current = next;
+      setInventory(next);
+      writeLocalInventoryCache(next);
+      return enqueueCloudSave(next);
+    },
+    [enqueueCloudSave],
+  );
+
+  const handleResetInventory = useCallback(() => {
     try {
       window.localStorage.removeItem(ADMIN_STORAGE_KEY);
     } catch {
       // ignore
     }
+    mutationVersionRef.current += 1;
+    inventoryRef.current = INITIAL_INVENTORY;
     setInventory(INITIAL_INVENTORY);
-    void pushToCloud(INITIAL_INVENTORY);
-  };
+    return enqueueCloudSave(INITIAL_INVENTORY);
+  }, [enqueueCloudSave]);
 
   const navigateTo = (nextPage: PageView, anchorId?: string) => {
     setPage(nextPage);
@@ -234,6 +321,9 @@ export function App() {
             : '/';
     if (typeof window !== 'undefined' && window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
+    }
+    if (nextPage === 'home' || nextPage === 'storefront') {
+      void pullFromCloud();
     }
     if (anchorId && nextPage === 'home') {
       window.setTimeout(() => {
@@ -447,7 +537,7 @@ export function App() {
             cloudSyncState={cloudSyncState}
             cloudSyncError={cloudSyncError}
             cloudUpdatedAt={cloudUpdatedAt}
-            onPushToCloud={() => void pushToCloud(inventory)}
+            onPushToCloud={() => void pushToCloud()}
             onPullFromCloud={() => void pullFromCloud()}
             onSaveInventory={handleSaveInventory}
             onResetToDefault={handleResetInventory}
@@ -479,7 +569,7 @@ export function App() {
               <div className="container hero-stage-grid">
                 <figure className="hero-stage-media">
                   <img
-                    src="/images/helio/hero-oro-purpura-full.jpg"
+                    src="/images/helio-v2/hero-oro-purpura-full.jpg"
                     alt={t.hero.visualAlt}
                     className="hero-stage-img"
                   />
@@ -536,7 +626,7 @@ export function App() {
                   <figure className="editorial-figure diff-media-sticky">
                     <div className="editorial-photo-wrap">
                       <img
-                        src="/images/helio/glassy-fracture.jpg"
+                        src="/images/helio-v2/glassy-fracture.jpg"
                         alt={t.difference.photoAlt}
                         className="editorial-photo"
                         loading="lazy"
@@ -653,6 +743,7 @@ export function App() {
                             aria-label={`${lot.title[lang]} — ${t.homeLots.chooseLotBtn}`}
                           >
                             <img
+                              key={`${lot.lotId}-${imageUrl}`}
                               src={imageUrl}
                               alt={lot.title[lang]}
                               className="home-lot-img"
@@ -737,7 +828,7 @@ export function App() {
                     <figure className="editorial-figure benefits-photo-figure">
                       <div className="editorial-photo-wrap editorial-photo-landscape">
                         <img
-                          src="/images/helio/bg-diferencia.jpg"
+                          src="/images/helio-v2/bg-diferencia.jpg"
                           alt={t.benefits.photoAlt}
                           className="editorial-photo"
                           loading="lazy"
@@ -775,7 +866,7 @@ export function App() {
                   <figure className="editorial-figure ritual-photo-figure">
                     <div className="editorial-photo-wrap">
                       <img
-                        src="/images/helio/ritual-chunks-cup.jpg"
+                        src="/images/helio-v2/ritual-chunks-cup.jpg"
                         alt={t.howToUse.photoAlt}
                         className="editorial-photo"
                         loading="lazy"
@@ -851,7 +942,7 @@ export function App() {
                   <figure className="editorial-figure">
                     <div className="editorial-photo-wrap editorial-photo-diptych-wide">
                       <img
-                        src="/images/helio/zamora-origin.jpg"
+                        src="/images/helio-v2/zamora-origin.jpg"
                         alt={t.origin.terroirCaption}
                         className="editorial-photo"
                         loading="lazy"
@@ -868,7 +959,7 @@ export function App() {
                   <figure className="editorial-figure">
                     <div className="editorial-photo-wrap editorial-photo-diptych-side">
                       <img
-                        src="/images/helio/apothecary-packaging.jpg"
+                        src="/images/helio-v2/apothecary-packaging.jpg"
                         alt={t.origin.packagingCaption}
                         className="editorial-photo"
                         loading="lazy"

@@ -2387,31 +2387,31 @@ h3 {
 .section-bg-diferencia {
   background-image:
     linear-gradient(180deg, rgba(244, 242, 247, 0.88) 0%, rgba(244, 242, 247, 0.8) 50%, rgba(244, 242, 247, 0.9) 100%),
-    url('/images/helio/bg-diferencia.jpg');
+    url('/images/helio-v2/bg-diferencia.jpg');
 }
 
 .section-bg-beneficios {
   background-image:
     linear-gradient(180deg, rgba(244, 242, 247, 0.88) 0%, rgba(244, 242, 247, 0.82) 50%, rgba(244, 242, 247, 0.9) 100%),
-    url('/images/helio/bg-beneficios.jpg');
+    url('/images/helio-v2/bg-beneficios.jpg');
 }
 
 .section-bg-origen {
   background-image:
     linear-gradient(180deg, rgba(244, 242, 247, 0.84) 0%, rgba(244, 242, 247, 0.76) 50%, rgba(244, 242, 247, 0.88) 100%),
-    url('/images/helio/zamora-origin.jpg');
+    url('/images/helio-v2/zamora-origin.jpg');
 }
 
 .section-bg-b2b {
   background-image:
     linear-gradient(90deg, rgba(18, 16, 22, 0.86) 0%, rgba(18, 16, 22, 0.72) 55%, rgba(18, 16, 22, 0.84) 100%),
-    url('/images/helio/bg-b2b.jpg');
+    url('/images/helio-v2/bg-b2b.jpg');
 }
 
 .section-bg-envios {
   background-image:
     linear-gradient(180deg, rgba(244, 242, 247, 0.88) 0%, rgba(244, 242, 247, 0.82) 50%, rgba(244, 242, 247, 0.9) 100%),
-    url('/images/helio/apothecary-packaging.jpg');
+    url('/images/helio-v2/apothecary-packaging.jpg');
 }
 
 /* =========================================================

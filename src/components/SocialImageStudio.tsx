@@ -14,7 +14,7 @@ import { copyOrderText, resolveLotPricePerKg } from '../utils/whatsapp';
 interface SocialImageStudioProps {
   lots: InventoryLot[];
   config: InventoryConfig;
-  onApplyToLot: (lotId: string, imageUrl: string, promptSummary?: string) => void;
+  onApplyToLot: (lotId: string, imageUrl: string, promptSummary?: string) => Promise<boolean> | void;
   onSendToDailyStatus: (pillar: StatusPillar, imageUrl: string) => void;
 }
 
@@ -67,6 +67,7 @@ export function SocialImageStudio({
   );
   const [customAngle, setCustomAngle] = useState<string>('');
   const [busy, setBusy] = useState<boolean>(false);
+  const [applyingLot, setApplyingLot] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [notice, setNotice] = useState<string>('');
   const [generatedUrl, setGeneratedUrl] = useState<string>('');
@@ -163,7 +164,8 @@ export function SocialImageStudio({
           <p className="office-marketing-desc" style={{ marginTop: '6px', marginBottom: 0 }}>
             Usa el estilo calibrado <strong>Equatorial Helio-Realism</strong> (porcelana mineral
             fría <code>#F4F2F7</code>, piedra andina clara, cáusticas violeta-malva en borosilicato,
-            pasta ciruela-carbón densa y cero rosa brillante ni madera rústica).
+            pasta violeta-ciruela pura (sin tonos marrones) y nibs 100% púrpuras sin cascarilla ni
+            impurezas).
           </p>
         </div>
         <button
@@ -397,12 +399,34 @@ export function SocialImageStudio({
                 <button
                   type="button"
                   className="btn-regen-img mono"
-                  onClick={() => {
-                    onApplyToLot(selectedLot.lotId, generatedUrl, generatedSummary);
-                    flashNotice(`✓ Foto aplicada a ${selectedLot.lotId}.`);
+                  disabled={applyingLot || busy}
+                  onClick={async () => {
+                    if (applyingLot) return;
+                    setApplyingLot(true);
+                    setErrorMsg('');
+                    try {
+                      const saved = await onApplyToLot(
+                        selectedLot.lotId,
+                        generatedUrl,
+                        generatedSummary,
+                      );
+                      if (saved === false) {
+                        setErrorMsg(
+                          `La foto se aplicó localmente a ${selectedLot.lotId}, pero no se pudo confirmar la sincronización con la nube. Revisa la conexión e intenta de nuevo.`,
+                        );
+                      } else {
+                        flashNotice(
+                          `✓ Foto aplicada y sincronizada en la nube para ${selectedLot.lotId}.`,
+                        );
+                      }
+                    } finally {
+                      setApplyingLot(false);
+                    }
                   }}
                 >
-                  ✓ Aplicar como foto de {selectedLot.lotId}
+                  {applyingLot
+                    ? `Guardando ${selectedLot.lotId}...`
+                    : `✓ Aplicar como foto de ${selectedLot.lotId}`}
                 </button>
               )}
             </div>

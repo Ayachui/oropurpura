@@ -40,7 +40,7 @@ import {
 import { downloadBlockLabelPng } from '../utils/labelPng';
 import { downloadLotWhatsAppPng } from '../utils/lotSummaryPng';
 import { linkLabRecipeToLotApi } from '../utils/labApi';
-import type { CloudSyncState } from '../utils/inventoryCloud';
+import type { CloudInventorySaveResult, CloudSyncState } from '../utils/inventoryCloud';
 import type { RecipeToLotPayload } from '../types/lab';
 import type { EquatorialTemplateMode } from '../utils/equatorialHelioPrompts';
 import type { StatusPillar } from '../utils/dailyStatusPng';
@@ -58,7 +58,9 @@ interface AdminViewProps {
   cloudUpdatedAt?: string | null;
   onPushToCloud?: () => void;
   onPullFromCloud?: () => void;
-  onSaveInventory: (next: InventoryData) => void;
+  onSaveInventory: (
+    nextOrUpdater: InventoryData | ((prev: InventoryData) => InventoryData),
+  ) => Promise<CloudInventorySaveResult> | void;
   onResetToDefault: () => void;
   onBackToHome: () => void;
   onGoToShop: () => void;
@@ -240,9 +242,9 @@ export function AdminView({
     productionCostUsd: number | undefined,
     costNotes?: string,
   ) => {
-    onSaveInventory({
-      ...inventory,
-      lots: inventory.lots.map((lot) => {
+    onSaveInventory((prev) => ({
+      ...prev,
+      lots: prev.lots.map((lot) => {
         if (lot.lotId !== lotId) return lot;
         return {
           ...lot,
@@ -250,7 +252,7 @@ export function AdminView({
           costNotes: costNotes !== undefined ? costNotes.trim() || undefined : lot.costNotes,
         };
       }),
-    });
+    }));
   };
 
   const handleCommitInlineStockCost = (lot: InventoryLot) => {
@@ -477,21 +479,29 @@ export function AdminView({
       });
 
       if (res.ok && res.imageUrl) {
-        onSaveInventory({
-          ...inventory,
-          lots: inventory.lots.map((item) =>
+        const nextUrl = res.imageUrl;
+        const nextSummary =
+          res.promptSummary || `equatorial-helio-realism · ${cat.id} · ${lot.lotId}`;
+        const saveRes = await onSaveInventory((prev) => ({
+          ...prev,
+          lots: prev.lots.map((item) =>
             item.lotId === lot.lotId
               ? {
                   ...item,
-                  imageUrl: res.imageUrl,
-                  imagePromptSummary:
-                    res.promptSummary || `equatorial-helio-realism · ${cat.id} · ${lot.lotId}`,
+                  imageUrl: nextUrl,
+                  imagePromptSummary: nextSummary,
                 }
               : item,
           ),
-        });
-        setFeedbackMsg(`✓ Imagen IA actualizada para ${lot.lotId}.`);
-        window.setTimeout(() => setFeedbackMsg(''), 4500);
+        }));
+        if (saveRes && !saveRes.ok) {
+          setFeedbackMsg(
+            `⚠️ Imagen IA generada para ${lot.lotId}, pero falló al sincronizar en la nube: ${saveRes.error || 'Error de red'}.`,
+          );
+        } else {
+          setFeedbackMsg(`✓ Imagen IA actualizada y guardada en la nube para ${lot.lotId}.`);
+        }
+        window.setTimeout(() => setFeedbackMsg(''), 5500);
       } else {
         setImageGenError(`${lot.lotId}: ${res.error || 'Error al generar imagen'}`);
       }
@@ -599,10 +609,10 @@ export function AdminView({
       blocks: newBlocks,
     };
 
-    onSaveInventory({
-      ...inventory,
-      lots: [newLot, ...inventory.lots],
-    });
+    await onSaveInventory((prev) => ({
+      ...prev,
+      lots: [newLot, ...prev.lots],
+    }));
 
     let labLinkNote = '';
     if (labTransferPayload?.sourceRecipeId) {
@@ -633,34 +643,32 @@ export function AdminView({
   };
 
   const handleToggleBlockStatus = (lotId: string, blockId: string) => {
-    const updatedLots = inventory.lots.map((lot) => {
-      if (lot.lotId !== lotId) return lot;
-      return {
-        ...lot,
-        blocks: lot.blocks.map((b) =>
-          b.blockId === blockId
-            ? {
-                ...b,
-                status: (b.status === 'disponible' ? 'vendido' : 'disponible') as
-                  | 'disponible'
-                  | 'vendido',
-              }
-            : b,
-        ),
-      };
-    });
-
-    onSaveInventory({
-      ...inventory,
-      lots: updatedLots,
-    });
+    onSaveInventory((prev) => ({
+      ...prev,
+      lots: prev.lots.map((lot) => {
+        if (lot.lotId !== lotId) return lot;
+        return {
+          ...lot,
+          blocks: lot.blocks.map((b) =>
+            b.blockId === blockId
+              ? {
+                  ...b,
+                  status: (b.status === 'disponible' ? 'vendido' : 'disponible') as
+                    | 'disponible'
+                    | 'vendido',
+                }
+              : b,
+          ),
+        };
+      }),
+    }));
   };
 
   const handleDeleteLot = (lotId: string) => {
-    onSaveInventory({
-      ...inventory,
-      lots: inventory.lots.filter((l) => l.lotId !== lotId),
-    });
+    onSaveInventory((prev) => ({
+      ...prev,
+      lots: prev.lots.filter((l) => l.lotId !== lotId),
+    }));
   };
 
   const handleExportJson = () => {
@@ -1128,6 +1136,7 @@ export function AdminView({
                       <div className="admin-lot-header">
                         <div className="admin-lot-title-wrap">
                           <img
+                            key={`${lot.lotId}-${lotImg}`}
                             src={lotImg}
                             alt={lot.title.es}
                             className="admin-lot-mini-thumb"
@@ -1372,10 +1381,10 @@ export function AdminView({
             <SocialImageStudio
               lots={inventory.lots}
               config={inventory.config}
-              onApplyToLot={(lotId, imageUrl, promptSummary) => {
-                onSaveInventory({
-                  ...inventory,
-                  lots: inventory.lots.map((item) =>
+              onApplyToLot={async (lotId, imageUrl, promptSummary) => {
+                const saveRes = await onSaveInventory((prev) => ({
+                  ...prev,
+                  lots: prev.lots.map((item) =>
                     item.lotId === lotId
                       ? {
                           ...item,
@@ -1384,7 +1393,8 @@ export function AdminView({
                         }
                       : item,
                   ),
-                });
+                }));
+                return saveRes ? saveRes.ok : true;
               }}
               onSendToDailyStatus={(pillar, imageUrl) => {
                 setDailyStatusCustomImages((prev) => ({ ...prev, [pillar]: imageUrl }));
@@ -1427,6 +1437,7 @@ export function AdminView({
                     <article key={lot.lotId} className="office-wa-lot-card">
                       <div className="office-wa-lot-top">
                         <img
+                          key={`${lot.lotId}-${lotImg}`}
                           src={lotImg}
                           alt={lot.title.es}
                           className="office-wa-lot-thumb"
@@ -2133,16 +2144,16 @@ export function AdminView({
             {/* Site Commercial Variables Form */}
             <form
               className="admin-card"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 const parsedGram = Number.parseFloat(pricePerGram);
                 const parsedDiscount = Number.parseFloat(b2bDiscount);
                 const parsedMin = Number.parseFloat(b2bMinKg);
 
-                onSaveInventory({
-                  ...inventory,
+                const saveRes = await onSaveInventory((prev) => ({
+                  ...prev,
                   config: {
-                    ...inventory.config,
+                    ...prev.config,
                     whatsappPhone: whatsappPhone.replace(/[^\d]/g, '') || '593982873007',
                     pricePerGramUsd:
                       Number.isFinite(parsedGram) && parsedGram > 0 ? parsedGram : 0.1,
@@ -2152,14 +2163,14 @@ export function AdminView({
                       Number.isFinite(parsedMin) && parsedMin > 0 ? parsedMin : 3,
                     googleSheetsCsvUrl: sheetsUrl.trim(),
                     whatsappTemplates: {
-                      ...inventory.config.whatsappTemplates,
+                      ...prev.config.whatsappTemplates,
                       blockEs: tplBlockEs,
                       blockEn: tplBlockEn,
                       b2bEs: tplB2bEs,
                       generalEs: tplGeneralEs,
                     },
                     logistics: {
-                      ...inventory.config.logistics,
+                      ...prev.config.logistics,
                       shippingTitleEs,
                       shippingBodyEs,
                       paymentsTitleEs,
@@ -2167,9 +2178,15 @@ export function AdminView({
                       paymentsSummaryEn,
                     },
                   },
-                });
-                setSettingsSavedMsg('✓ Variables guardadas y aplicadas en vivo.');
-                window.setTimeout(() => setSettingsSavedMsg(''), 4000);
+                }));
+                if (saveRes && !saveRes.ok) {
+                  setSettingsSavedMsg(
+                    `⚠️ Guardado localmente, pero falló la sincronización en la nube: ${saveRes.error || 'Error de red'}.`,
+                  );
+                } else {
+                  setSettingsSavedMsg('✓ Variables guardadas y sincronizadas en la nube.');
+                }
+                window.setTimeout(() => setSettingsSavedMsg(''), 4500);
               }}
             >
               <div className="admin-card-head">

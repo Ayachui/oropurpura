@@ -571,7 +571,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
           : 'Next harvest in preparation · Reserve via WhatsApp',
       visualBadge: 'REAL CUT • UNFERMENTED • ZAMORA, ECUADOR',
       visualAlt:
-        'Borosilicate glass of steaming dusty plum-purple cacao drink casting violet-mauve caustics across cold mineral porcelain beside dense hand-broken plum-charcoal cacao chunks, crushed nibs, lemon verbena leaves, and a vanilla blossom.',
+        'Borosilicate glass of steaming dusty plum-purple cacao drink casting violet-mauve caustics across cold mineral porcelain beside dense hand-broken deep violet-plum cacao chunks, pure hull-free purple cacao nibs, lemon verbena leaves, and a vanilla blossom.',
     },
     difference: {
       eyebrow: 'THE CORE CONTRAST • 5 CLEAR DIFFERENCES',
@@ -639,7 +639,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       lead:
         'With polyphenols and native theobromine preserved intact, a daily cup works as a clean vascular and cognitive tonic.',
       photoAlt:
-        'Split raw purple cacao bean, dense hand-broken plum-charcoal cacao chunks with cocoa-butter frost, and crushed purple-black nibs on sunlit cold mineral porcelain with violet-mauve caustics.',
+        'Split raw purple cacao bean, dense hand-broken deep violet-plum cacao chunks with cocoa-butter frost, and pure hull-free purple cacao nibs on sunlit cold mineral porcelain with violet-mauve caustics.',
       photoTag: 'PEELED BEAN • 100% PURE',
       photoCaption:
         'Raw split purple cacao: anthocyanins, magnesium, and active polyphenols preserved without fermentation or husk.',

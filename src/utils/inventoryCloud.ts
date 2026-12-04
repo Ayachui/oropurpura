@@ -38,7 +38,9 @@ export async function fetchCloudInventory(
 
   for (const url of INVENTORY_ENDPOINTS) {
     try {
-      const res = await fetch(url, {
+      const sep = url.includes('?') ? '&' : '?';
+      const cacheBustedUrl = `${url}${sep}_t=${Date.now()}`;
+      const res = await fetch(cacheBustedUrl, {
         method: 'GET',
         cache: 'no-store',
         signal,

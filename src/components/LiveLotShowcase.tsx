@@ -207,6 +207,7 @@ export function LiveLotShowcase({
                       <div className="harvest-card-top-row">
                         <div className="harvest-card-thumb-wrap">
                           <img
+                            key={`${lot.lotId}-${imageUrl}`}
                             src={imageUrl}
                             alt={lot.title[lang]}
                             className="harvest-card-thumb"
