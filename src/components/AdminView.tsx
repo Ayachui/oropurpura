@@ -484,7 +484,8 @@ export function AdminView({
               ? {
                   ...item,
                   imageUrl: res.imageUrl,
-                  imagePromptSummary: res.promptSummary || item.imagePromptSummary,
+                  imagePromptSummary:
+                    res.promptSummary || `equatorial-helio-realism · ${cat.id} · ${lot.lotId}`,
                 }
               : item,
           ),
