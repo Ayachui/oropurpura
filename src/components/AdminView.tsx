@@ -35,6 +35,7 @@ import {
 import {
   DEFAULT_WHATSAPP_TEMPLATES,
   formatBlockPrice,
+  resolveActiveWhatsAppPhone,
   resolveLotPricePerKg,
 } from '../utils/whatsapp';
 import { downloadBlockLabelPng } from '../utils/labelPng';
@@ -150,7 +151,9 @@ export function AdminView({
   const [feedbackMsg, setFeedbackMsg] = useState<string>('');
 
   // Settings tab state
-  const [whatsappPhone, setWhatsappPhone] = useState(inventory.config.whatsappPhone);
+  const [whatsappPhone, setWhatsappPhone] = useState(() =>
+    resolveActiveWhatsAppPhone(inventory.config.whatsappPhone),
+  );
   const [pricePerGram, setPricePerGram] = useState(String(inventory.config.pricePerGramUsd));
   const [b2bDiscount, setB2bDiscount] = useState(
     String(inventory.config.b2bDiscountPercent ?? 40),
@@ -2176,7 +2179,7 @@ export function AdminView({
                   ...prev,
                   config: {
                     ...prev.config,
-                    whatsappPhone: whatsappPhone.replace(/[^\d]/g, '') || '593982873007',
+                    whatsappPhone: resolveActiveWhatsAppPhone(whatsappPhone),
                     pricePerGramUsd:
                       Number.isFinite(parsedGram) && parsedGram > 0 ? parsedGram : 0.1,
                     b2bDiscountPercent:
@@ -2237,7 +2240,7 @@ export function AdminView({
                     className="admin-input mono"
                     value={whatsappPhone}
                     onChange={(e) => setWhatsappPhone(e.target.value)}
-                    placeholder="593982873007"
+                    placeholder="593989857135"
                   />
                 </div>
 

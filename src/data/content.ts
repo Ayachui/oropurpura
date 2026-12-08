@@ -130,16 +130,41 @@ export interface SiteContent {
     step1Title: string;
     step1Hint: string;
     tierScaleLabel: string;
+    allCategoriesLabel: string;
+    categoryFilterAria: string;
     selectedBadge: string;
     chooseLotCta: string;
     fromPriceLabel: (price: string) => string;
     compareAllLabel: string;
+    allBlocksCta: (count: number) => string;
+    allBlocksTitle: string;
+    allBlocksSubtitle: (blockCount: number, lotCount: number) => string;
+    lotSortLabel: string;
+    lotSortOptions: {
+      priceAsc: string;
+      priceDesc: string;
+      stockDesc: string;
+      newest: string;
+    };
+    blockSortLabel: string;
+    blockSortOptions: {
+      weightAsc: string;
+      weightDesc: string;
+      priceAsc: string;
+      priceDesc: string;
+    };
+    harvestCountLabel: (count: number) => string;
+    swipeHint: string;
+    detailsToggleShow: string;
+    detailsToggleHide: string;
+    blocksCountHeading: (count: number) => string;
+    soldOutShort: string;
+    viewLotLink: string;
+    exactWeightRateHint: (pricePerKg: number) => string;
     step2Eyebrow: string;
     step2Title: string;
     steps: string[];
     starterBadge: string;
-    filterAvailableOnly: string;
-    filterIncludeSold: string;
     lotStatusBadge: string;
     harvestLabel: string;
     originLabel: string;
@@ -150,10 +175,8 @@ export interface SiteContent {
     logisticsNotice: string;
     blockPrefix: string;
     statusAvailable: string;
-    statusSold: string;
     plusShipping: string;
     reserveCta: string;
-    soldButtonLabel: string;
     servingsFormat: (cups: number) => string;
     availableShort: (count: number) => string;
     noLotsFallback: string;
@@ -458,16 +481,45 @@ export const CONTENT: Record<Lang, SiteContent> = {
       eyebrow: 'TIENDA • CACAO PÚRPURA VIVO',
       title: 'Elige tu Cacao Púrpura',
       subtitle:
-        'Cada cosecha tiene su propia receta, origen y nivel de rareza. Primero elige la cosecha que más te atraiga y luego escoge el peso de tu bloque.',
+        'Micro-lotes únicos de Zamora-Chinchipe cortados a mano. Filtra, ordena y reserva tu bloque disponible directo por WhatsApp.',
       step1Eyebrow: 'PASO 1 · ELIGE LA COSECHA',
       step1Title: '¿Qué cosecha quieres probar?',
       step1Hint:
         'El precio por kilo refleja la rareza del origen y la receta — desde $100/kg en nuestra Cosecha Clásica hasta micro-lotes de colección.',
       tierScaleLabel: 'Guía de categorías por rareza:',
-      selectedBadge: '✓ Seleccionada',
-      chooseLotCta: 'Ver bloques →',
+      allCategoriesLabel: 'Todas',
+      categoryFilterAria: 'Filtrar por categoría de rareza',
+      selectedBadge: '✓ Activa',
+      chooseLotCta: 'Elegir',
       fromPriceLabel: (price) => `desde ${price}`,
       compareAllLabel: 'Ver todas las cosechas',
+      allBlocksCta: (count) => `Todos los bloques (${count})`,
+      allBlocksTitle: 'Todos los bloques disponibles',
+      allBlocksSubtitle: (blockCount, lotCount) =>
+        `${blockCount} ${blockCount === 1 ? 'bloque disponible' : 'bloques disponibles'} en ${lotCount} ${lotCount === 1 ? 'cosecha' : 'cosechas'}`,
+      lotSortLabel: 'Ordenar cosechas',
+      lotSortOptions: {
+        priceAsc: 'Precio $/kg: menor a mayor',
+        priceDesc: 'Precio $/kg: mayor a menor',
+        stockDesc: 'Más disponibles',
+        newest: 'Más recientes',
+      },
+      blockSortLabel: 'Ordenar bloques',
+      blockSortOptions: {
+        weightAsc: 'Menor peso',
+        weightDesc: 'Mayor peso',
+        priceAsc: 'Precio: menor a mayor',
+        priceDesc: 'Precio: mayor a menor',
+      },
+      harvestCountLabel: (count) => (count === 1 ? '1 cosecha' : `${count} cosechas`),
+      swipeHint: 'Desliza →',
+      detailsToggleShow: 'Ficha técnica y trazabilidad',
+      detailsToggleHide: 'Ocultar ficha técnica',
+      blocksCountHeading: (count) =>
+        count === 1 ? '1 bloque disponible' : `${count} bloques disponibles`,
+      soldOutShort: 'Agotado',
+      viewLotLink: 'Ver cosecha →',
+      exactWeightRateHint: (pricePerKg) => `$${pricePerKg}/kg · peso real exacto`,
       step2Eyebrow: 'PASO 2 · ELIGE EL TAMAÑO DE TU BLOQUE',
       step2Title: 'Bloques artesanales de esta cosecha',
       steps: [
@@ -476,8 +528,6 @@ export const CONTENT: Record<Lang, SiteContent> = {
         '3. Reserva por WhatsApp y recibe por Servientrega',
       ],
       starterBadge: 'IDEAL PARA EMPEZAR',
-      filterAvailableOnly: 'Solo disponibles',
-      filterIncludeSold: 'Mostrar vendidos',
       lotStatusBadge: 'MICRO-LOTE ARTESANAL',
       harvestLabel: 'COSECHA',
       originLabel: 'Origen / Comunidad',
@@ -489,10 +539,8 @@ export const CONTENT: Record<Lang, SiteContent> = {
         'Pagas el peso exacto de tu bloque según la tarifa de esta cosecha. El envío por Servientrega se calcula aparte al confirmar tu ciudad en WhatsApp.',
       blockPrefix: 'BLOQUE',
       statusAvailable: 'DISPONIBLE',
-      statusSold: 'VENDIDO',
       plusShipping: '+ envío Servientrega',
       reserveCta: 'Reservar en WhatsApp →',
-      soldButtonLabel: 'Bloque reservado',
       servingsFormat: (cups) => `≈ ${cups} tazas de 20 g`,
       availableShort: (count) => `${count} disp.`,
       noLotsFallback: 'Próxima cosecha en preparación. Escríbenos por WhatsApp para reservar.',
@@ -832,16 +880,45 @@ export const CONTENT: Record<Lang, SiteContent> = {
       eyebrow: 'SHOP • LIVING PURPLE CACAO',
       title: 'Choose Your Purple Cacao',
       subtitle:
-        'Each harvest has its own recipe, origin, and rarity level. First pick the harvest that speaks to you, then choose your hand-weighed block.',
+        'Hand-cut living purple cacao micro-lots from Zamora-Chinchipe. Filter, sort, and reserve your available block directly on WhatsApp.',
       step1Eyebrow: 'STEP 1 · PICK YOUR HARVEST',
       step1Title: 'Which harvest would you like to try?',
       step1Hint:
         'The per-kilo rate reflects origin rarity and recipe — starting at $100/kg for our Classic Harvest up to ultra-rare collector micro-lots.',
       tierScaleLabel: 'Rarity category guide:',
-      selectedBadge: '✓ Selected',
-      chooseLotCta: 'View blocks →',
+      allCategoriesLabel: 'All',
+      categoryFilterAria: 'Filter by rarity category',
+      selectedBadge: '✓ Active',
+      chooseLotCta: 'Select',
       fromPriceLabel: (price) => `from ${price}`,
       compareAllLabel: 'Show all harvests',
+      allBlocksCta: (count) => `All blocks (${count})`,
+      allBlocksTitle: 'All available blocks',
+      allBlocksSubtitle: (blockCount, lotCount) =>
+        `${blockCount} ${blockCount === 1 ? 'available block' : 'available blocks'} across ${lotCount} ${lotCount === 1 ? 'harvest' : 'harvests'}`,
+      lotSortLabel: 'Sort harvests',
+      lotSortOptions: {
+        priceAsc: 'Price $/kg: low to high',
+        priceDesc: 'Price $/kg: high to low',
+        stockDesc: 'Most available',
+        newest: 'Newest harvests',
+      },
+      blockSortLabel: 'Sort blocks',
+      blockSortOptions: {
+        weightAsc: 'Lightest first',
+        weightDesc: 'Heaviest first',
+        priceAsc: 'Price: low to high',
+        priceDesc: 'Price: high to low',
+      },
+      harvestCountLabel: (count) => (count === 1 ? '1 harvest' : `${count} harvests`),
+      swipeHint: 'Swipe →',
+      detailsToggleShow: 'Lot passport & traceability',
+      detailsToggleHide: 'Hide lot details',
+      blocksCountHeading: (count) =>
+        count === 1 ? '1 block available' : `${count} blocks available`,
+      soldOutShort: 'Sold out',
+      viewLotLink: 'View harvest →',
+      exactWeightRateHint: (pricePerKg) => `$${pricePerKg}/kg · exact hand-weighed`,
       step2Eyebrow: 'STEP 2 · PICK YOUR BLOCK WEIGHT',
       step2Title: 'Artisan blocks from this harvest',
       steps: [
@@ -850,8 +927,6 @@ export const CONTENT: Record<Lang, SiteContent> = {
         '3. Reserve via WhatsApp for Servientrega delivery',
       ],
       starterBadge: 'GREAT FIRST BLOCK',
-      filterAvailableOnly: 'Available only',
-      filterIncludeSold: 'Show sold',
       lotStatusBadge: 'ARTISAN MICRO-LOT',
       harvestLabel: 'HARVEST',
       originLabel: 'Origin / Community',
@@ -863,10 +938,8 @@ export const CONTENT: Record<Lang, SiteContent> = {
         'You pay the exact weight of your block at this harvest rate. Servientrega shipping across Ecuador is calculated separately on WhatsApp.',
       blockPrefix: 'BLOCK',
       statusAvailable: 'AVAILABLE',
-      statusSold: 'SOLD',
       plusShipping: '+ Servientrega shipping',
       reserveCta: 'Reserve on WhatsApp →',
-      soldButtonLabel: 'Block reserved',
       servingsFormat: (cups) => `≈ ${cups} cups (20 g)`,
       availableShort: (count) => `${count} avail.`,
       noLotsFallback: 'Next harvest in preparation. Message us on WhatsApp to reserve.',

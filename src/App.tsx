@@ -30,12 +30,14 @@ import {
   trackViewStorefront,
   trackWhatsAppLead,
 } from './utils/marketingTracking';
+import { sortStorefrontLots } from './utils/storefrontSort';
 import {
   buildB2BWhatsAppMessage,
   buildGeneralWhatsAppMessage,
   buildWaitlistWhatsAppMessage,
   buildWhatsAppUrl,
   formatBlockPrice,
+  resolveActiveWhatsAppPhone,
   resolveLotPricePerGram,
   resolveLotPricePerKg,
 } from './utils/whatsapp';
@@ -45,20 +47,34 @@ const ADMIN_STORAGE_KEY = 'oro_purpura_admin_inventory_v2';
 
 type PageView = 'home' | 'storefront' | 'admin' | 'trace';
 
+function normalizeInventoryData(data: InventoryData): InventoryData {
+  const normalizedPhone = resolveActiveWhatsAppPhone(data.config.whatsappPhone);
+  if (normalizedPhone === data.config.whatsappPhone) {
+    return data;
+  }
+  return {
+    ...data,
+    config: {
+      ...data.config,
+      whatsappPhone: normalizedPhone,
+    },
+  };
+}
+
 function loadInitialInventory(): InventoryData {
-  if (typeof window === 'undefined') return INITIAL_INVENTORY;
+  if (typeof window === 'undefined') return normalizeInventoryData(INITIAL_INVENTORY);
   try {
     const saved = window.localStorage.getItem(ADMIN_STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved) as InventoryData;
       if (parsed && Array.isArray(parsed.lots) && parsed.config) {
-        return parsed;
+        return normalizeInventoryData(parsed);
       }
     }
   } catch {
     // Ignore malformed localStorage
   }
-  return INITIAL_INVENTORY;
+  return normalizeInventoryData(INITIAL_INVENTORY);
 }
 
 function writeLocalInventoryCache(next: InventoryData): void {
@@ -139,7 +155,7 @@ export function App() {
     }
 
     if (cloudRes.ok && cloudRes.inventory) {
-      let resolved = cloudRes.inventory;
+      let resolved = normalizeInventoryData(cloudRes.inventory);
       const sheetRes = await fetchInventoryOverride(resolved, signal);
       if (
         signal?.aborted ||
@@ -149,7 +165,7 @@ export function App() {
         return;
       }
       if (sheetRes.syncedFromSheets) {
-        resolved = sheetRes.data;
+        resolved = normalizeInventoryData(sheetRes.data);
       }
       inventoryRef.current = resolved;
       setInventory(resolved);
@@ -170,8 +186,9 @@ export function App() {
         mutationVersionRef.current === startVersion &&
         sheetRes.syncedFromSheets
       ) {
-        inventoryRef.current = sheetRes.data;
-        setInventory(sheetRes.data);
+        const normalized = normalizeInventoryData(sheetRes.data);
+        inventoryRef.current = normalized;
+        setInventory(normalized);
       }
       return;
     }
@@ -185,8 +202,9 @@ export function App() {
       mutationVersionRef.current === startVersion &&
       sheetRes.syncedFromSheets
     ) {
-      inventoryRef.current = sheetRes.data;
-      setInventory(sheetRes.data);
+      const normalized = normalizeInventoryData(sheetRes.data);
+      inventoryRef.current = normalized;
+      setInventory(normalized);
     }
   }, []);
 
@@ -209,9 +227,10 @@ export function App() {
       try {
         const parsed = JSON.parse(e.newValue) as InventoryData;
         if (parsed && Array.isArray(parsed.lots) && parsed.config) {
+          const normalized = normalizeInventoryData(parsed);
           mutationVersionRef.current += 1;
-          inventoryRef.current = parsed;
-          setInventory(parsed);
+          inventoryRef.current = normalized;
+          setInventory(normalized);
         }
       } catch {
         // ignore malformed storage updates
@@ -348,7 +367,11 @@ export function App() {
     }
   };
 
-  const activeLots = inventory.lots.filter((lot) => lot.active);
+  const activeLots = sortStorefrontLots(
+    inventory.lots.filter((lot) => lot.active),
+    inventory.config,
+    'price-asc',
+  );
   const totalAvailableBlocks = activeLots.reduce(
     (sum, lot) => sum + lot.blocks.filter((block) => block.status === 'disponible').length,
     0,

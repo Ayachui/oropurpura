@@ -1,6 +1,16 @@
 import type { InventoryConfig, InventoryLot, Lang, WhatsAppTemplates } from '../types/inventory';
 
-export const DEFAULT_WHATSAPP_PHONE = '593982873007';
+export const DEFAULT_WHATSAPP_PHONE = '593989857135';
+
+const LEGACY_WHATSAPP_PHONES = new Set(['593982873007']);
+
+export function resolveActiveWhatsAppPhone(phone?: string): string {
+  const digits = (phone || '').replace(/[^\d]/g, '');
+  if (!digits || LEGACY_WHATSAPP_PHONES.has(digits)) {
+    return DEFAULT_WHATSAPP_PHONE;
+  }
+  return digits;
+}
 
 export const DEFAULT_WHATSAPP_TEMPLATES: WhatsAppTemplates = {
   blockEs:
@@ -40,7 +50,7 @@ export function formatBlockPrice(weightGrams: number, pricePerGram = 0.1): strin
 }
 
 export function buildWhatsAppUrl(phone: string, message: string): string {
-  const cleanPhone = phone.replace(/[^\d]/g, '') || DEFAULT_WHATSAPP_PHONE;
+  const cleanPhone = resolveActiveWhatsAppPhone(phone);
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 }
 

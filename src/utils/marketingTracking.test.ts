@@ -8,7 +8,12 @@ import {
   sanitizeMetaPixelId,
   sanitizeTikTokPixelId,
 } from './marketingTracking.ts';
-import { buildWaitlistWhatsAppMessage } from './whatsapp.ts';
+import {
+  DEFAULT_WHATSAPP_PHONE,
+  buildWaitlistWhatsAppMessage,
+  buildWhatsAppUrl,
+  resolveActiveWhatsAppPhone,
+} from './whatsapp.ts';
 import { extractIngredientHighlights } from './lotCategories.ts';
 
 describe('marketingTracking & attribution helpers', () => {
@@ -88,5 +93,18 @@ describe('waitlist messages and ingredient chips polish', () => {
     const vanilla = highlights.find((h) => h.toLowerCase().includes('vainilla'));
     assert.ok(vanilla);
     assert.ok(!vanilla.includes('ecuator…'));
+  });
+
+  it('migrates legacy WhatsApp phone numbers to +593989857135 while preserving custom numbers', () => {
+    assert.equal(DEFAULT_WHATSAPP_PHONE, '593989857135');
+    assert.equal(resolveActiveWhatsAppPhone('593982873007'), '593989857135');
+    assert.equal(resolveActiveWhatsAppPhone('+593 98 287 3007'), '593989857135');
+    assert.equal(resolveActiveWhatsAppPhone(''), '593989857135');
+    assert.equal(resolveActiveWhatsAppPhone('+593 98 985 7135'), '593989857135');
+    assert.equal(resolveActiveWhatsAppPhone('593991112222'), '593991112222');
+    assert.equal(
+      buildWhatsAppUrl('593982873007', 'Hola'),
+      'https://wa.me/593989857135?text=Hola',
+    );
   });
 });

@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { SiteContent } from '../data/content';
-import type { InventoryConfig, InventoryLot, Lang } from '../types/inventory';
+import type { InventoryConfig, InventoryLot, Lang, LotCategoryId } from '../types/inventory';
 import {
   LOT_CATEGORIES,
   LOT_CATEGORY_ORDER,
@@ -9,6 +9,17 @@ import {
   resolveLotImageUrl,
 } from '../utils/lotCategories';
 import { trackLotSelect } from '../utils/marketingTracking';
+import {
+  collectAllAvailableBlocks,
+  filterLotsByCategory,
+  getAvailableBlocks,
+  sortLotAvailableBlocks,
+  sortStorefrontLots,
+  type AvailableBlockEntry,
+  type BlockSortMode,
+  type CategoryFilter,
+  type LotSortMode,
+} from '../utils/storefrontSort';
 import {
   buildBlockWhatsAppMessage,
   buildWaitlistWhatsAppMessage,
@@ -41,31 +52,204 @@ export function LiveLotShowcase({
   onBackToHome,
 }: LiveLotShowcaseProps) {
   const activeLots = lots.filter((lot) => lot.active);
-  const [selectedLotId, setSelectedLotId] = useState<string>(
-    () => initialLotId || activeLots[0]?.lotId || 'ALL',
-  );
-  const [onlyAvailable, setOnlyAvailable] = useState(false);
 
-  const effectiveSelectedId =
-    selectedLotId === 'ALL'
-      ? 'ALL'
-      : activeLots.some((lot) => lot.lotId === selectedLotId)
-        ? selectedLotId
-        : (activeLots[0]?.lotId ?? 'ALL');
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('ALL');
+  const [lotSort, setLotSort] = useState<LotSortMode>('price-asc');
+  const [selectedLotId, setSelectedLotId] = useState<string | null>(() => initialLotId || null);
+  const [singleBlockSort, setSingleBlockSort] = useState<'weight-asc' | 'weight-desc'>('weight-asc');
+  const [allBlockSort, setAllBlockSort] = useState<BlockSortMode>('price-asc');
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
-  const visibleLots =
-    effectiveSelectedId === 'ALL'
-      ? activeLots
-      : activeLots.filter((lot) => lot.lotId === effectiveSelectedId);
+  const railRef = useRef<HTMLDivElement | null>(null);
 
   const totalAvailable = activeLots.reduce(
-    (sum, lot) => sum + lot.blocks.filter((b) => b.status === 'disponible').length,
+    (sum, lot) => sum + getAvailableBlocks(lot).length,
     0,
   );
 
-  const activeCategoryIds = new Set(
-    activeLots.map((lot) => resolveLotCategory(lot, config).id),
+  const categoryCounts = new Map<LotCategoryId, number>();
+  for (const lot of activeLots) {
+    const catId = resolveLotCategory(lot, config).id;
+    categoryCounts.set(catId, (categoryCounts.get(catId) ?? 0) + 1);
+  }
+
+  const presentCategories = LOT_CATEGORY_ORDER.filter(
+    (catId) => (categoryCounts.get(catId) ?? 0) > 0,
   );
+
+  const effectiveCategoryFilter: CategoryFilter =
+    categoryFilter !== 'ALL' && !presentCategories.includes(categoryFilter)
+      ? 'ALL'
+      : categoryFilter;
+
+  const sortedActiveLots = sortStorefrontLots(activeLots, config, lotSort);
+  const filteredLots = filterLotsByCategory(sortedActiveLots, config, effectiveCategoryFilter);
+
+  const filteredAvailableCount = filteredLots.reduce(
+    (sum, lot) => sum + getAvailableBlocks(lot).length,
+    0,
+  );
+  const filteredLotsWithStockCount = filteredLots.filter(
+    (lot) => getAvailableBlocks(lot).length > 0,
+  ).length;
+
+  const showCategoryFilter = presentCategories.length > 1;
+  const showLotSort = filteredLots.length > 1;
+  const showAllBlocksBtn = filteredLots.length > 1 && filteredAvailableCount > 0;
+  const showToolbar = showCategoryFilter || showLotSort || showAllBlocksBtn;
+  const showHarvestShelf = activeLots.length > 1;
+
+  const firstAvailableLotId =
+    filteredLots.find((lot) => getAvailableBlocks(lot).length > 0)?.lotId ??
+    filteredLots[0]?.lotId ??
+    'ALL';
+
+  const effectiveSelectedId: string =
+    selectedLotId === 'ALL'
+      ? 'ALL'
+      : selectedLotId && filteredLots.some((lot) => lot.lotId === selectedLotId)
+        ? selectedLotId
+        : firstAvailableLotId;
+
+  const selectedLot =
+    effectiveSelectedId === 'ALL'
+      ? null
+      : (filteredLots.find((lot) => lot.lotId === effectiveSelectedId) ?? null);
+
+  const handleSelectLot = (lot: InventoryLot, tileEl?: HTMLElement | null) => {
+    const pricePerKg = resolveLotPricePerKg(lot, config);
+    setSelectedLotId(lot.lotId);
+    setDetailsOpen(false);
+    trackLotSelect(lot.lotId, lot.title[lang], pricePerKg);
+    if (tileEl) {
+      tileEl.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+    }
+  };
+
+  const handleScrollRail = (direction: -1 | 1) => {
+    railRef.current?.scrollBy({ left: direction * 260, behavior: 'smooth' });
+  };
+
+  const renderBlockCard = (entry: AvailableBlockEntry, showLotHeader: boolean) => {
+    const { lot, block, pricePerKgUsd, pricePerGramUsd, blockPriceUsd, isStarter } = entry;
+    const lotTitle = lot.title[lang];
+    const category = resolveLotCategory(lot, config);
+    const priceFormatted = formatBlockPrice(block.weight_g, pricePerGramUsd);
+    const cupsEstimate = Math.max(1, Math.round(block.weight_g / 20));
+    const waMessage = buildBlockWhatsAppMessage({
+      lang,
+      lotId: lot.lotId,
+      lotTitle,
+      blockId: block.blockId,
+      weight_g: block.weight_g,
+      priceFormatted,
+      templates: config.whatsappTemplates,
+    });
+
+    return (
+      <article
+        key={`${lot.lotId}-${block.blockId}`}
+        className={`block-card block-available ${isStarter ? 'block-starter' : ''}`}
+      >
+        <div
+          className="block-category-accent"
+          style={{ background: category.gradient }}
+          aria-hidden="true"
+        />
+
+        {showLotHeader && (
+          <button
+            type="button"
+            className="block-lot-origin-btn"
+            onClick={() => handleSelectLot(lot)}
+            title={t.showcase.viewLotLink}
+          >
+            <span className="block-lot-origin-left">
+              <span
+                className="cat-filter-dot"
+                style={{ background: category.gradient }}
+                aria-hidden="true"
+              />
+              <span className="block-lot-origin-title">
+                {lot.lotId} · {lotTitle}
+              </span>
+            </span>
+            <span className="block-lot-origin-rate mono">${pricePerKgUsd}/kg</span>
+          </button>
+        )}
+
+        <div className="block-card-top">
+          <span className="block-id mono">
+            {t.showcase.blockPrefix} {block.blockId}
+          </span>
+          <div className="block-top-badges">
+            {isStarter && (
+              <span
+                className="starter-pill mono"
+                style={{
+                  background: category.gradient,
+                  color: category.textOnGradient,
+                }}
+              >
+                {t.showcase.starterBadge}
+              </span>
+            )}
+            <span className="block-status-badge status-available mono">
+              <span className="status-dot-emerald" aria-hidden="true" />
+              {t.showcase.statusAvailable}
+            </span>
+          </div>
+        </div>
+
+        <div className="block-metrics-row">
+          <div className="block-weight-col">
+            <div className="block-weight-figure">
+              <span>{block.weight_g}</span>
+              <span className="block-weight-unit">g</span>
+            </div>
+            <div className="block-servings">{t.showcase.servingsFormat(cupsEstimate)}</div>
+          </div>
+
+          <div className="block-price-col">
+            <div className="block-price mono">
+              {priceFormatted} <span className="block-currency">USD</span>
+            </div>
+            <div className="block-shipping-note mono">{t.showcase.plusShipping}</div>
+          </div>
+        </div>
+
+        <div className="block-card-footer">
+          <WhatsAppAction
+            phone={config.whatsappPhone}
+            label={t.showcase.reserveCta}
+            message={waMessage}
+            copyLabel={t.common.copyText}
+            copiedLabel={t.common.copied}
+            variant="primary"
+            fullWidth
+            compactCopy
+            appendUtm={config.marketing?.appendUtmToWhatsApp !== false}
+            tracking={{
+              kind: 'block',
+              source: 'storefront_block',
+              lotId: lot.lotId,
+              blockId: block.blockId,
+              valueUsd: blockPriceUsd,
+            }}
+          />
+        </div>
+      </article>
+    );
+  };
+
+  const singleLotEntries = selectedLot
+    ? sortLotAvailableBlocks(selectedLot, config, singleBlockSort)
+    : [];
+
+  const allAvailableEntries =
+    effectiveSelectedId === 'ALL'
+      ? collectAllAvailableBlocks(filteredLots, config, allBlockSort)
+      : [];
 
   return (
     <section id="bloques" className="section storefront-page">
@@ -79,210 +263,22 @@ export function LiveLotShowcase({
             {t.common.backToHome}
           </button>
           <span className="storefront-live-pill mono">
-            <span className="status-dot-emerald" aria-hidden="true" />
+            <span
+              className={totalAvailable > 0 ? 'status-dot-emerald' : 'status-dot-muted'}
+              aria-hidden="true"
+            />
             {t.ticker.availablePrefix} {totalAvailable}{' '}
             {totalAvailable === 1 ? t.ticker.blockSingular : t.ticker.blockPlural}
+            {activeLots.length > 0 && ` · ${t.showcase.harvestCountLabel(activeLots.length)}`}
           </span>
         </div>
 
-        {/* Simplified, crystal-clear storefront header */}
-        <div className="showcase-top">
-          <div className="section-header" style={{ marginBottom: 0 }}>
-            <p className="eyebrow">{t.showcase.eyebrow}</p>
-            <h1 className="storefront-h1">{t.showcase.title}</h1>
-            <p className="section-subtitle">{t.showcase.subtitle}</p>
-          </div>
-        </div>
-
-        {/* STEP 1: Visual Harvest & Category Picker */}
-        {activeLots.length > 0 && (
-          <div className="harvest-step-block">
-            <div className="harvest-step-head">
-              <div>
-                <span className="step-eyebrow mono">{t.showcase.step1Eyebrow}</span>
-                <h2 className="step-heading">{t.showcase.step1Title}</h2>
-                <p className="step-hint">{t.showcase.step1Hint}</p>
-              </div>
-              {activeLots.length > 1 && (
-                <button
-                  type="button"
-                  className={`compare-all-btn mono ${effectiveSelectedId === 'ALL' ? 'active' : ''}`}
-                  aria-pressed={effectiveSelectedId === 'ALL'}
-                  onClick={() =>
-                    setSelectedLotId((prev) =>
-                      prev === 'ALL' ? (activeLots[0]?.lotId ?? 'ALL') : 'ALL',
-                    )
-                  }
-                >
-                  {t.showcase.compareAllLabel} ({activeLots.length})
-                </button>
-              )}
-            </div>
-
-            {/* Rarity Tier Scale Guide */}
-            <div className="tier-scale-bar" aria-label={t.showcase.tierScaleLabel}>
-              <span className="tier-scale-label mono">{t.showcase.tierScaleLabel}</span>
-              <div className="tier-scale-items">
-                {LOT_CATEGORY_ORDER.map((catId) => {
-                  const meta = LOT_CATEGORIES[catId];
-                  const isPresent = activeCategoryIds.has(catId);
-                  return (
-                    <span
-                      key={catId}
-                      className={`tier-scale-chip ${isPresent ? 'is-present' : 'is-muted'}`}
-                      title={meta.explainer[lang]}
-                    >
-                      <span
-                        className="tier-scale-dot"
-                        style={{ background: meta.gradient }}
-                        aria-hidden="true"
-                      />
-                      <span className="tier-scale-name">{meta.shortTag[lang]}</span>
-                      <span className="tier-scale-price mono">{meta.priceRangeLabel}</span>
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Interactive Harvest Cards */}
-            <div
-              className="harvest-picker-grid"
-              role="tablist"
-              aria-label={t.showcase.step1Title}
-            >
-              {activeLots.map((lot) => {
-                const category = resolveLotCategory(lot, config);
-                const lotPricePerKg = resolveLotPricePerKg(lot, config);
-                const lotPricePerGram = resolveLotPricePerGram(lot, config);
-                const availBlocks = lot.blocks
-                  .filter((b) => b.status === 'disponible')
-                  .sort((a, b) => a.weight_g - b.weight_g);
-                const minWeight = availBlocks[0]?.weight_g ?? null;
-                const fromPrice =
-                  minWeight !== null ? formatBlockPrice(minWeight, lotPricePerGram) : null;
-                const highlights = extractIngredientHighlights(lot.formula[lang], lang, 4);
-                const imageUrl = resolveLotImageUrl(lot, config);
-                const isSelected =
-                  effectiveSelectedId === lot.lotId || effectiveSelectedId === 'ALL';
-                const isSingleSelected = effectiveSelectedId === lot.lotId;
-
-                return (
-                  <button
-                    key={lot.lotId}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSingleSelected}
-                    className={`harvest-card ${isSelected ? 'is-selected' : ''}`}
-                    style={
-                      isSelected
-                        ? {
-                            borderColor: category.accent,
-                            boxShadow: `0 10px 26px -14px ${category.accent}88`,
-                          }
-                        : undefined
-                    }
-                    onClick={() => {
-                      setSelectedLotId(lot.lotId);
-                      trackLotSelect(lot.lotId, lot.title[lang], lotPricePerKg);
-                    }}
-                  >
-                    {/* Gradient Category Ribbon */}
-                    <div
-                      className="harvest-card-ribbon"
-                      style={{
-                        background: category.gradient,
-                        color: category.textOnGradient,
-                      }}
-                    >
-                      <span className="harvest-ribbon-tier">
-                        <span className="harvest-ribbon-stars" aria-hidden="true">
-                          {category.stars}
-                        </span>
-                        <span>{category.name[lang]}</span>
-                      </span>
-                      <span className="harvest-ribbon-price mono">${lotPricePerKg}/kg</span>
-                    </div>
-
-                    {/* Card Main Content */}
-                    <div
-                      className="harvest-card-body"
-                      style={isSelected ? { background: category.softBg } : undefined}
-                    >
-                      <div className="harvest-card-top-row">
-                        <div className="harvest-card-thumb-wrap">
-                          <img
-                            key={`${lot.lotId}-${imageUrl}`}
-                            src={imageUrl}
-                            alt={lot.title[lang]}
-                            className="harvest-card-thumb"
-                            loading="lazy"
-                          />
-                        </div>
-                        <div className="harvest-card-title-col">
-                          <div className="harvest-card-code-row mono">
-                            <span>{lot.lotId}</span>
-                            <span>·</span>
-                            <span>{lot.altitude}</span>
-                          </div>
-                          <div className="harvest-card-title">{lot.title[lang]}</div>
-                          <div className="harvest-card-origin">{lot.origin[lang]}</div>
-                        </div>
-                      </div>
-
-                      {highlights.length > 0 && (
-                        <div className="harvest-card-tags" aria-label={t.showcase.formulaLabel}>
-                          {highlights.map((item) => (
-                            <span key={item} className="harvest-tag-pill">
-                              {item}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      <div className="harvest-card-footer">
-                        <div className="harvest-card-stock mono">
-                          <span
-                            className={
-                              availBlocks.length > 0
-                                ? 'status-dot-emerald'
-                                : 'status-dot-muted'
-                            }
-                            aria-hidden="true"
-                          />
-                          <span>{t.showcase.availableShort(availBlocks.length)}</span>
-                          {fromPrice && (
-                            <>
-                              <span className="harvest-stock-sep">·</span>
-                              <span className="harvest-from-price">
-                                {t.showcase.fromPriceLabel(fromPrice)}
-                              </span>
-                            </>
-                          )}
-                        </div>
-
-                        <span
-                          className={`harvest-select-pill mono ${isSingleSelected ? 'is-active' : ''}`}
-                          style={
-                            isSingleSelected
-                              ? {
-                                  background: category.gradient,
-                                  color: category.textOnGradient,
-                                  borderColor: 'transparent',
-                                }
-                              : undefined
-                          }
-                        >
-                          {isSingleSelected ? t.showcase.selectedBadge : t.showcase.chooseLotCta}
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        {/* Concise Storefront Header */}
+        <header className="storefront-header">
+          <p className="eyebrow">{t.showcase.eyebrow}</p>
+          <h1 className="storefront-h1">{t.showcase.title}</h1>
+          <p className="storefront-subtitle">{t.showcase.subtitle}</p>
+        </header>
 
         {activeLots.length === 0 ? (
           <div className="waitlist-card">
@@ -304,344 +300,585 @@ export function LiveLotShowcase({
             </div>
           </div>
         ) : (
-          <div className="lots-stack">
-            {visibleLots.map((lot) => {
-              const lotTitle = lot.title[lang];
-              const category = resolveLotCategory(lot, config);
-              const imageUrl = resolveLotImageUrl(lot, config);
-              const lotPricePerKg = resolveLotPricePerKg(lot, config);
-              const lotPricePerGram = resolveLotPricePerGram(lot, config);
-              const highlights = extractIngredientHighlights(lot.formula[lang], lang, 6);
-              const availableBlocks = lot.blocks
-                .filter((b) => b.status === 'disponible')
-                .sort((a, b) => a.weight_g - b.weight_g);
-              const soldBlocks = lot.blocks.filter((b) => b.status === 'vendido');
-              const orderedBlocks = onlyAvailable
-                ? availableBlocks
-                : [...availableBlocks, ...soldBlocks];
-              const starterBlockId = availableBlocks[0]?.blockId ?? null;
-              const inca = lot.incaTrailLot;
+          <>
+            {totalAvailable === 0 && (
+              <div className="waitlist-card" style={{ marginBottom: '22px' }}>
+                <div className="waitlist-copy">
+                  <p className="eyebrow">{t.waitlist.eyebrow}</p>
+                  <h2 className="waitlist-title">{t.waitlist.soldOutTitle}</h2>
+                  <p className="waitlist-body">{t.waitlist.soldOutBody}</p>
+                </div>
+                <div className="waitlist-actions">
+                  <WhatsAppAction
+                    phone={config.whatsappPhone}
+                    label={t.waitlist.ctaLabel}
+                    message={buildWaitlistWhatsAppMessage({ lang })}
+                    copyLabel={t.common.copyText}
+                    copiedLabel={t.common.copied}
+                    appendUtm={config.marketing?.appendUtmToWhatsApp !== false}
+                    tracking={{ kind: 'waitlist', source: 'storefront_all_soldout' }}
+                  />
+                </div>
+              </div>
+            )}
 
-              return (
-                <div key={lot.lotId} className="lot-group">
-                  {/* Selected Lot Hero Visual + Passport */}
-                  <header className="lot-hero-card">
-                    {/* Left / Top: Generated Lot Artwork */}
-                    <div className="lot-hero-media">
-                      <img
-                        key={`${lot.lotId}-${imageUrl}`}
-                        src={imageUrl}
-                        alt={`${lotTitle} — ${category.name[lang]}`}
-                        className="lot-hero-img lot-hero-img-reveal"
-                      />
-                      <div className="lot-hero-scrim" aria-hidden="true" />
+            {/* Unified Category Filter & Sort Toolbar */}
+            {showToolbar && (
+              <div className="storefront-toolbar">
+                {showCategoryFilter && (
+                  <div
+                    className="storefront-cat-pills"
+                    role="group"
+                    aria-label={t.showcase.categoryFilterAria}
+                  >
+                    <button
+                      type="button"
+                      className={`cat-filter-pill ${effectiveCategoryFilter === 'ALL' ? 'is-active' : ''}`}
+                      aria-pressed={effectiveCategoryFilter === 'ALL'}
+                      onClick={() => {
+                        setCategoryFilter('ALL');
+                        setDetailsOpen(false);
+                      }}
+                    >
+                      <span>{t.showcase.allCategoriesLabel}</span>
+                      <span className="cat-filter-count mono">({activeLots.length})</span>
+                    </button>
 
-                      <div className="lot-hero-top-overlay">
-                        <span
-                          className="lot-category-pill"
-                          style={{
-                            background: category.gradient,
-                            color: category.textOnGradient,
+                    {presentCategories.map((catId) => {
+                      const meta = LOT_CATEGORIES[catId];
+                      const count = categoryCounts.get(catId) ?? 0;
+                      const isActive = effectiveCategoryFilter === catId;
+                      return (
+                        <button
+                          key={catId}
+                          type="button"
+                          className={`cat-filter-pill ${isActive ? 'is-active' : ''}`}
+                          aria-pressed={isActive}
+                          title={meta.explainer[lang]}
+                          onClick={() => {
+                            setCategoryFilter((prev) => (prev === catId ? 'ALL' : catId));
+                            setDetailsOpen(false);
                           }}
                         >
-                          <span aria-hidden="true">{category.stars}</span>
-                          <span>{category.name[lang]}</span>
-                          <span className="lot-category-pill-sep">•</span>
-                          <span className="mono">${lotPricePerKg}/kg</span>
-                        </span>
-                      </div>
+                          <span
+                            className="cat-filter-dot"
+                            style={{ background: meta.gradient }}
+                            aria-hidden="true"
+                          />
+                          <span>{meta.shortTag[lang]}</span>
+                          <span className="cat-filter-rate mono">{meta.priceRangeLabel}</span>
+                          <span className="cat-filter-count mono">({count})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
 
-                      <div className="lot-hero-bottom-overlay">
-                        <div className="lot-hero-origin-overlay">
-                          <span className="lot-hero-origin-name">{lot.origin[lang]}</span>
-                          <span className="lot-hero-origin-alt mono">
-                            {lot.altitude} · {resolveHarvestDate(lot.harvestDate, lang)}
-                          </span>
-                        </div>
-                        <a
-                          href={inca?.traceUrl || lot.tznk.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="lot-hero-trace-link mono"
+                {(showLotSort || showAllBlocksBtn) && (
+                  <div className="storefront-toolbar-actions">
+                    {showLotSort && (
+                      <label className="storefront-sort-wrap" htmlFor="storefront-lot-sort">
+                        <span className="storefront-sort-label mono">{t.showcase.lotSortLabel}</span>
+                        <select
+                          id="storefront-lot-sort"
+                          className="storefront-sort-select mono"
+                          value={lotSort}
+                          onChange={(e) => setLotSort(e.target.value as LotSortMode)}
                         >
-                          <span className="tznk-dot" aria-hidden="true" />
-                          <span>{lot.tznk.badge}</span>
-                          <span aria-hidden="true">↗</span>
-                        </a>
-                      </div>
-                    </div>
+                          <option value="price-asc">{t.showcase.lotSortOptions.priceAsc}</option>
+                          <option value="price-desc">{t.showcase.lotSortOptions.priceDesc}</option>
+                          <option value="stock-desc">{t.showcase.lotSortOptions.stockDesc}</option>
+                          <option value="newest">{t.showcase.lotSortOptions.newest}</option>
+                        </select>
+                      </label>
+                    )}
 
-                    {/* Right / Bottom: Harvest Passport Details */}
-                    <div className="lot-hero-details">
-                      <div className="lot-hero-meta-top">
-                        <div className="lot-passport-badges">
-                          <span className="lot-id-badge">{lot.lotId}</span>
-                          <span className="lot-harvest-pill mono">
-                            {t.showcase.harvestLabel}: {resolveHarvestDate(lot.harvestDate, lang)}
-                          </span>
-                        </div>
-                        <span className="lot-avail-summary mono">
-                          {availableBlocks.length} / {lot.blocks.length}{' '}
-                          {availableBlocks.length === 1
-                            ? t.ticker.blockSingular
-                            : t.ticker.blockPlural}
-                        </span>
-                      </div>
-
-                      <h2 className="lot-title">{lotTitle}</h2>
-
-                      <div
-                        className="lot-tier-explainer"
-                        style={{
-                          background: category.softBg,
-                          borderLeftColor: category.accent,
+                    {showAllBlocksBtn && (
+                      <button
+                        type="button"
+                        className={`storefront-all-blocks-btn mono ${
+                          effectiveSelectedId === 'ALL' ? 'is-active' : ''
+                        }`}
+                        aria-pressed={effectiveSelectedId === 'ALL'}
+                        onClick={() => {
+                          setDetailsOpen(false);
+                          setSelectedLotId((prev) =>
+                            prev === 'ALL' ? firstAvailableLotId : 'ALL',
+                          );
                         }}
                       >
-                        <span
-                          className="lot-tier-dot-inline"
-                          style={{ background: category.gradient }}
-                          aria-hidden="true"
-                        />
-                        <span>
-                          <strong>{category.name[lang]}</strong> — {category.explainer[lang]}
-                        </span>
-                      </div>
+                        {t.showcase.allBlocksCta(filteredAvailableCount)}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
-                      <div className="lot-detail-block">
-                        <div className="lot-meta-label mono">{t.showcase.tastingLabel}</div>
-                        <div className="lot-meta-value">{lot.tastingNotes[lang]}</div>
-                      </div>
-
-                      <div className="lot-detail-block">
-                        <div className="lot-meta-label mono">{t.showcase.formulaLabel}</div>
-                        {highlights.length > 0 && (
-                          <div className="lot-formula-chips">
-                            {highlights.map((chip) => (
-                              <span key={chip} className="lot-formula-chip">
-                                {chip}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        <p className="lot-formula-full">{lot.formula[lang]}</p>
-                      </div>
-
-                      {inca && (
-                        <div className="lot-almacen-strip mono">
-                          <span className="lot-almacen-k">{t.showcase.almacenLabel}:</span>
-                          {inca.farmerName && <span>{inca.farmerName}</span>}
-                          {inca.secondaryDryingTempC && (
-                            <span>· Secado ≤ {inca.secondaryDryingTempC} °C</span>
-                          )}
-                          {inca.finalMoisturePercent && (
-                            <span>· {inca.finalMoisturePercent}% hum.</span>
-                          )}
-                          {inca.mucilageBrix && <span>· {inca.mucilageBrix} °Brix</span>}
-                          {inca.nftTokenId && <span>· NFT #{inca.nftTokenId}</span>}
-                        </div>
-                      )}
-
-                      <div
-                        className="lot-logistics-strip"
-                        style={{ borderLeftColor: category.accent }}
-                      >
-                        <span
-                          className="lot-logistics-rate mono"
-                          style={{
-                            background: category.gradient,
-                            color: category.textOnGradient,
-                          }}
-                        >
-                          ${lotPricePerKg}/KG
-                        </span>
-                        <p className="lot-logistics-text">{t.showcase.logisticsNotice}</p>
-                      </div>
-                    </div>
-                  </header>
-
-                  {/* STEP 2: Blocks Section Header + Availability Toggle */}
-                  <div className="step2-bar">
-                    <div>
-                      <span className="step-eyebrow mono">{t.showcase.step2Eyebrow}</span>
-                      <h3 className="step2-heading">{t.showcase.step2Title}</h3>
-                    </div>
-
-                    <div
-                      className="availability-filter"
-                      role="group"
-                      aria-label="Filtro de disponibilidad"
+            {/* Compact Photo-Led Harvest Shelf */}
+            {showHarvestShelf && (
+            <div className="harvest-shelf">
+              {filteredLots.length > 1 && (
+                <div className="harvest-shelf-head">
+                  <span className="harvest-shelf-count mono">
+                    {t.showcase.harvestCountLabel(filteredLots.length)}
+                  </span>
+                  <div className="harvest-rail-nav">
+                    <span className="harvest-swipe-hint mono">{t.showcase.swipeHint}</span>
+                    <button
+                      type="button"
+                      className="harvest-rail-btn"
+                      aria-label="Anterior"
+                      onClick={() => handleScrollRail(-1)}
                     >
-                      <button
-                        type="button"
-                        className={`avail-filter-btn mono ${onlyAvailable ? 'active' : ''}`}
-                        aria-pressed={onlyAvailable}
-                        onClick={() => setOnlyAvailable(true)}
-                      >
-                        {t.showcase.filterAvailableOnly}
-                      </button>
-                      <button
-                        type="button"
-                        className={`avail-filter-btn mono ${!onlyAvailable ? 'active' : ''}`}
-                        aria-pressed={!onlyAvailable}
-                        onClick={() => setOnlyAvailable(false)}
-                      >
-                        {t.showcase.filterIncludeSold}
-                      </button>
+                      ‹
+                    </button>
+                    <button
+                      type="button"
+                      className="harvest-rail-btn"
+                      aria-label="Siguiente"
+                      onClick={() => handleScrollRail(1)}
+                    >
+                      ›
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div
+                ref={railRef}
+                className="harvest-shelf-track"
+                data-single={filteredLots.length === 1 ? 'true' : undefined}
+                role="tablist"
+                aria-label={t.showcase.step1Title}
+              >
+                {filteredLots.map((lot) => {
+                  const category = resolveLotCategory(lot, config);
+                  const lotPricePerKg = resolveLotPricePerKg(lot, config);
+                  const lotPricePerGram = resolveLotPricePerGram(lot, config);
+                  const availBlocks = sortLotAvailableBlocks(lot, config, 'weight-asc');
+                  const minWeight = availBlocks[0]?.block.weight_g ?? null;
+                  const fromPrice =
+                    minWeight !== null ? formatBlockPrice(minWeight, lotPricePerGram) : null;
+                  const highlights = extractIngredientHighlights(lot.formula[lang], lang, 3);
+                  const notesSummary =
+                    highlights.length > 0 ? highlights.join(' · ') : lot.tastingNotes[lang];
+                  const imageUrl = resolveLotImageUrl(lot, config);
+                  const isSingleSelected = effectiveSelectedId === lot.lotId;
+                  const isSoldOut = availBlocks.length === 0;
+
+                  return (
+                    <button
+                      key={lot.lotId}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSingleSelected}
+                      className={`lot-tile ${isSingleSelected ? 'is-selected' : ''} ${
+                        isSoldOut ? 'is-soldout' : ''
+                      }`}
+                      style={
+                        isSingleSelected
+                          ? { borderColor: category.accent }
+                          : undefined
+                      }
+                      onClick={(e) => handleSelectLot(lot, e.currentTarget)}
+                    >
+                      <div className="lot-tile-media">
+                        <img
+                          key={`${lot.lotId}-${imageUrl}`}
+                          src={imageUrl}
+                          alt={lot.title[lang]}
+                          className="lot-tile-img"
+                          loading="lazy"
+                        />
+                        <div className="lot-tile-scrim" aria-hidden="true" />
+
+                        <span className="lot-tile-cat">
+                          <span
+                            className="cat-filter-dot"
+                            style={{ background: category.gradient }}
+                            aria-hidden="true"
+                          />
+                          <span>{category.shortTag[lang]}</span>
+                        </span>
+
+                        <span className="lot-tile-rate mono">${lotPricePerKg}/kg</span>
+
+                        <span
+                          className={`lot-tile-stock mono ${
+                            isSoldOut ? 'is-empty' : 'is-available'
+                          }`}
+                        >
+                          <span
+                            className={isSoldOut ? 'status-dot-muted' : 'status-dot-emerald'}
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {isSoldOut
+                              ? t.showcase.soldOutShort
+                              : t.showcase.availableShort(availBlocks.length)}
+                          </span>
+                        </span>
+                      </div>
+
+                      <div className="lot-tile-body">
+                        <div className="lot-tile-meta mono">
+                          <span>{lot.lotId}</span>
+                          <span>·</span>
+                          <span>{lot.altitude}</span>
+                        </div>
+                        <div className="lot-tile-title">{lot.title[lang]}</div>
+                        <div className="lot-tile-origin">{lot.origin[lang]}</div>
+                        <div className="lot-tile-notes">{notesSummary}</div>
+
+                        <div className="lot-tile-foot">
+                          <span className={`lot-tile-from mono ${isSoldOut ? 'is-empty' : ''}`}>
+                            {fromPrice
+                              ? t.showcase.fromPriceLabel(fromPrice)
+                              : t.showcase.soldOutShort}
+                          </span>
+                          <span
+                            className={`lot-tile-cta mono ${isSingleSelected ? 'is-active' : ''}`}
+                            style={
+                              isSingleSelected
+                                ? {
+                                    background: category.gradient,
+                                    color: category.textOnGradient,
+                                    borderColor: 'transparent',
+                                  }
+                                : undefined
+                            }
+                          >
+                            {isSingleSelected ? t.showcase.selectedBadge : t.showcase.chooseLotCta}
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            )}
+
+            {/* Focused Showcase Stage */}
+            <div className="showcase-stage">
+              {effectiveSelectedId === 'ALL' ? (
+                <>
+                  <div className="blocks-toolbar">
+                    <div className="blocks-toolbar-title-col">
+                      <h2 className="blocks-stage-heading">{t.showcase.allBlocksTitle}</h2>
+                      <p className="blocks-stage-sub mono">
+                        {t.showcase.allBlocksSubtitle(
+                          allAvailableEntries.length,
+                          filteredLotsWithStockCount,
+                        )}
+                      </p>
                     </div>
+
+                    {allAvailableEntries.length > 1 && (
+                      <label className="storefront-sort-wrap" htmlFor="storefront-all-blocks-sort">
+                        <span className="storefront-sort-label mono">
+                          {t.showcase.blockSortLabel}
+                        </span>
+                        <select
+                          id="storefront-all-blocks-sort"
+                          className="storefront-sort-select mono"
+                          value={allBlockSort}
+                          onChange={(e) => setAllBlockSort(e.target.value as BlockSortMode)}
+                        >
+                          <option value="price-asc">{t.showcase.blockSortOptions.priceAsc}</option>
+                          <option value="price-desc">{t.showcase.blockSortOptions.priceDesc}</option>
+                          <option value="weight-asc">{t.showcase.blockSortOptions.weightAsc}</option>
+                          <option value="weight-desc">
+                            {t.showcase.blockSortOptions.weightDesc}
+                          </option>
+                        </select>
+                      </label>
+                    )}
                   </div>
 
-                  {/* Per-lot sold-out waitlist bar */}
-                  {availableBlocks.length === 0 && (
+                  {allAvailableEntries.length === 0 ? (
                     <div className="waitlist-lot-bar">
                       <div className="waitlist-copy">
                         <p className="eyebrow">{t.waitlist.eyebrow}</p>
-                        <h4 className="waitlist-title">{t.waitlist.lotSoldOutTitle}</h4>
-                        <p className="waitlist-body">{t.waitlist.lotSoldOutBody}</p>
+                        <h3 className="waitlist-title">{t.waitlist.soldOutTitle}</h3>
+                        <p className="waitlist-body">{t.waitlist.soldOutBody}</p>
                       </div>
                       <div className="waitlist-actions">
                         <WhatsAppAction
                           phone={config.whatsappPhone}
-                          label={t.waitlist.lotCtaLabel}
-                          message={buildWaitlistWhatsAppMessage({
-                            lang,
-                            lotId: lot.lotId,
-                            lotTitle,
-                          })}
+                          label={t.waitlist.ctaLabel}
+                          message={buildWaitlistWhatsAppMessage({ lang })}
                           copyLabel={t.common.copyText}
                           copiedLabel={t.common.copied}
                           variant="secondary"
                           appendUtm={config.marketing?.appendUtmToWhatsApp !== false}
-                          tracking={{
-                            kind: 'waitlist',
-                            source: 'storefront_lot_soldout',
-                            lotId: lot.lotId,
-                          }}
+                          tracking={{ kind: 'waitlist', source: 'storefront_all_empty' }}
                         />
                       </div>
                     </div>
+                  ) : (
+                    <div className="blocks-grid">
+                      {allAvailableEntries.map((entry) => renderBlockCard(entry, true))}
+                    </div>
                   )}
+                </>
+              ) : (
+                selectedLot &&
+                (() => {
+                  const lotTitle = selectedLot.title[lang];
+                  const category = resolveLotCategory(selectedLot, config);
+                  const imageUrl = resolveLotImageUrl(selectedLot, config);
+                  const lotPricePerKg = resolveLotPricePerKg(selectedLot, config);
+                  const highlights = extractIngredientHighlights(selectedLot.formula[lang], lang, 5);
+                  const inca = selectedLot.incaTrailLot;
 
-                  {/* Actual-Weight Blocks Grid (Available first, Sold last) */}
-                  <div className="blocks-grid">
-                    {orderedBlocks.map((block) => {
-                      const isAvailable = block.status === 'disponible';
-                      const isStarter = isAvailable && block.blockId === starterBlockId;
-                      const priceFormatted = formatBlockPrice(block.weight_g, lotPricePerGram);
-                      const blockPriceUsd = Math.round(block.weight_g * lotPricePerGram * 100) / 100;
-                      const cupsEstimate = Math.max(1, Math.round(block.weight_g / 20));
-                      const waMessage = buildBlockWhatsAppMessage({
-                        lang,
-                        lotId: lot.lotId,
-                        lotTitle,
-                        blockId: block.blockId,
-                        weight_g: block.weight_g,
-                        priceFormatted,
-                        templates: config.whatsappTemplates,
-                      });
+                  return (
+                    <div key={selectedLot.lotId} className="lot-stage-wrap">
+                      {/* Streamlined Lot Spotlight */}
+                      <header className="lot-spotlight">
+                        <div className="lot-spotlight-media">
+                          <img
+                            key={`${selectedLot.lotId}-${imageUrl}`}
+                            src={imageUrl}
+                            alt={`${lotTitle} — ${category.name[lang]}`}
+                            className="lot-spotlight-img lot-hero-img-reveal"
+                          />
+                          <span
+                            className="lot-spotlight-cat-pill"
+                            style={{
+                              background: category.gradient,
+                              color: category.textOnGradient,
+                            }}
+                          >
+                            <span aria-hidden="true">{category.stars}</span>
+                            <span>{category.name[lang]}</span>
+                            <span className="lot-category-pill-sep">·</span>
+                            <span className="mono">${lotPricePerKg}/kg</span>
+                          </span>
+                        </div>
 
-                      return (
-                        <article
-                          key={`${lot.lotId}-${block.blockId}`}
-                          className={`block-card ${isAvailable ? 'block-available' : 'block-sold'} ${
-                            isStarter ? 'block-starter' : ''
-                          }`}
-                        >
-                          {isAvailable && (
-                            <div
-                              className="block-category-accent"
-                              style={{ background: category.gradient }}
-                              aria-hidden="true"
-                            />
+                        <div className="lot-spotlight-body">
+                          <div className="lot-spotlight-top">
+                            <div className="lot-passport-badges">
+                              <span className="lot-id-badge">{selectedLot.lotId}</span>
+                              <span className="lot-harvest-pill mono">
+                                {t.showcase.harvestLabel}:{' '}
+                                {resolveHarvestDate(selectedLot.harvestDate, lang)}
+                              </span>
+                            </div>
+
+                            <div className="lot-spotlight-top-right">
+                              <span
+                                className={`lot-spotlight-avail mono ${
+                                  singleLotEntries.length === 0 ? 'is-empty' : ''
+                                }`}
+                              >
+                                <span
+                                  className={
+                                    singleLotEntries.length > 0
+                                      ? 'status-dot-emerald'
+                                      : 'status-dot-muted'
+                                  }
+                                  aria-hidden="true"
+                                />
+                                {singleLotEntries.length > 0
+                                  ? t.showcase.blocksCountHeading(singleLotEntries.length)
+                                  : t.showcase.soldOutShort}
+                              </span>
+
+                              <a
+                                href={inca?.traceUrl || selectedLot.tznk.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="lot-spotlight-trace mono"
+                              >
+                                <span className="tznk-dot" aria-hidden="true" />
+                                <span>{selectedLot.tznk.badge}</span>
+                                <span aria-hidden="true">↗</span>
+                              </a>
+                            </div>
+                          </div>
+
+                          <h2 className="lot-spotlight-title">{lotTitle}</h2>
+                          <p className="lot-spotlight-origin">
+                            {selectedLot.origin[lang]} ·{' '}
+                            <span className="mono">{selectedLot.altitude}</span>
+                          </p>
+                          <p className="lot-spotlight-tasting">{selectedLot.tastingNotes[lang]}</p>
+
+                          {highlights.length > 0 && (
+                            <div className="lot-spotlight-chips" aria-label={t.showcase.formulaLabel}>
+                              {highlights.map((chip) => (
+                                <span key={chip} className="lot-formula-chip">
+                                  {chip}
+                                </span>
+                              ))}
+                            </div>
                           )}
 
-                          <div className="block-card-top">
-                            <span className="block-id mono">
-                              {t.showcase.blockPrefix} {block.blockId}
-                            </span>
-                            <div className="block-top-badges">
-                              {isStarter && (
+                          <div className="lot-spotlight-actions">
+                            <button
+                              type="button"
+                              className="lot-details-toggle mono"
+                              aria-expanded={detailsOpen}
+                              onClick={() => setDetailsOpen((prev) => !prev)}
+                            >
+                              <span>
+                                {detailsOpen
+                                  ? t.showcase.detailsToggleHide
+                                  : t.showcase.detailsToggleShow}
+                              </span>
+                              <span
+                                className={`lot-details-chevron ${detailsOpen ? 'is-open' : ''}`}
+                                aria-hidden="true"
+                              >
+                                ▾
+                              </span>
+                            </button>
+                          </div>
+
+                          {detailsOpen && (
+                            <div className="lot-details-drawer">
+                              <div
+                                className="lot-tier-explainer"
+                                style={{
+                                  background: category.softBg,
+                                  borderLeftColor: category.accent,
+                                }}
+                              >
                                 <span
-                                  className="starter-pill mono"
+                                  className="lot-tier-dot-inline"
+                                  style={{ background: category.gradient }}
+                                  aria-hidden="true"
+                                />
+                                <span>
+                                  <strong>{category.name[lang]}</strong> — {category.explainer[lang]}
+                                </span>
+                              </div>
+
+                              <div className="lot-detail-block">
+                                <div className="lot-meta-label mono">{t.showcase.formulaLabel}</div>
+                                <p className="lot-formula-full">{selectedLot.formula[lang]}</p>
+                              </div>
+
+                              {inca && (
+                                <div className="lot-almacen-strip mono">
+                                  <span className="lot-almacen-k">{t.showcase.almacenLabel}:</span>
+                                  {inca.farmerName && <span>{inca.farmerName}</span>}
+                                  {inca.secondaryDryingTempC && (
+                                    <span>· Secado ≤ {inca.secondaryDryingTempC} °C</span>
+                                  )}
+                                  {inca.finalMoisturePercent && (
+                                    <span>· {inca.finalMoisturePercent}% hum.</span>
+                                  )}
+                                  {inca.mucilageBrix && <span>· {inca.mucilageBrix} °Brix</span>}
+                                  {inca.nftTokenId && <span>· NFT #{inca.nftTokenId}</span>}
+                                </div>
+                              )}
+
+                              <div
+                                className="lot-logistics-strip"
+                                style={{ borderLeftColor: category.accent }}
+                              >
+                                <span
+                                  className="lot-logistics-rate mono"
                                   style={{
                                     background: category.gradient,
                                     color: category.textOnGradient,
                                   }}
                                 >
-                                  {t.showcase.starterBadge}
+                                  ${lotPricePerKg}/KG
                                 </span>
-                              )}
-                              {isAvailable ? (
-                                <span className="block-status-badge status-available mono">
-                                  <span className="status-dot-emerald" aria-hidden="true" />
-                                  {t.showcase.statusAvailable}
-                                </span>
-                              ) : (
-                                <span className="block-status-badge status-sold mono">
-                                  {t.showcase.statusSold}
-                                </span>
-                              )}
+                                <p className="lot-logistics-text">{t.showcase.logisticsNotice}</p>
+                              </div>
                             </div>
-                          </div>
+                          )}
+                        </div>
+                      </header>
 
-                          <div className="block-weight-center">
-                            <div className="block-weight-figure">
-                              <span>{block.weight_g}</span>
-                              <span className="block-weight-unit">g</span>
-                            </div>
-                            <div className="block-servings">
-                              {t.showcase.servingsFormat(cupsEstimate)}
-                            </div>
-                          </div>
+                      {/* Available Blocks Header + Weight Sort */}
+                      <div className="blocks-toolbar">
+                        <div className="blocks-toolbar-title-col">
+                          <h3 className="blocks-stage-heading">
+                            {singleLotEntries.length > 0
+                              ? t.showcase.blocksCountHeading(singleLotEntries.length)
+                              : t.ticker.soldOutLabel}
+                          </h3>
+                          <p className="blocks-stage-sub mono">
+                            {t.showcase.exactWeightRateHint(lotPricePerKg)}
+                          </p>
+                        </div>
 
-                          <div className="block-price-box">
-                            <div
-                              className={`block-price mono ${isAvailable ? '' : 'block-price-struck'}`}
+                        {singleLotEntries.length > 1 && (
+                          <div
+                            className="blocks-sort-pills"
+                            role="group"
+                            aria-label={t.showcase.blockSortLabel}
+                          >
+                            <button
+                              type="button"
+                              className={`blocks-sort-pill mono ${
+                                singleBlockSort === 'weight-asc' ? 'is-active' : ''
+                              }`}
+                              aria-pressed={singleBlockSort === 'weight-asc'}
+                              onClick={() => setSingleBlockSort('weight-asc')}
                             >
-                              {priceFormatted} <span className="block-currency">USD</span>
-                            </div>
-                            <div className="block-shipping-note mono">
-                              {isAvailable ? t.showcase.plusShipping : lot.lotId}
-                            </div>
+                              {t.showcase.blockSortOptions.weightAsc}
+                            </button>
+                            <button
+                              type="button"
+                              className={`blocks-sort-pill mono ${
+                                singleBlockSort === 'weight-desc' ? 'is-active' : ''
+                              }`}
+                              aria-pressed={singleBlockSort === 'weight-desc'}
+                              onClick={() => setSingleBlockSort('weight-desc')}
+                            >
+                              {t.showcase.blockSortOptions.weightDesc}
+                            </button>
                           </div>
+                        )}
+                      </div>
 
-                          <div className="block-card-footer">
-                            {isAvailable ? (
-                              <WhatsAppAction
-                                phone={config.whatsappPhone}
-                                label={t.showcase.reserveCta}
-                                message={waMessage}
-                                copyLabel={t.common.copyText}
-                                copiedLabel={t.common.copied}
-                                variant="primary"
-                                fullWidth
-                                compactCopy
-                                appendUtm={config.marketing?.appendUtmToWhatsApp !== false}
-                                tracking={{
-                                  kind: 'block',
-                                  source: 'storefront_block',
-                                  lotId: lot.lotId,
-                                  blockId: block.blockId,
-                                  valueUsd: blockPriceUsd,
-                                }}
-                              />
-                            ) : (
-                              <button
-                                type="button"
-                                className="btn btn-sold-disabled"
-                                disabled
-                              >
-                                {t.showcase.soldButtonLabel}
-                              </button>
-                            )}
+                      {singleLotEntries.length === 0 ? (
+                        <div className="waitlist-lot-bar">
+                          <div className="waitlist-copy">
+                            <p className="eyebrow">{t.waitlist.eyebrow}</p>
+                            <h4 className="waitlist-title">{t.waitlist.lotSoldOutTitle}</h4>
+                            <p className="waitlist-body">{t.waitlist.lotSoldOutBody}</p>
                           </div>
-                        </article>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                          <div className="waitlist-actions">
+                            <WhatsAppAction
+                              phone={config.whatsappPhone}
+                              label={t.waitlist.lotCtaLabel}
+                              message={buildWaitlistWhatsAppMessage({
+                                lang,
+                                lotId: selectedLot.lotId,
+                                lotTitle,
+                              })}
+                              copyLabel={t.common.copyText}
+                              copiedLabel={t.common.copied}
+                              variant="secondary"
+                              appendUtm={config.marketing?.appendUtmToWhatsApp !== false}
+                              tracking={{
+                                kind: 'waitlist',
+                                source: 'storefront_lot_soldout',
+                                lotId: selectedLot.lotId,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="blocks-grid">
+                          {singleLotEntries.map((entry) => renderBlockCard(entry, false))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()
+              )}
+            </div>
+          </>
         )}
 
         {/* Simple 3-step summary bar */}
@@ -653,7 +890,7 @@ export function LiveLotShowcase({
           ))}
         </ol>
 
-        {totalAvailable <= 12 && (
+        {totalAvailable > 0 && totalAvailable <= 12 && (
           <div className="waitlist-strip">
             <div className="waitlist-copy">
               <p className="eyebrow">{t.waitlist.eyebrow}</p>

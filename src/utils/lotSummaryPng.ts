@@ -13,8 +13,8 @@ import {
   resolveLotImageUrl,
 } from './lotCategories';
 import {
-  DEFAULT_WHATSAPP_PHONE,
   formatBlockPrice,
+  resolveActiveWhatsAppPhone,
   resolveLotPricePerGram,
   resolveLotPricePerKg,
 } from './whatsapp';
@@ -120,11 +120,11 @@ function resolveHarvestDate(date: InventoryLot['harvestDate'], lang: Lang): stri
 }
 
 function formatWhatsAppPhoneDisplay(rawPhone?: string): string {
-  const digits = (rawPhone || DEFAULT_WHATSAPP_PHONE).replace(/[^\d]/g, '');
+  const digits = resolveActiveWhatsAppPhone(rawPhone);
   if (digits.startsWith('593') && digits.length === 12) {
     return `+593 ${digits.slice(3, 5)} ${digits.slice(5, 8)} ${digits.slice(8)}`;
   }
-  return digits ? `+${digits}` : '+593 98 287 3007';
+  return digits ? `+${digits}` : '+593 98 985 7135';
 }
 
 function formatCurrentDateStamp(lang: Lang): string {

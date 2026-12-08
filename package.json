@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/seo-static-routes.mjs",
     "lint": "oxlint",
-    "test": "npx --yes tsx --test src/lib/labEngine.test.ts src/utils/marketingTracking.test.ts",
+    "test": "npx --yes tsx --test src/lib/labEngine.test.ts src/utils/marketingTracking.test.ts src/utils/storefrontSort.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {

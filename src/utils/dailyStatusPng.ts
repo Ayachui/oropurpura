@@ -1,5 +1,5 @@
 import type { InventoryConfig, InventoryLot, Lang } from '../types/inventory';
-import { DEFAULT_WHATSAPP_PHONE } from './whatsapp';
+import { resolveActiveWhatsAppPhone } from './whatsapp';
 
 export type StatusPillar = 'product' | 'benefit' | 'origin';
 
@@ -625,11 +625,11 @@ function fitExplicitHeadlineLines(
 }
 
 function formatWaDisplay(rawPhone?: string): string {
-  const d = (rawPhone || DEFAULT_WHATSAPP_PHONE).replace(/[^\d]/g, '');
+  const d = resolveActiveWhatsAppPhone(rawPhone);
   if (d.startsWith('593') && d.length === 12) {
     return `+593 ${d.slice(3, 5)} ${d.slice(5, 8)} ${d.slice(8)}`;
   }
-  return d ? `+${d}` : '+593 98 287 3007';
+  return d ? `+${d}` : '+593 98 985 7135';
 }
 
 const STATUS_FONT_DISPLAY = '"Montserrat", "IBM Plex Sans", -apple-system, sans-serif';
