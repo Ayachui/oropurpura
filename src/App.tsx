@@ -3,6 +3,7 @@ import { AdminView } from './components/AdminView';
 import { BrandLogo } from './components/BrandLogo';
 import { LiveLotShowcase } from './components/LiveLotShowcase';
 import { TraceabilityView } from './components/TraceabilityView';
+import { UsageGuideLabelModal } from './components/UsageGuideLabelModal';
 import { WhatsAppAction } from './components/WhatsAppAction';
 import { CONTENT } from './data/content';
 import rawInventory from './data/inventory.json';
@@ -45,7 +46,7 @@ import {
 const INITIAL_INVENTORY = rawInventory as InventoryData;
 const ADMIN_STORAGE_KEY = 'oro_purpura_admin_inventory_v2';
 
-type PageView = 'home' | 'storefront' | 'admin' | 'trace';
+type PageView = 'home' | 'storefront' | 'admin' | 'trace' | 'guide';
 
 function normalizeInventoryData(data: InventoryData): InventoryData {
   const normalizedPhone = resolveActiveWhatsAppPhone(data.config.whatsappPhone);
@@ -101,6 +102,14 @@ function detectInitialPage(): PageView {
   const path = window.location.pathname.toLowerCase();
   const params = new URLSearchParams(window.location.search);
   if (path.startsWith('/admin') || params.get('admin') === '1') return 'admin';
+  if (
+    path.startsWith('/instruccion') ||
+    path.startsWith('/instrucciones') ||
+    path.startsWith('/guia-10x10') ||
+    path.startsWith('/usage-label')
+  ) {
+    return 'guide';
+  }
   if (path.startsWith('/trace') || params.has('lote') || params.has('batch')) return 'trace';
   if (path.startsWith('/bloques') || path.startsWith('/tienda') || path.startsWith('/shop')) {
     return 'storefront';
@@ -270,6 +279,8 @@ export function App() {
       document.title = `${t.showcase.title} — ORO PÚRPURA`;
     } else if (page === 'admin') {
       document.title = 'Admin Producción — ORO PÚRPURA';
+    } else if (page === 'guide') {
+      document.title = 'Instrucción de Uso 10×10 cm — ORO PÚRPURA';
     } else if (page === 'trace') {
       document.title = 'Trazabilidad — ORO PÚRPURA';
     } else {
@@ -346,9 +357,11 @@ export function App() {
         ? '/bloques'
         : nextPage === 'admin'
           ? '/admin'
-          : nextPage === 'trace'
-            ? '/trace'
-            : '/';
+          : nextPage === 'guide'
+            ? '/instruccion'
+            : nextPage === 'trace'
+              ? '/trace'
+              : '/';
     if (typeof window !== 'undefined' && window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
@@ -393,6 +406,7 @@ export function App() {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
 
     const isAdminRoute = page === 'admin';
+    const isNoIndexRoute = isAdminRoute || page === 'guide';
     const canonicalUrl =
       page === 'storefront'
         ? 'https://oropurpura.incatrailfoods.com/bloques'
@@ -400,16 +414,20 @@ export function App() {
           ? `https://oropurpura.incatrailfoods.com${window.location.pathname}`
           : page === 'admin'
             ? 'https://oropurpura.incatrailfoods.com/admin'
-            : 'https://oropurpura.incatrailfoods.com/';
+            : page === 'guide'
+              ? 'https://oropurpura.incatrailfoods.com/instruccion'
+              : 'https://oropurpura.incatrailfoods.com/';
 
     const pageTitle =
       page === 'storefront'
         ? `${t.showcase.title} — ORO PÚRPURA`
         : page === 'admin'
           ? 'Admin Producción — ORO PÚRPURA'
-          : page === 'trace'
-            ? 'Trazabilidad de Lotes — ORO PÚRPURA'
-            : t.meta.title;
+          : page === 'guide'
+            ? 'Instrucción de Uso 10×10 cm — ORO PÚRPURA'
+            : page === 'trace'
+              ? 'Trazabilidad de Lotes — ORO PÚRPURA'
+              : t.meta.title;
 
     const pageDescription =
       page === 'storefront'
@@ -420,11 +438,13 @@ export function App() {
           ? lang === 'es'
             ? 'Pasaporte público de origen en Zamora-Chinchipe, productores Shuar, fecha de cosecha, estabilización FMAD y trazabilidad verificable en Base L2.'
             : 'Public origin passport from Zamora-Chinchipe, Shuar harvest provenance, FMAD stabilization, and Base L2 blockchain traceability.'
-          : page === 'admin'
-            ? 'Oficina privada de gestión de inventario, lotes y etiquetas ORO PÚRPURA.'
-            : lang === 'es'
-              ? 'Pasta viva de cacao púrpura ancestral de Zamora-Chinchipe sin fermentar ni tostar, elaborada exclusivamente con grano pelado. Bloques únicos por peso real ($100/kg). Envíos Servientrega a todo el Ecuador.'
-              : 'Pure unfermented, unroasted heirloom purple cacao paste from Zamora-Chinchipe, Ecuador. Actual-weight artisan blocks with Servientrega nationwide shipping.';
+          : page === 'guide'
+            ? 'Etiqueta imprimible 10×10 cm de instrucciones de preparación y conservación para envases de cacao púrpura vivo ORO PÚRPURA.'
+            : page === 'admin'
+              ? 'Oficina privada de gestión de inventario, lotes y etiquetas ORO PÚRPURA.'
+              : lang === 'es'
+                ? 'Pasta viva de cacao púrpura ancestral de Zamora-Chinchipe sin fermentar ni tostar, elaborada exclusivamente con grano pelado. Bloques únicos por peso real ($100/kg). Envíos Servientrega a todo el Ecuador.'
+                : 'Pure unfermented, unroasted heirloom purple cacao paste from Zamora-Chinchipe, Ecuador. Actual-weight artisan blocks with Servientrega nationwide shipping.';
 
     document.title = pageTitle;
 
@@ -433,7 +453,7 @@ export function App() {
       if (el) el.content = content;
     };
 
-    setMetaContent('meta[name="robots"]', isAdminRoute ? 'noindex, nofollow' : 'index, follow');
+    setMetaContent('meta[name="robots"]', isNoIndexRoute ? 'noindex, nofollow' : 'index, follow');
     setMetaContent('meta[name="description"]', pageDescription);
     setMetaContent('meta[property="og:title"]', pageTitle);
     setMetaContent('meta[property="og:description"]', pageDescription);
@@ -445,14 +465,14 @@ export function App() {
     if (canonicalLink) {
       canonicalLink.href = canonicalUrl;
     }
-    if (!isAdminRoute) {
+    if (!isNoIndexRoute) {
       document.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]').forEach((link) => {
         link.href = canonicalUrl;
       });
     }
 
-    initMarketingPixels(inventory.config.marketing, isAdminRoute);
-    trackPageView(window.location.pathname, pageTitle, isAdminRoute);
+    initMarketingPixels(inventory.config.marketing, isNoIndexRoute);
+    trackPageView(window.location.pathname, pageTitle, isNoIndexRoute);
     if (page === 'storefront') {
       trackViewStorefront(activeLots.length, totalAvailableBlocks);
     }
@@ -696,6 +716,13 @@ export function App() {
             lotParam={traceParams.lote}
             blockParam={traceParams.bloque}
             onBackToShop={() => navigateTo('storefront')}
+          />
+        ) : page === 'guide' ? (
+          <UsageGuideLabelModal
+            standalone
+            initialLang={lang}
+            whatsappPhone={inventory.config.whatsappPhone}
+            onClose={() => navigateTo('home')}
           />
         ) : page === 'storefront' ? (
           <LiveLotShowcase

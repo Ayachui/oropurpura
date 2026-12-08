@@ -3024,6 +3024,500 @@ h3 {
   color: #3B0764;
 }
 
+/* 10x10 cm Container Usage Instruction Sticker & Thermal Mode */
+.usage-label-standalone {
+  padding: 28px 0 48px;
+}
+
+.usage-label-modal-card {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg-alabaster);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sharp);
+  padding: 20px;
+}
+
+.usage-label-panel-title {
+  margin: 4px 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.usage-label-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 10px;
+}
+
+.usage-label-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.usage-label-control-k {
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.usage-label-seg {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sharp);
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+.usage-label-seg-btn {
+  min-height: 36px;
+  padding: 0 11px;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.usage-label-seg-btn.is-active {
+  background: var(--bg-obsidian);
+  color: var(--ink-on-dark);
+}
+
+.usage-label-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.usage-label-helper {
+  margin: 0 0 16px;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.usage-label-feedback {
+  color: var(--guayusa-emerald);
+  font-weight: 700;
+}
+
+.usage-label-stage {
+  display: flex;
+  justify-content: center;
+  padding: 14px;
+  background: var(--bg-porcelain);
+  border: 1px dashed var(--border-medium);
+  overflow: hidden;
+}
+
+.usage-label-scale-wrap {
+  width: 100mm;
+  height: 100mm;
+  flex-shrink: 0;
+}
+
+@media (max-width: 460px) {
+  .usage-label-modal-card {
+    padding: 14px;
+  }
+
+  .usage-label-stage {
+    padding: 8px;
+  }
+
+  .usage-label-scale-wrap {
+    width: 78mm;
+    height: 78mm;
+  }
+
+  .usage-label-10x10 {
+    transform: scale(0.78);
+    transform-origin: top left;
+  }
+}
+
+.usage-label-10x10 {
+  position: relative;
+  width: 100mm;
+  height: 100mm;
+  background: #FAF9FC;
+  color: #121016;
+  border: 1.5px solid #121016;
+  padding: 3.6mm 3.8mm 3mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1mm;
+  box-sizing: border-box;
+  overflow: hidden;
+  font-family: var(--font-sans);
+}
+
+.ul-top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.2mm;
+  background: #3B0764;
+}
+
+.ul-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2mm;
+  padding-bottom: 1.2mm;
+  border-bottom: 1.5px solid #121016;
+}
+
+.ul-brand {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12pt;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #3B0764;
+}
+
+.ul-subtitle {
+  margin-top: 0.5mm;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 6.2pt;
+  letter-spacing: 0.04em;
+  color: #121016;
+}
+
+.ul-badge {
+  background: #121016;
+  color: #FFFFFF;
+  padding: 1mm 2mm;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.ul-badge-top {
+  font-size: 7.2pt;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.ul-badge-bottom {
+  font-size: 5.2pt;
+  font-weight: 700;
+  color: #E9D5FF;
+  margin-top: 0.35mm;
+}
+
+.ul-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8mm;
+}
+
+.ul-kicker {
+  font-size: 5.2pt;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #524D5C;
+}
+
+.ul-steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+}
+
+.ul-step-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.8mm;
+}
+
+.ul-step-num {
+  width: 5.3mm;
+  height: 5.3mm;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #121016;
+  color: #FFFFFF;
+  font-size: 6.8pt;
+  font-weight: 700;
+}
+
+.ul-step-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ul-step-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 6.3pt;
+  line-height: 1.08;
+  color: #3B0764;
+}
+
+.ul-step-body {
+  font-size: 5.9pt;
+  line-height: 1.18;
+  color: #121016;
+}
+
+.ul-warning-strip {
+  padding: 1mm 1.8mm 1mm 2.3mm;
+  background: #EFEBF7;
+  border: 1px solid #3B0764;
+  border-left: 3px solid #3B0764;
+}
+
+.ul-warning-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 6pt;
+  line-height: 1.12;
+  color: #3B0764;
+}
+
+.ul-warning-body {
+  font-size: 5.6pt;
+  font-weight: 600;
+  line-height: 1.16;
+  color: #121016;
+}
+
+.ul-doses-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4mm;
+}
+
+.ul-dose-card {
+  background: #FFFFFF;
+  border: 1px solid #121016;
+  border-top-width: 2.5px;
+  padding: 1.1mm 1.3mm;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35mm;
+}
+
+.ul-dose-card.is-purple {
+  border-top-color: #3B0764;
+}
+
+.ul-dose-card.is-emerald {
+  border-top-color: #065F46;
+}
+
+.ul-dose-card.is-ochre {
+  border-top-color: #9A6B16;
+}
+
+.ul-dose-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 5pt;
+  line-height: 1.08;
+  color: #3B0764;
+}
+
+.ul-dose-card.is-emerald .ul-dose-title {
+  color: #065F46;
+}
+
+.ul-dose-card.is-ochre .ul-dose-title {
+  color: #9A6B16;
+}
+
+.ul-dose-amount-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6mm;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.ul-dose-amount {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 8.2pt;
+  line-height: 1;
+  color: #121016;
+}
+
+.ul-dose-measure {
+  font-size: 4.8pt;
+  font-weight: 700;
+  color: #524D5C;
+}
+
+.ul-dose-liquid {
+  font-size: 4.9pt;
+  font-weight: 700;
+  color: #3B0764;
+}
+
+.ul-dose-effect {
+  font-size: 5pt;
+  line-height: 1.15;
+  color: #121016;
+}
+
+.ul-storage-box {
+  padding: 1mm 1.6mm;
+  background: #FFFFFF;
+  border: 1px solid rgba(18, 16, 22, 0.28);
+  font-size: 5.4pt;
+  line-height: 1.18;
+  color: #121016;
+}
+
+.ul-storage-k {
+  font-weight: 700;
+  color: #3B0764;
+}
+
+.ul-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2mm;
+  padding-top: 1.2mm;
+  border-top: 1.2px solid #121016;
+}
+
+.ul-footer-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35mm;
+}
+
+.ul-process-tag {
+  font-size: 4.9pt;
+  font-weight: 700;
+  color: #065F46;
+}
+
+.ul-reorder-prompt {
+  font-size: 5.4pt;
+  font-weight: 600;
+  line-height: 1.16;
+  color: #121016;
+}
+
+.ul-wa-line {
+  font-size: 7.4pt;
+  font-weight: 700;
+  color: #3B0764;
+  line-height: 1.08;
+}
+
+.ul-site-line {
+  font-size: 5.1pt;
+  color: #524D5C;
+}
+
+.ul-qr-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ul-qr-img,
+.ul-qr-placeholder {
+  width: 12mm;
+  height: 12mm;
+  display: block;
+  border: 1px solid #121016;
+}
+
+.ul-qr-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 5pt;
+}
+
+.ul-qr-caption {
+  margin-top: 0.5mm;
+  font-size: 4.6pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #121016;
+}
+
+/* Pure High-Contrast Monochrome Thermal Printer Mode */
+.usage-label-10x10.is-thermal {
+  background: #FFFFFF;
+  color: #000000;
+  border-color: #000000;
+}
+
+.usage-label-10x10.is-thermal .ul-top-bar,
+.usage-label-10x10.is-thermal .ul-badge,
+.usage-label-10x10.is-thermal .ul-step-num {
+  background: #000000;
+  color: #FFFFFF;
+}
+
+.usage-label-10x10.is-thermal .ul-brand,
+.usage-label-10x10.is-thermal .ul-subtitle,
+.usage-label-10x10.is-thermal .ul-kicker,
+.usage-label-10x10.is-thermal .ul-step-title,
+.usage-label-10x10.is-thermal .ul-step-body,
+.usage-label-10x10.is-thermal .ul-warning-title,
+.usage-label-10x10.is-thermal .ul-warning-body,
+.usage-label-10x10.is-thermal .ul-dose-title,
+.usage-label-10x10.is-thermal .ul-dose-amount,
+.usage-label-10x10.is-thermal .ul-dose-measure,
+.usage-label-10x10.is-thermal .ul-dose-liquid,
+.usage-label-10x10.is-thermal .ul-dose-effect,
+.usage-label-10x10.is-thermal .ul-storage-k,
+.usage-label-10x10.is-thermal .ul-storage-v,
+.usage-label-10x10.is-thermal .ul-process-tag,
+.usage-label-10x10.is-thermal .ul-reorder-prompt,
+.usage-label-10x10.is-thermal .ul-wa-line,
+.usage-label-10x10.is-thermal .ul-site-line,
+.usage-label-10x10.is-thermal .ul-qr-caption,
+.usage-label-10x10.is-thermal .ul-badge-bottom {
+  color: #000000;
+}
+
+.usage-label-10x10.is-thermal .ul-badge-bottom {
+  color: #FFFFFF;
+}
+
+.usage-label-10x10.is-thermal .ul-header,
+.usage-label-10x10.is-thermal .ul-footer,
+.usage-label-10x10.is-thermal .ul-dose-card,
+.usage-label-10x10.is-thermal .ul-storage-box,
+.usage-label-10x10.is-thermal .ul-qr-img {
+  border-color: #000000;
+}
+
+.usage-label-10x10.is-thermal .ul-warning-strip {
+  background: #FFFFFF;
+  border-color: #000000;
+  border-left-color: #000000;
+}
+
 /* =========================================================
    Storefront v4: Boutique Showcase, Filters, Shelf & Spotlight
    ========================================================= */
@@ -6747,9 +7241,16 @@ h3 {
     visibility: hidden !important;
   }
 
+  .usage-label-scale-wrap {
+    width: 100mm !important;
+    height: 100mm !important;
+  }
+
   #printable-label-10x10,
   #printable-label-10x10 * {
     visibility: visible !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
   #printable-label-10x10 {
@@ -6758,6 +7259,7 @@ h3 {
     top: 0 !important;
     width: 100mm !important;
     height: 100mm !important;
+    transform: none !important;
     border: none !important;
     margin: 0 !important;
   }

@@ -54,6 +54,7 @@ import { AdminAnalyticsTab, type AdminTabId } from './AdminAnalyticsTab';
 import { DailyStatusModal } from './DailyStatusModal';
 import { LotWhatsAppCardModal } from './LotWhatsAppCardModal';
 import { SocialImageStudio } from './SocialImageStudio';
+import { UsageGuideLabelModal } from './UsageGuideLabelModal';
 import { LabModule } from './lab/LabModule';
 
 interface AdminViewProps {
@@ -209,6 +210,7 @@ export function AdminView({
   const [waBulkBusy, setWaBulkBusy] = useState<boolean>(false);
   const [waPreviewLotId, setWaPreviewLotId] = useState<string>('');
   const [dailyStatusOpen, setDailyStatusOpen] = useState<boolean>(false);
+  const [usageLabelOpen, setUsageLabelOpen] = useState<boolean>(false);
   const [dailyStatusCustomImages, setDailyStatusCustomImages] = useState<
     Partial<Record<StatusPillar, string>>
   >({});
@@ -1056,6 +1058,13 @@ export function AdminView({
                 <h2 className="admin-card-title">Stock y control de ventas por lote</h2>
               </div>
               <div className="admin-tools-row">
+                <button
+                  type="button"
+                  className="btn-print-label mono"
+                  onClick={() => setUsageLabelOpen(true)}
+                >
+                  📋 Instrucción 10×10
+                </button>
                 <button
                   type="button"
                   className="btn-wa-card mono"
@@ -2615,6 +2624,13 @@ export function AdminView({
           lots={inventory.lots}
           initialCustomImages={dailyStatusCustomImages}
           onClose={() => setDailyStatusOpen(false)}
+        />
+      )}
+
+      {usageLabelOpen && (
+        <UsageGuideLabelModal
+          whatsappPhone={inventory.config.whatsappPhone}
+          onClose={() => setUsageLabelOpen(false)}
         />
       )}
     </section>
