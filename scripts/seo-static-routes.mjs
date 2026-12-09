@@ -93,7 +93,7 @@ function main() {
       path: '/bloques',
       title: 'Ediciones Numeradas por Peso Real — ORO PÚRPURA',
       description:
-        'Explora y reserva bloques únicos numerados de cacao púrpura vivo de chakras en Zamora-Chinchipe (700–1,400 m), Beyond Organic, 0% fermentación y Direct Trade. Envíos en 24–48 h por Servientrega a todo el Ecuador.',
+        'Explora y reserva bloques únicos numerados de cacao púrpura vivo de chakras de bosque intacto en Zamora-Chinchipe (700–1,400 m), 0% fermentación y Trato Directo. Envíos en 24–48 h por Servientrega a todo el Ecuador.',
       robots: 'index, follow',
       noHreflang: false,
       jsonLd: {
@@ -104,7 +104,7 @@ function main() {
             name: 'Ediciones Numeradas por Peso Real — ORO PÚRPURA',
             url: `${SITE_URL}/bloques`,
             description:
-              'Catálogo en vivo de micro-lotes Wild-Crafted / Beyond Organic de cacao púrpura ancestral en chakras de Zamora-Chinchipe sin fermentar ni tostar.',
+              'Catálogo en vivo de micro-lotes de biosfera viva de cacao púrpura ancestral en chakras de Zamora-Chinchipe sin fermentar ni tostar.',
           },
           {
             '@type': 'BreadcrumbList',
@@ -126,7 +126,7 @@ function main() {
       path: '/trace',
       title: 'Trazabilidad de Lotes en Zamora y Base L2 — ORO PÚRPURA',
       description:
-        'Pasaporte público de origen en chakras de Zamora-Chinchipe (700–1,400 m), familias productoras en Direct Trade, pureza Beyond Organic, estabilización FMAD y trazabilidad verificable en Base L2.',
+        'Pasaporte público de origen en chakras de bosque intacto de Zamora-Chinchipe (700–1,400 m), familias productoras en Trato Directo, estabilización FMAD y trazabilidad verificable en Base L2.',
       robots: 'index, follow',
       noHreflang: false,
       jsonLd: {
@@ -137,7 +137,7 @@ function main() {
             name: 'Trazabilidad de Lotes — ORO PÚRPURA',
             url: `${SITE_URL}/trace`,
             description:
-              'Verificación de origen amazónico Beyond Organic en chakras de Zamora-Chinchipe, modelo Direct Trade y registro on-chain de ediciones limitadas.',
+              'Verificación de origen amazónico de bosque intacto en chakras de Zamora-Chinchipe, Trato Directo y registro on-chain de ediciones limitadas.',
           },
           {
             '@type': 'BreadcrumbList',
@@ -148,6 +148,39 @@ function main() {
                 position: 2,
                 name: 'Trazabilidad',
                 item: `${SITE_URL}/trace`,
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      filename: 'ciencia.html',
+      path: '/ciencia',
+      title: 'Códice Biohacker & Ciencia del Terroir — ORO PÚRPURA',
+      description:
+        'Bioquímica del cacao púrpura sin fermentar (epicatequina, relación T/C 5.7–6.8, procianidinas DP1–DP7), ecología de las abejas meliponas, análisis de laboratorio y matriz de pureza de bosque intacto en Zamora-Chinchipe.',
+      robots: 'index, follow',
+      noHreflang: false,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Article',
+            headline: 'La ciencia detrás del cacao púrpura vivo — Códice Biohacker',
+            url: `${SITE_URL}/ciencia`,
+            description:
+              'Bioquímica del grano sin fermentar ni tostar, ecología de chakras y abejas meliponas en Zamora-Chinchipe, protocolos QuEChERS GC-MS/MS e ICP-MS.',
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE_URL}/` },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Códice Biohacker',
+                item: `${SITE_URL}/ciencia`,
               },
             ],
           },

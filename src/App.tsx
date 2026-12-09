@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AdminView } from './components/AdminView';
 import { BrandLogo } from './components/BrandLogo';
 import { LiveLotShowcase } from './components/LiveLotShowcase';
+import { ScienceCodexView } from './components/ScienceCodexView';
 import { TraceabilityView } from './components/TraceabilityView';
 import { UsageGuideLabelModal } from './components/UsageGuideLabelModal';
 import { WhatsAppAction } from './components/WhatsAppAction';
 import { CONTENT } from './data/content';
 import rawInventory from './data/inventory.json';
 import { LEGACY_RELEASED_LOTS } from './data/legacyBatches';
+import { SCIENCE_CODEX_CONTENT } from './data/scienceCodexContent';
 import type { InventoryData, Lang } from './types/inventory';
 import {
   fetchCloudInventory,
@@ -45,7 +47,7 @@ import {
 const INITIAL_INVENTORY = rawInventory as InventoryData;
 const ADMIN_STORAGE_KEY = 'oro_purpura_admin_inventory_v2';
 
-type PageView = 'home' | 'storefront' | 'admin' | 'trace' | 'guide';
+type PageView = 'home' | 'storefront' | 'admin' | 'trace' | 'guide' | 'science';
 
 function normalizeInventoryData(data: InventoryData): InventoryData {
   const normalizedPhone = resolveActiveWhatsAppPhone(data.config.whatsappPhone);
@@ -110,6 +112,14 @@ function detectInitialPage(): PageView {
     return 'guide';
   }
   if (path.startsWith('/trace') || params.has('lote') || params.has('batch')) return 'trace';
+  if (
+    path.startsWith('/ciencia') ||
+    path.startsWith('/biohacker') ||
+    path.startsWith('/codex') ||
+    path.startsWith('/bio')
+  ) {
+    return 'science';
+  }
   if (path.startsWith('/bloques') || path.startsWith('/tienda') || path.startsWith('/shop')) {
     return 'storefront';
   }
@@ -276,6 +286,8 @@ export function App() {
     document.documentElement.lang = lang;
     if (page === 'storefront') {
       document.title = `${t.showcase.title} — ORO PÚRPURA`;
+    } else if (page === 'science') {
+      document.title = SCIENCE_CODEX_CONTENT[lang].meta.title;
     } else if (page === 'admin') {
       document.title = 'Admin Producción — ORO PÚRPURA';
     } else if (page === 'guide') {
@@ -354,13 +366,15 @@ export function App() {
     const targetPath =
       nextPage === 'storefront'
         ? '/bloques'
-        : nextPage === 'admin'
-          ? '/admin'
-          : nextPage === 'guide'
-            ? '/instruccion'
-            : nextPage === 'trace'
-              ? '/trace'
-              : '/';
+        : nextPage === 'science'
+          ? '/ciencia'
+          : nextPage === 'admin'
+            ? '/admin'
+            : nextPage === 'guide'
+              ? '/instruccion'
+              : nextPage === 'trace'
+                ? '/trace'
+                : '/';
     if (typeof window !== 'undefined' && window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
@@ -409,41 +423,47 @@ export function App() {
     const canonicalUrl =
       page === 'storefront'
         ? 'https://oropurpura.incatrailfoods.com/bloques'
-        : page === 'trace'
-          ? `https://oropurpura.incatrailfoods.com${window.location.pathname}`
-          : page === 'admin'
-            ? 'https://oropurpura.incatrailfoods.com/admin'
-            : page === 'guide'
-              ? 'https://oropurpura.incatrailfoods.com/instruccion'
-              : 'https://oropurpura.incatrailfoods.com/';
+        : page === 'science'
+          ? 'https://oropurpura.incatrailfoods.com/ciencia'
+          : page === 'trace'
+            ? `https://oropurpura.incatrailfoods.com${window.location.pathname}`
+            : page === 'admin'
+              ? 'https://oropurpura.incatrailfoods.com/admin'
+              : page === 'guide'
+                ? 'https://oropurpura.incatrailfoods.com/instruccion'
+                : 'https://oropurpura.incatrailfoods.com/';
 
     const pageTitle =
       page === 'storefront'
         ? `${t.showcase.title} — ORO PÚRPURA`
-        : page === 'admin'
-          ? 'Admin Producción — ORO PÚRPURA'
-          : page === 'guide'
-            ? 'Instrucción de Uso 10×10 cm — ORO PÚRPURA'
-            : page === 'trace'
-              ? 'Trazabilidad de Lotes — ORO PÚRPURA'
-              : t.meta.title;
+        : page === 'science'
+          ? SCIENCE_CODEX_CONTENT[lang].meta.title
+          : page === 'admin'
+            ? 'Admin Producción — ORO PÚRPURA'
+            : page === 'guide'
+              ? 'Instrucción de Uso 10×10 cm — ORO PÚRPURA'
+              : page === 'trace'
+                ? 'Trazabilidad de Lotes — ORO PÚRPURA'
+                : t.meta.title;
 
     const pageDescription =
       page === 'storefront'
         ? lang === 'es'
-          ? 'Explora y reserva bloques únicos numerados de cacao púrpura vivo de chakras en Zamora-Chinchipe (700–1,400 m), Beyond Organic, 0% fermentación y Direct Trade. Envíos en 24–48 h por Servientrega a todo el Ecuador.'
-          : 'Browse and reserve numbered actual-weight blocks of Wild-Crafted / Beyond Organic living purple cacao from Zamora-Chinchipe chakras (700–1,400 m), Ecuador.'
-        : page === 'trace'
-          ? lang === 'es'
-            ? 'Pasaporte público de origen en Zamora-Chinchipe, familias productoras y chakras, fecha de cosecha, estabilización FMAD y trazabilidad verificable en Base L2.'
-            : 'Public origin passport from Zamora-Chinchipe, chakra harvest provenance, FMAD stabilization, and Base L2 blockchain traceability.'
-          : page === 'guide'
-            ? 'Etiqueta imprimible 10×10 cm de instrucciones de preparación y conservación para envases de cacao púrpura vivo ORO PÚRPURA.'
-            : page === 'admin'
-              ? 'Oficina privada de gestión de inventario, lotes y etiquetas ORO PÚRPURA.'
-              : lang === 'es'
-                ? 'Cacao púrpura vivo de chakras en Zamora-Chinchipe (700–1,400 m), Beyond Organic, 0% fermentación y 0% tueste. Sellado al vacío en origen y Direct Trade. Envíos Servientrega a todo el Ecuador.'
-                : 'Unfermented, unroasted Wild-Crafted / Beyond Organic heirloom purple cacao from Zamora-Chinchipe chakras (700–1,400 m), Ecuador. Vacuum-sealed at origin with Servientrega shipping.';
+          ? 'Explora y reserva bloques únicos numerados de cacao púrpura vivo de chakras de bosque intacto en Zamora-Chinchipe (700–1,400 m), 0% fermentación y Trato Directo. Envíos en 24–48 h por Servientrega a todo el Ecuador.'
+          : 'Browse and reserve numbered actual-weight blocks of intact-forest living purple cacao from Zamora-Chinchipe chakras (700–1,400 m), Ecuador.'
+        : page === 'science'
+          ? SCIENCE_CODEX_CONTENT[lang].meta.description
+          : page === 'trace'
+            ? lang === 'es'
+              ? 'Pasaporte público de origen en Zamora-Chinchipe, familias productoras y chakras, fecha de cosecha, estabilización FMAD y trazabilidad verificable en Base L2.'
+              : 'Public origin passport from Zamora-Chinchipe, chakra harvest provenance, FMAD stabilization, and Base L2 blockchain traceability.'
+            : page === 'guide'
+              ? 'Etiqueta imprimible 10×10 cm de instrucciones de preparación y conservación para envases de cacao púrpura vivo ORO PÚRPURA.'
+              : page === 'admin'
+                ? 'Oficina privada de gestión de inventario, lotes y etiquetas ORO PÚRPURA.'
+                : lang === 'es'
+                  ? 'Cacao púrpura vivo de bosque intacto de chakras en Zamora-Chinchipe (700–1,400 m), 0% fermentación y 0% tueste. Sellado al vacío en origen y Trato Directo. Envíos Servientrega a todo el Ecuador.'
+                  : 'Unfermented, unroasted intact-forest heirloom purple cacao from Zamora-Chinchipe chakras (700–1,400 m), Ecuador. Vacuum-sealed at origin with Servientrega shipping.';
 
     document.title = pageTitle;
 
@@ -523,6 +543,11 @@ export function App() {
     navigateTo('storefront');
   };
 
+  const openScience = (e?: React.MouseEvent) => {
+    if (e) e.preventDefault();
+    navigateTo('science');
+  };
+
   return (
     <div id="top" className={page === 'home' ? 'has-floating-cta' : ''}>
       {/* Sticky Header */}
@@ -559,6 +584,16 @@ export function App() {
               onClick={(e) => handleAnchorClick(e, 'b2b')}
             >
               {t.nav.b2b}
+            </a>
+            <a
+              href="/ciencia"
+              className={`nav-codex-pill ${page === 'science' ? 'is-active' : ''}`}
+              onClick={(e) => openScience(e)}
+            >
+              <span className="nav-codex-spark" aria-hidden="true">
+                ◈
+              </span>
+              <span>{t.codexPortal.navLabel}</span>
             </a>
           </nav>
 
@@ -672,6 +707,13 @@ export function App() {
             >
               {t.nav.b2b} →
             </a>
+            <a
+              href="/ciencia"
+              className="mobile-codex-link"
+              onClick={(e) => openScience(e)}
+            >
+              ◈ {t.codexPortal.footerLink} →
+            </a>
             <div className="mobile-drawer-cta">
               <WhatsAppAction
                 phone={inventory.config.whatsappPhone}
@@ -723,6 +765,14 @@ export function App() {
             whatsappPhone={inventory.config.whatsappPhone}
             onClose={() => navigateTo('home')}
           />
+        ) : page === 'science' ? (
+          <ScienceCodexView
+            lang={lang}
+            availableBlocksCount={totalAvailableBlocks}
+            whatsappPhone={inventory.config.whatsappPhone}
+            onBackToHome={() => navigateTo('home')}
+            onOpenStorefront={() => openStorefront()}
+          />
         ) : page === 'storefront' ? (
           <LiveLotShowcase
             key={storefrontInitialLotId ?? 'default'}
@@ -732,6 +782,7 @@ export function App() {
             lots={inventory.lots}
             initialLotId={storefrontInitialLotId}
             onBackToHome={() => navigateTo('home')}
+            onOpenScience={(e) => openScience(e)}
           />
         ) : (
           <>
@@ -1111,6 +1162,23 @@ export function App() {
                     ))}
                   </div>
                 </div>
+
+                {/* Optional Strip to Biohacker & Biochemistry Codex */}
+                <div className="biohacker-portal-strip">
+                  <div className="biohacker-portal-strip-left">
+                    <span className="biohacker-portal-tag">
+                      <span aria-hidden="true">◈</span> {t.codexPortal.benefitsTag}
+                    </span>
+                    <p className="biohacker-portal-strip-text">{t.codexPortal.benefitsText}</p>
+                  </div>
+                  <a
+                    href="/ciencia"
+                    className="btn biohacker-portal-btn-sm"
+                    onClick={(e) => openScience(e)}
+                  >
+                    {t.codexPortal.benefitsCta}
+                  </a>
+                </div>
               </div>
             </section>
 
@@ -1239,7 +1307,7 @@ export function App() {
                   </figure>
                 </div>
 
-                {/* 5-Level Wild-Crafted / Beyond Organic Terroir Proof */}
+                {/* 3-Pillar Living-Biosphere Terroir Story */}
                 <div className="terroir-value-grid">
                   {t.origin.pillars.map((pillar) => (
                     <article key={pillar.num} className="terroir-value-card">
@@ -1253,57 +1321,39 @@ export function App() {
                   ))}
                 </div>
 
-                {/* Beyond Organic vs. Paper Seals Comparison Matrix */}
-                <div className="beyond-organic-panel">
-                  <div className="beyond-panel-head">
-                    <p className="eyebrow">{t.origin.beyondMatrix.eyebrow}</p>
-                    <h3 className="beyond-panel-title">{t.origin.beyondMatrix.title}</h3>
-                    <p className="beyond-panel-lead">{t.origin.beyondMatrix.lead}</p>
+                {/* Optional Portal to Dedicated Biohacker & Terroir Science Codex */}
+                <aside className="biohacker-portal-card" aria-label={t.codexPortal.originEyebrow}>
+                  <div className="biohacker-portal-top">
+                    <div className="biohacker-portal-copy">
+                      <p className="biohacker-portal-eyebrow">
+                        <span className="biohacker-portal-spark" aria-hidden="true">
+                          ◈
+                        </span>
+                        <span>{t.codexPortal.originEyebrow}</span>
+                      </p>
+                      <h3 className="biohacker-portal-title">{t.codexPortal.originTitle}</h3>
+                      <p className="biohacker-portal-body">{t.codexPortal.originBody}</p>
+                    </div>
+
+                    <div className="biohacker-portal-cta-col">
+                      <a
+                        href="/ciencia"
+                        className="btn biohacker-portal-btn"
+                        onClick={(e) => openScience(e)}
+                      >
+                        {t.codexPortal.originCta}
+                      </a>
+                    </div>
                   </div>
 
-                  <table className="beyond-matrix">
-                    <thead>
-                      <tr>
-                        <th scope="col">{t.origin.beyondMatrix.colCriterion}</th>
-                        <th scope="col">{t.origin.beyondMatrix.colCommodity}</th>
-                        <th scope="col">{t.origin.beyondMatrix.colCertified}</th>
-                        <th scope="col" className="beyond-col-oro">
-                          {t.origin.beyondMatrix.colZamora}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {t.origin.beyondMatrix.rows.map((row) => (
-                        <tr key={row.criterion}>
-                          <td data-label={t.origin.beyondMatrix.colCriterion}>
-                            {row.criterion}
-                          </td>
-                          <td data-label={t.origin.beyondMatrix.colCommodity}>
-                            {row.commodity}
-                          </td>
-                          <td data-label={t.origin.beyondMatrix.colCertified}>
-                            {row.certified}
-                          </td>
-                          <td
-                            data-label={t.origin.beyondMatrix.colZamora}
-                            className="beyond-col-oro"
-                          >
-                            {row.zamora}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-
-                  <div className="beyond-biosphere-note">
-                    <p className="beyond-biosphere-tag">
-                      {t.origin.beyondMatrix.biosphereTag}
-                    </p>
-                    <p className="beyond-biosphere-body">
-                      {t.origin.beyondMatrix.biosphereBody}
-                    </p>
+                  <div className="biohacker-portal-pills">
+                    {t.codexPortal.originPills.map((pill) => (
+                      <span key={pill} className="biohacker-portal-pill">
+                        {pill}
+                      </span>
+                    ))}
                   </div>
-                </div>
+                </aside>
 
                 {/* 2-Column Trust Block */}
                 <div className="trust-two-col trust-two-col-refined">
@@ -1581,6 +1631,9 @@ export function App() {
             <div className="footer-links">
               <a href="/bloques" onClick={(e) => openStorefront(e)}>
                 {t.nav.buyCta} ({totalAvailableBlocks})
+              </a>
+              <a href="/ciencia" onClick={(e) => openScience(e)}>
+                {t.codexPortal.footerLink}
               </a>
               <a href="/#faq" onClick={(e) => handleAnchorClick(e, 'faq')}>
                 {t.nav.faq}

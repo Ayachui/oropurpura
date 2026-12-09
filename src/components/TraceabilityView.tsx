@@ -122,8 +122,8 @@ export function TraceabilityView({
                   <dt>Edición / Modelo</dt>
                   <dd>
                     Tiraje limitado de {matchedLot.blocks.length}{' '}
-                    {matchedLot.blocks.length === 1 ? 'bloque' : 'bloques'} · Chakra Beyond Organic
-                    · Direct Trade Zamora-Chinchipe
+                    {matchedLot.blocks.length === 1 ? 'bloque' : 'bloques'} · Chakra de Bosque
+                    Intacto · Direct Trade Zamora-Chinchipe
                   </dd>
                 </div>
               </dl>
@@ -146,8 +146,7 @@ export function TraceabilityView({
                 <div>
                   <dt>Pureza y Empaque</dt>
                   <dd>
-                    Sellado al vacío en Zamora (sin fumigación portuaria) • Suelos de montaña Cd &lt;
-                    0.3 mg/kg • Nacional T/C 5.7–6.8
+                    Sellado al vacío en Zamora (sin fumigación portuaria) • Cacao Nacional de montaña (700–1,400 m)
                   </dd>
                 </div>
                 {inca?.nftTokenId && (

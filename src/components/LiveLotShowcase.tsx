@@ -35,6 +35,7 @@ interface LiveLotShowcaseProps {
   lots: InventoryLot[];
   initialLotId?: string | null;
   onBackToHome: () => void;
+  onOpenScience?: (e?: React.MouseEvent) => void;
 }
 
 function resolveHarvestDate(date: InventoryLot['harvestDate'], lang: Lang): string {
@@ -49,6 +50,7 @@ export function LiveLotShowcase({
   lots,
   initialLotId,
   onBackToHome,
+  onOpenScience,
 }: LiveLotShowcaseProps) {
   const activeLots = lots.filter((lot) => lot.active);
 
@@ -820,6 +822,15 @@ export function LiveLotShowcase({
                                 </span>
                                 <p className="lot-logistics-text">{t.showcase.logisticsNotice}</p>
                               </div>
+
+                              {onOpenScience && (
+                                <div className="lot-codex-drawer-link">
+                                  <span>{t.codexPortal.drawerText}</span>
+                                  <a href="/ciencia" onClick={onOpenScience}>
+                                    {t.codexPortal.drawerCta}
+                                  </a>
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>

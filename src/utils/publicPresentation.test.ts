@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONTENT } from '../data/content';
+import { SCIENCE_CODEX_CONTENT } from '../data/scienceCodexContent';
 import type { InventoryConfig, InventoryLot } from '../types/inventory';
 import { LOT_CATEGORIES, LOT_CATEGORY_ORDER } from './lotCategories';
 import { buildLotWhatsAppCaption } from './lotSummaryPng';
@@ -11,6 +12,8 @@ import {
 } from './whatsapp';
 
 const FORBIDDEN_PUBLIC_KG_REGEX = /(?<!\bmg)\/kg|\$\s*\/kg|USD\s*\/kg|por kilo|per-kilo|100\/kg/i;
+const FORBIDDEN_HACKNEYED_TERMS_REGEX = /beyond\s+organic|wild-crafted/i;
+const FORBIDDEN_EARLY_JARGON_REGEX = /quechers|gc-ms|icp-ms|gae\/g|dp4|dp6|t\/c|cd\s*<\s*0\.3/i;
 
 function collectAllPublicStrings(value: unknown, path = 'CONTENT'): Array<{ path: string; text: string }> {
   if (typeof value === 'string') {
@@ -28,7 +31,7 @@ function collectAllPublicStrings(value: unknown, path = 'CONTENT'): Array<{ path
 }
 
 describe('publicPresentation — non-commodity Grand Cru positioning & no public $/kg', () => {
-  it('contains zero /kg, $/kg, por kilo, or per-kilo copy across CONTENT.es and CONTENT.en', () => {
+  it('keeps main buyer journey free of $/kg, hackneyed terms, and early jargon while validating /ciencia codex', () => {
     for (const lang of ['es', 'en'] as const) {
       const c = CONTENT[lang];
       const staticStrings = collectAllPublicStrings(c, `CONTENT.${lang}`);
@@ -80,17 +83,61 @@ describe('publicPresentation — non-commodity Grand Cru positioning & no public
           false,
           `Unexpected Shuar-only generalization in ${entry.path}: "${entry.text}"`,
         );
+        assert.equal(
+          FORBIDDEN_HACKNEYED_TERMS_REGEX.test(entry.text),
+          false,
+          `Unexpected hackneyed organic term in ${entry.path}: "${entry.text}"`,
+        );
       }
 
-      const combinedCopy = allEntries.map((entry) => entry.text).join('\n');
-      assert.match(combinedCopy, /700–1,400\s*m/i);
-      assert.match(combinedCopy, /T\/C/);
-      assert.match(combinedCopy, /Melipon/i);
-      assert.match(combinedCopy, /Beyond Organic/i);
+      // Early buyer sections must stay free of melipona lead-ins & dense chemistry acronyms
+      const earlySections = collectAllPublicStrings(
+        {
+          ticker: c.ticker.stream(5),
+          hero: c.hero,
+          difference: c.difference,
+          homeLots: c.homeLots,
+          benefits: c.benefits,
+          showcase: c.showcase,
+        },
+        `EARLY.${lang}`,
+      );
+      for (const entry of earlySections) {
+        assert.equal(
+          /melipon/i.test(entry.text),
+          false,
+          `Melipona mention should not lead early in ${entry.path}: "${entry.text}"`,
+        );
+        assert.equal(
+          FORBIDDEN_EARLY_JARGON_REGEX.test(entry.text),
+          false,
+          `Heavy biochemical jargon belongs on /ciencia, not ${entry.path}: "${entry.text}"`,
+        );
+      }
 
-      assert.equal(c.origin.pillars.length, 5);
-      assert.equal(c.origin.beyondMatrix.rows.length, 6);
+      assert.equal(c.origin.pillars.length, 3);
+      assert.match(collectAllPublicStrings(c.origin).map((e) => e.text).join('\n'), /melipon/i);
       assert.ok(c.showcase.provenancePillars.length >= 4);
+
+      // Validate /ciencia Biohacker Codex completeness & cleanliness
+      const codex = SCIENCE_CODEX_CONTENT[lang];
+      const codexStrings = collectAllPublicStrings(codex, `CODEX.${lang}`);
+      for (const entry of codexStrings) {
+        assert.equal(
+          FORBIDDEN_PUBLIC_KG_REGEX.test(entry.text),
+          false,
+          `Unexpected public kg pricing reference in ${entry.path}: "${entry.text}"`,
+        );
+        assert.equal(/\u00AD/.test(entry.text), false);
+        assert.equal(/\bshuar\b/i.test(entry.text), false);
+        assert.equal(FORBIDDEN_HACKNEYED_TERMS_REGEX.test(entry.text), false);
+      }
+      assert.equal(codex.hero.kpis.length, 4);
+      assert.equal(codex.biochemistry.cards.length, 4);
+      assert.equal(codex.terroir.cards.length, 4);
+      assert.ok(codex.terroir.meliponaSpotlight.whyImportantBody.length > 40);
+      assert.equal(codex.matrix.rows.length, 6);
+      assert.equal(codex.glossary.items.length, 8);
     }
 
     for (const id of LOT_CATEGORY_ORDER) {
@@ -102,6 +149,7 @@ describe('publicPresentation — non-commodity Grand Cru positioning & no public
         assert.equal(/\u00AD/.test(cat.name[lang]), false);
         assert.equal(/\bshuar\b/i.test(cat.explainer[lang]), false);
         assert.equal(/\bshuar\b/i.test(cat.name[lang]), false);
+        assert.equal(FORBIDDEN_HACKNEYED_TERMS_REGEX.test(cat.explainer[lang]), false);
       }
     }
   });

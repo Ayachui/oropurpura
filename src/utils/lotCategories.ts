@@ -50,8 +50,8 @@ export const LOT_CATEGORIES: Record<LotCategoryId, LotCategoryMeta> = {
       en: 'Classic',
     },
     explainer: {
-      es: 'Cacao púrpura vivo de diario en chakras tradicionales de Zamora-Chinchipe (700–1,200 m): Wild-Crafted, Direct Trade, 0% fermentación y polifenoles intactos.',
-      en: 'Everyday living heirloom purple cacao from traditional chakras in Zamora-Chinchipe (700–1,200 m) — Wild-Crafted, Direct Trade, 0% fermentation, intact polyphenols.',
+      es: 'Cacao púrpura vivo de diario en chakras de bosque intacto en Zamora-Chinchipe (700–1,200 m): Trato Directo, 0% fermentación y polifenoles intactos.',
+      en: 'Everyday living heirloom purple cacao from intact-forest chakras in Zamora-Chinchipe (700–1,200 m) — Direct Trade, 0% fermentation, intact polyphenols.',
     },
     gradient: 'linear-gradient(125deg, #2D0B4E 0%, #5B21B6 55%, #7C3AED 100%)',
     softBg: 'linear-gradient(135deg, rgba(91, 33, 182, 0.08) 0%, rgba(124, 58, 237, 0.04) 100%)',
@@ -96,8 +96,8 @@ export const LOT_CATEGORIES: Record<LotCategoryId, LotCategoryMeta> = {
       en: 'Reserve',
     },
     explainer: {
-      es: 'Cacao relicto de alta montaña (1,300–1,400 m) moldeado por noches frías sin fungicidas, ríos minerales (Cd < 0.3 mg/kg) y estrés UV: alta densidad de flavanoles en añadas muy limitadas.',
-      en: 'High-altitude relic cacao (1,300–1,400 m) shaped by cool fungicide-free nights, clean mineral rivers (Cd < 0.3 mg/kg), and UV stress — elevated flavanol density, strictly limited vintage.',
+      es: 'Cacao relicto de alta montaña (1,300–1,400 m) moldeado por noches frías sin fungicidas y suelos minerales puros: alta densidad de flavanoles en añadas muy limitadas.',
+      en: 'High-altitude relic cacao (1,300–1,400 m) shaped by cool fungicide-free nights and clean mountain soils — elevated flavanol density, strictly limited vintage.',
     },
     gradient: 'linear-gradient(125deg, #4C0519 0%, #9F1239 50%, #D97706 100%)',
     softBg: 'linear-gradient(135deg, rgba(159, 18, 57, 0.09) 0%, rgba(217, 119, 6, 0.06) 100%)',
