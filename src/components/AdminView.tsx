@@ -1715,6 +1715,11 @@ export function AdminView({
                   placeholder="100"
                   required
                 />
+                <p className="mono admin-price-internal-hint">
+                  Uso interno para auto-calcular bloques (el sitio público oculta $/kg) · Ref.
+                  cliente: ${(parsedLotPricePerKg / 10).toFixed(2)}/100 g · $
+                  {(parsedLotPricePerKg / 50).toFixed(2)}/taza (20 g)
+                </p>
                 <div className="admin-category-row">
                   <span
                     className="admin-category-pill mono"

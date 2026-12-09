@@ -25,7 +25,6 @@ import {
   buildWaitlistWhatsAppMessage,
   formatBlockPrice,
   resolveLotPricePerGram,
-  resolveLotPricePerKg,
 } from '../utils/whatsapp';
 import { WhatsAppAction } from './WhatsAppAction';
 
@@ -117,10 +116,13 @@ export function LiveLotShowcase({
       : (filteredLots.find((lot) => lot.lotId === effectiveSelectedId) ?? null);
 
   const handleSelectLot = (lot: InventoryLot, tileEl?: HTMLElement | null) => {
-    const pricePerKg = resolveLotPricePerKg(lot, config);
+    const availBlocks = sortLotAvailableBlocks(lot, config, 'weight-asc');
+    const entryPriceUsd =
+      availBlocks[0]?.blockPriceUsd ??
+      Math.round(resolveLotPricePerGram(lot, config) * 100 * 100) / 100;
     setSelectedLotId(lot.lotId);
     setDetailsOpen(false);
-    trackLotSelect(lot.lotId, lot.title[lang], pricePerKg);
+    trackLotSelect(lot.lotId, lot.title[lang], entryPriceUsd);
     if (tileEl) {
       tileEl.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
     }
@@ -131,10 +133,11 @@ export function LiveLotShowcase({
   };
 
   const renderBlockCard = (entry: AvailableBlockEntry, showLotHeader: boolean) => {
-    const { lot, block, pricePerKgUsd, pricePerGramUsd, blockPriceUsd, isStarter } = entry;
+    const { lot, block, pricePerGramUsd, blockPriceUsd, isStarter } = entry;
     const lotTitle = lot.title[lang];
     const category = resolveLotCategory(lot, config);
     const priceFormatted = formatBlockPrice(block.weight_g, pricePerGramUsd);
+    const cupPriceFormatted = formatBlockPrice(20, pricePerGramUsd);
     const cupsEstimate = Math.max(1, Math.round(block.weight_g / 20));
     const waMessage = buildBlockWhatsAppMessage({
       lang,
@@ -174,7 +177,9 @@ export function LiveLotShowcase({
                 {lot.lotId} · {lotTitle}
               </span>
             </span>
-            <span className="block-lot-origin-rate mono">${pricePerKgUsd}/kg</span>
+            <span className="block-lot-origin-rate mono">
+              {category.stars} {category.shortTag[lang]}
+            </span>
           </button>
         )}
 
@@ -208,6 +213,9 @@ export function LiveLotShowcase({
               <span className="block-weight-unit">g</span>
             </div>
             <div className="block-servings">{t.showcase.servingsFormat(cupsEstimate)}</div>
+            <div className="block-cup-rate mono">
+              {t.showcase.cupRateFormat(cupPriceFormatted)}
+            </div>
           </div>
 
           <div className="block-price-col">
@@ -279,6 +287,15 @@ export function LiveLotShowcase({
           <h1 className="storefront-h1">{t.showcase.title}</h1>
           <p className="storefront-subtitle">{t.showcase.subtitle}</p>
         </header>
+
+        <div className="storefront-provenance-strip" aria-label={t.origin.eyebrow}>
+          {t.showcase.provenancePillars.map((pillar) => (
+            <span key={pillar} className="storefront-provenance-item mono">
+              <span className="storefront-provenance-dot" aria-hidden="true" />
+              <span>{pillar}</span>
+            </span>
+          ))}
+        </div>
 
         {activeLots.length === 0 ? (
           <div className="waitlist-card">
@@ -365,8 +382,9 @@ export function LiveLotShowcase({
                             style={{ background: meta.gradient }}
                             aria-hidden="true"
                           />
-                          <span>{meta.shortTag[lang]}</span>
-                          <span className="cat-filter-rate mono">{meta.priceRangeLabel}</span>
+                          <span>
+                            {meta.stars} {meta.shortTag[lang]}
+                          </span>
                           <span className="cat-filter-count mono">({count})</span>
                         </button>
                       );
@@ -454,7 +472,6 @@ export function LiveLotShowcase({
               >
                 {filteredLots.map((lot) => {
                   const category = resolveLotCategory(lot, config);
-                  const lotPricePerKg = resolveLotPricePerKg(lot, config);
                   const lotPricePerGram = resolveLotPricePerGram(lot, config);
                   const availBlocks = sortLotAvailableBlocks(lot, config, 'weight-asc');
                   const minWeight = availBlocks[0]?.block.weight_g ?? null;
@@ -502,7 +519,7 @@ export function LiveLotShowcase({
                           <span>{category.shortTag[lang]}</span>
                         </span>
 
-                        <span className="lot-tile-rate mono">${lotPricePerKg}/kg</span>
+                        <span className="lot-tile-rate mono">{lot.altitude}</span>
 
                         <span
                           className={`lot-tile-stock mono ${
@@ -516,7 +533,9 @@ export function LiveLotShowcase({
                           <span>
                             {isSoldOut
                               ? t.showcase.soldOutShort
-                              : t.showcase.availableShort(availBlocks.length)}
+                              : `${availBlocks.length}/${lot.blocks.length} ${
+                                  lang === 'es' ? 'disp.' : 'avail.'
+                                }`}
                           </span>
                         </span>
                       </div>
@@ -525,7 +544,9 @@ export function LiveLotShowcase({
                         <div className="lot-tile-meta mono">
                           <span>{lot.lotId}</span>
                           <span>·</span>
-                          <span>{lot.altitude}</span>
+                          <span>{resolveHarvestDate(lot.harvestDate, lang)}</span>
+                          <span>·</span>
+                          <span>{t.showcase.editionShort(lot.blocks.length)}</span>
                         </div>
                         <div className="lot-tile-title">{lot.title[lang]}</div>
                         <div className="lot-tile-origin">{lot.origin[lang]}</div>
@@ -629,7 +650,10 @@ export function LiveLotShowcase({
                   const lotTitle = selectedLot.title[lang];
                   const category = resolveLotCategory(selectedLot, config);
                   const imageUrl = resolveLotImageUrl(selectedLot, config);
-                  const lotPricePerKg = resolveLotPricePerKg(selectedLot, config);
+                  const selectedCupPrice = formatBlockPrice(
+                    20,
+                    resolveLotPricePerGram(selectedLot, config),
+                  );
                   const highlights = extractIngredientHighlights(selectedLot.formula[lang], lang, 5);
                   const inca = selectedLot.incaTrailLot;
 
@@ -653,8 +677,6 @@ export function LiveLotShowcase({
                           >
                             <span aria-hidden="true">{category.stars}</span>
                             <span>{category.name[lang]}</span>
-                            <span className="lot-category-pill-sep">·</span>
-                            <span className="mono">${lotPricePerKg}/kg</span>
                           </span>
                         </div>
 
@@ -665,6 +687,9 @@ export function LiveLotShowcase({
                               <span className="lot-harvest-pill mono">
                                 {t.showcase.harvestLabel}:{' '}
                                 {resolveHarvestDate(selectedLot.harvestDate, lang)}
+                              </span>
+                              <span className="lot-harvest-pill mono">
+                                {t.showcase.editionBadge(selectedLot.blocks.length)}
                               </span>
                             </div>
 
@@ -683,7 +708,10 @@ export function LiveLotShowcase({
                                   aria-hidden="true"
                                 />
                                 {singleLotEntries.length > 0
-                                  ? t.showcase.blocksCountHeading(singleLotEntries.length)
+                                  ? t.showcase.blocksRemainingOfTotal(
+                                      singleLotEntries.length,
+                                      selectedLot.blocks.length,
+                                    )
                                   : t.showcase.soldOutShort}
                               </span>
 
@@ -788,7 +816,7 @@ export function LiveLotShowcase({
                                     color: category.textOnGradient,
                                   }}
                                 >
-                                  ${lotPricePerKg}/KG
+                                  {t.showcase.editionBadge(selectedLot.blocks.length)}
                                 </span>
                                 <p className="lot-logistics-text">{t.showcase.logisticsNotice}</p>
                               </div>
@@ -806,7 +834,11 @@ export function LiveLotShowcase({
                               : t.ticker.soldOutLabel}
                           </h3>
                           <p className="blocks-stage-sub mono">
-                            {t.showcase.exactWeightRateHint(lotPricePerKg)}
+                            {t.showcase.editionSubline(
+                              selectedLot.blocks.length,
+                              selectedLot.altitude,
+                              selectedCupPrice,
+                            )}
                           </p>
                         </div>
 

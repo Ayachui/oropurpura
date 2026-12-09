@@ -431,7 +431,7 @@ export function trackViewStorefront(lotCount: number, availableBlocks: number): 
   }
 }
 
-export function trackLotSelect(lotId: string, lotTitle: string, pricePerKgUsd: number): void {
+export function trackLotSelect(lotId: string, lotTitle: string, entryPriceUsd: number): void {
   if (typeof window === 'undefined') return;
   const w = window as MarketingWindow;
 
@@ -442,7 +442,7 @@ export function trackLotSelect(lotId: string, lotTitle: string, pricePerKgUsd: n
         {
           item_id: lotId,
           item_name: lotTitle,
-          price: pricePerKgUsd,
+          price: entryPriceUsd,
         },
       ],
     });
@@ -453,7 +453,7 @@ export function trackLotSelect(lotId: string, lotTitle: string, pricePerKgUsd: n
       content_name: lotTitle,
       content_type: 'product',
       currency: 'USD',
-      value: pricePerKgUsd,
+      value: entryPriceUsd,
     });
   }
   if (activeMarketingConfig.tiktokPixelId && w.ttq?.track) {
@@ -462,7 +462,7 @@ export function trackLotSelect(lotId: string, lotTitle: string, pricePerKgUsd: n
       content_name: lotTitle,
       content_type: 'product',
       currency: 'USD',
-      value: pricePerKgUsd,
+      value: entryPriceUsd,
     });
   }
 }

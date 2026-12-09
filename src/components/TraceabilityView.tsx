@@ -118,6 +118,14 @@ export function TraceabilityView({
                     {matchedLot.altitude} • {inca?.harvestDate || harvestDate}
                   </dd>
                 </div>
+                <div>
+                  <dt>Edición / Modelo</dt>
+                  <dd>
+                    Tiraje limitado de {matchedLot.blocks.length}{' '}
+                    {matchedLot.blocks.length === 1 ? 'bloque' : 'bloques'} · Chakra Beyond Organic
+                    · Direct Trade Zamora-Chinchipe
+                  </dd>
+                </div>
               </dl>
             </article>
 
@@ -133,6 +141,13 @@ export function TraceabilityView({
                   <dd>
                     0 días fermentación • Vacío ≤ {inca?.secondaryDryingTempC ?? 75} °C
                     {inca?.finalMoisturePercent ? ` • ${inca.finalMoisturePercent}% humedad` : ''}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Pureza y Empaque</dt>
+                  <dd>
+                    Sellado al vacío en Zamora (sin fumigación portuaria) • Suelos de montaña Cd &lt;
+                    0.3 mg/kg • Nacional T/C 5.7–6.8
                   </dd>
                 </div>
                 {inca?.nftTokenId && (

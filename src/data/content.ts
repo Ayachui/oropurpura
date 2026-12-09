@@ -72,6 +72,9 @@ export interface SiteContent {
     soldOutBtn: string;
     fromPrice: (price: string) => string;
     availableCount: (count: number) => string;
+    editionSize: (total: number) => string;
+    availableOfTotal: (avail: number, total: number) => string;
+    perCupHint: (cupPrice: string) => string;
   };
   benefits: {
     eyebrow: string;
@@ -126,6 +129,7 @@ export interface SiteContent {
     eyebrow: string;
     title: string;
     subtitle: string;
+    provenancePillars: string[];
     step1Eyebrow: string;
     step1Title: string;
     step1Hint: string;
@@ -160,7 +164,11 @@ export interface SiteContent {
     blocksCountHeading: (count: number) => string;
     soldOutShort: string;
     viewLotLink: string;
-    exactWeightRateHint: (pricePerKg: number) => string;
+    editionSubline: (totalBlocks: number, altitude: string, cupPrice: string) => string;
+    editionShort: (totalBlocks: number) => string;
+    editionBadge: (totalBlocks: number) => string;
+    blocksRemainingOfTotal: (avail: number, total: number) => string;
+    cupRateFormat: (cupPrice: string) => string;
     step2Eyebrow: string;
     step2Title: string;
     steps: string[];
@@ -184,6 +192,30 @@ export interface SiteContent {
   origin: {
     eyebrow: string;
     title: string;
+    subtitle: string;
+    pillars: Array<{
+      num: string;
+      tag: string;
+      title: string;
+      body: string;
+    }>;
+    beyondMatrix: {
+      eyebrow: string;
+      title: string;
+      lead: string;
+      colCriterion: string;
+      colCommodity: string;
+      colCertified: string;
+      colZamora: string;
+      rows: Array<{
+        criterion: string;
+        commodity: string;
+        certified: string;
+        zamora: string;
+      }>;
+      biosphereTag: string;
+      biosphereBody: string;
+    };
     zamoraTitle: string;
     zamoraBody: string;
     tznkBadge: string;
@@ -259,7 +291,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
     },
     ticker: {
       stream: (count) =>
-        `MICRO-LOTES VIVOS DE ZAMORA-CHINCHIPE • 0% FERMENTACIÓN • BLOQUES ÚNICOS ($100/KG) • DISPONIBLES: ${count} ${
+        `MICRO-LOTES DE ALTURA ZAMORA-CHINCHIPE (700–1,400 M) • BEYOND ORGANIC • 0% FERMENTACIÓN • EDICIÓN LIMITADA • DISPONIBLES: ${count} ${
           count === 1 ? 'BLOQUE' : 'BLOQUES'
         }`,
       availablePrefix: 'DISPONIBLES:',
@@ -279,14 +311,14 @@ export const CONTENT: Record<Lang, SiteContent> = {
       whatsappDirect: 'WhatsApp',
     },
     hero: {
-      eyebrow: 'ZAMORA-CHINCHIPE • ORIGEN 5300 AÑOS',
+      eyebrow: 'ZAMORA-CHINCHIPE (700–1,400 M) • ORIGEN 5300+ AÑOS • BEYOND ORGANIC',
       h1: 'NO ES CHOCOLATE. ES CACAO PÚRPURA VIVO.',
       subtitle:
-        'Pasta pura de cacao ancestral sin fermentar ni tostar. Parte trozos de tu bloque, mídelos a cucharadas y prepárala en 30 segundos para enfoque mental, circulación y vitalidad.',
+        'Cacao Nacional relicto cosechado a mano en chakras policultivo de Zamora-Chinchipe, sin fermentar ni tostar y sellado al vacío en origen (0% fumigación portuaria). Parte trozos y prepáralo en 30 segundos para enfoque limpio, circulación y vitalidad.',
       chips: [
-        '100% Púrpura Nativo',
-        'Hasta 10× más antioxidantes',
-        'Bloques únicos de peso real',
+        'Genética Nacional T/C 5.7–6.8 · 700–1,400 m',
+        'Beyond Organic · Meliponas & Cd < 0.3 mg/kg',
+        'Sellado en Zamora · Direct Trade +200%',
       ],
       ctaPrimary: 'Elegir mi bloque disponible →',
       ctaSecondary: '¿Por qué es diferente?',
@@ -299,7 +331,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         'Vaso de vidrio borosilicato con cacao púrpura vivo espumoso color ciruela ahumado, cáustica violeta sobre porcelana mineral fría, trozos densos partidos a mano, nibs triturados y hojas de hierba luisa con gotas de rocío.',
     },
     difference: {
-      eyebrow: 'EL GRAN CONTRASTE • 5 DIFERENCIAS CLARAS',
+      eyebrow: 'EL GRAN CONTRASTE • 6 DIFERENCIAS CLARAS',
       title: '¿Por qué nuestro cacao es púrpura y el resto es marrón?',
       subtitle:
         'El cacao en el árbol es púrpura brillante. La industria lo fermenta durante días y lo tuesta a 140 °C para hacer dulces: ese calor lo vuelve marrón y destruye hasta el 90% de sus propiedades medicinales.',
@@ -330,7 +362,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           metric: 'Antioxidantes',
           conventional: 'Se pierde hasta el 80–90% (1.0–4.8 mg/g de epicatequina).',
-          oro: '4–10× más polifenoles activos (17.0–19.5 mg/g) para tu cuerpo.',
+          oro: 'El estrés UV de altura (700–1,400 m) concentra 4–10× más polifenoles activos (17.0–19.5 mg/g) preservados sin tueste.',
           highlight: '4–10× MÁS POTENCIA',
         },
         {
@@ -344,25 +376,34 @@ export const CONTENT: Record<Lang, SiteContent> = {
           conventional: 'Postre industrial con pico rápido de azúcar.',
           oro: 'Nutracéutico vivo para circulación, foco limpio y energía estable por 4–6 h.',
         },
+        {
+          metric: 'Origen y economía',
+          conventional: 'Materia prima de bolsa (commodity) en monocultivo bajo sol o clon CCN-51 por miles de toneladas.',
+          oro: 'Chakras Shuar policultivo (700–1,400 m): Wild-Crafted / Beyond Organic, genética Nacional (T/C 5.7–6.8) y Direct Trade (+200–250% sobre bolsa).',
+          highlight: 'NO ES COMMODITY',
+        },
       ],
     },
     homeLots: {
-      eyebrow: 'MICRO-LOTES ACTIVOS HOY • PRECIO POR PESO REAL',
-      title: 'Cosechas vivas disponibles ahora',
+      eyebrow: 'EDICIONES LIMITADAS BEYOND ORGANIC • ZAMORA-CHINCHIPE',
+      title: 'Cosechas numeradas disponibles ahora',
       subtitle:
-        'Cada lote proviene de una comunidad Shuar específica en Zamora-Chinchipe y se corta en bloques artesanales irrepetibles.',
+        'Cada lote nace en chakras Shuar policultivo de Zamora-Chinchipe (700–1,400 m) con tiraje limitado y se sella al vacío en origen en bloques únicos.',
       viewAllBtn: (count) => `Ver todos los bloques (${count}) →`,
       chooseLotBtn: 'Comprar este lote →',
       soldOutBtn: 'Ver detalles del lote →',
       fromPrice: (price) => `Desde ${price}`,
       availableCount: (count) =>
         count === 1 ? '1 bloque disponible' : `${count} bloques disponibles`,
+      editionSize: (total) => (total === 1 ? 'Tiraje: 1 bloque' : `Tiraje: ${total} bloques`),
+      availableOfTotal: (avail, total) => `${avail} de ${total} disponibles`,
+      perCupHint: (cupPrice) => `≈ ${cupPrice} / taza (20 g)`,
     },
     benefits: {
       eyebrow: 'PROPIEDADES MEDICINALES Y BENEFICIOS',
       title: '¿Qué hace el cacao púrpura vivo en tu cuerpo?',
       lead:
-        'Al conservar sus polifenoles y teobromina intactos, una taza diaria actúa como un tónico vascular y cognitivo limpio.',
+        'En el corredor de 700–1,400 m de Zamora-Chinchipe, las noches frías frenan hongos sin fungicidas, los ríos de montaña mantienen el cadmio bajo (< 0.3 mg/kg) y el estrés UV multiplica los flavanoles. Al conservarlo sin fermentar ni tostar, cada taza es un tónico vascular y cognitivo limpio.',
       photoAlt:
         'Grano de cacao púrpura partido en crudo y trozos densos de pasta viva con escarcha cristalina de manteca y nibs triturados sobre porcelana mineral fría con cáustica violeta.',
       photoTag: 'GRANO PELADO • 100% PURO',
@@ -378,10 +419,10 @@ export const CONTENT: Record<Lang, SiteContent> = {
         },
         {
           num: '02',
-          tag: 'Teobromina Nativa',
+          tag: 'Teobromina Nativa · T/C 5.7–6.8',
           title: 'Enfoque Mental sin Nerviosismo',
           description:
-            'Aumenta el flujo sanguíneo al cerebro y mejora la concentración durante 4–6 horas, sin taquicardia ni el bajón del café.',
+            'Proporción ancestral teobromina/cafeína (5.7–6.8 vs. > 9 en híbridos) que eleva el flujo cerebral durante 4–6 h sin taquicardia ni el bajón del café.',
         },
         {
           num: '03',
@@ -406,10 +447,10 @@ export const CONTENT: Record<Lang, SiteContent> = {
         },
         {
           num: '06',
-          tag: '80–95 mg GAE/g',
+          tag: '80–95 mg GAE/g · Cd < 0.3 mg/kg',
           title: 'Potencia Antioxidante Celular',
           description:
-            'Combate la inflamación silenciosa y el envejecimiento celular. Densidad antioxidante hasta 10× mayor que el chocolate oscuro común.',
+            'Estrés UV y noches frías (700–1,400 m) junto a ríos minerales puros (Cd < 0.3 mg/kg) elevan epicatequina y antocianinas hasta 10× frente al chocolate oscuro común, sin fungicidas.',
         },
       ],
       disclaimer:
@@ -458,15 +499,15 @@ export const CONTENT: Record<Lang, SiteContent> = {
       ],
     },
     homeCtas: {
-      afterRitualEyebrow: 'MICRO-LOTES ACTIVOS • PRECIO POR PESO REAL',
+      afterRitualEyebrow: 'EDICIONES LIMITADAS DE ZAMORA • TIRAJE NUMERADO',
       afterRitualTitle: '¿Listo para probar tu primer bloque vivo?',
       afterRitualSub:
-        'Explora los bloques disponibles del lote actual y reserva el tuyo en 1 clic por WhatsApp.',
+        'Explora los bloques disponibles de la cosecha actual y reserva tu pieza numerada en 1 clic por WhatsApp.',
       afterRitualBtn: 'Comprar mi bloque →',
       afterOriginEyebrow: 'ENVÍOS SERVIENTREGA (24–48 H) A LAS 24 PROVINCIAS',
-      afterOriginTitle: 'Reserva tu bloque único del lote actual',
+      afterOriginTitle: 'Reserva tu bloque único de esta añada',
       afterOriginSub:
-        'Precio exacto calculado según el peso real y la rareza de cada cosecha. El envío se calcula aparte al confirmar tu ciudad.',
+        'Cada bloque lleva su peso exacto, altitud de finca y número dentro de un tiraje limitado de Zamora. El envío se calcula aparte al confirmar tu ciudad.',
       afterOriginBtn: 'Ir a la vitrina de bloques →',
       closingEyebrow: 'STOCK EN VIVO • ZAMORA, ECUADOR',
       closingTitle: 'Elige tu bloque y recíbelo en 24\u2060–\u206048\u00A0h',
@@ -478,14 +519,20 @@ export const CONTENT: Record<Lang, SiteContent> = {
       closingWaBtn: 'Consultar por WhatsApp',
     },
     showcase: {
-      eyebrow: 'TIENDA • CACAO PÚRPURA VIVO',
+      eyebrow: 'TIENDA • CACAO VIVO WILD-CRAFTED DE ALTURA',
       title: 'Elige tu Cacao Púrpura',
       subtitle:
-        'Micro-lotes únicos de Zamora-Chinchipe cortados a mano. Filtra, ordena y reserva tu bloque disponible directo por WhatsApp.',
+        'Añadas limitadas de chakras policultivo de Zamora-Chinchipe (700–1,400 m): producto de una biosfera viva (Wild-Crafted / Beyond Organic), sellado al vacío en origen y cortado en bloques únicos numerados.',
+      provenancePillars: [
+        'Beyond Organic · Chakras 700–1,400 m',
+        'Abejas Meliponas · Cd < 0.3 mg/kg',
+        'Sellado en Zamora · 0% fumigación portuaria',
+        'Direct Trade +200–250% · Tiraje numerado',
+      ],
       step1Eyebrow: 'PASO 1 · ELIGE LA COSECHA',
       step1Title: '¿Qué cosecha quieres probar?',
       step1Hint:
-        'El precio por kilo refleja la rareza del origen y la receta — desde $100/kg en nuestra Cosecha Clásica hasta micro-lotes de colección.',
+        'Cada micro-lote refleja su altitud, microterruño Shuar y tiraje finito — elige una pieza según las tazas o dosis ceremoniales que buscas.',
       tierScaleLabel: 'Guía de categorías por rareza:',
       allCategoriesLabel: 'Todas',
       categoryFilterAria: 'Filtrar por categoría de rareza',
@@ -499,8 +546,8 @@ export const CONTENT: Record<Lang, SiteContent> = {
         `${blockCount} ${blockCount === 1 ? 'bloque disponible' : 'bloques disponibles'} en ${lotCount} ${lotCount === 1 ? 'cosecha' : 'cosechas'}`,
       lotSortLabel: 'Ordenar cosechas',
       lotSortOptions: {
-        priceAsc: 'Precio $/kg: menor a mayor',
-        priceDesc: 'Precio $/kg: mayor a menor',
+        priceAsc: 'Categoría: Clásica → Colección',
+        priceDesc: 'Categoría: Colección → Clásica',
         stockDesc: 'Más disponibles',
         newest: 'Más recientes',
       },
@@ -519,7 +566,12 @@ export const CONTENT: Record<Lang, SiteContent> = {
         count === 1 ? '1 bloque disponible' : `${count} bloques disponibles`,
       soldOutShort: 'Agotado',
       viewLotLink: 'Ver cosecha →',
-      exactWeightRateHint: (pricePerKg) => `$${pricePerKg}/kg · peso real exacto`,
+      editionSubline: (totalBlocks, altitude, cupPrice) =>
+        `Tiraje limitado de ${totalBlocks} ${totalBlocks === 1 ? 'bloque' : 'bloques'} · ${altitude} · ≈ ${cupPrice}/taza (20 g)`,
+      editionShort: (totalBlocks) => `Ed. ${totalBlocks} blq.`,
+      editionBadge: (totalBlocks) => `TIRAJE: ${totalBlocks} BLOQUES`,
+      blocksRemainingOfTotal: (avail, total) => `${avail} de ${total} bloques disponibles`,
+      cupRateFormat: (cupPrice) => `≈ ${cupPrice} / taza`,
       step2Eyebrow: 'PASO 2 · ELIGE EL TAMAÑO DE TU BLOQUE',
       step2Title: 'Bloques artesanales de esta cosecha',
       steps: [
@@ -536,7 +588,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       formulaLabel: 'Ingredientes',
       almacenLabel: 'Datos del lote (Almacén)',
       logisticsNotice:
-        'Pagas el peso exacto de tu bloque según la tarifa de esta cosecha. El envío por Servientrega se calcula aparte al confirmar tu ciudad en WhatsApp.',
+        'Cada bloque es una pieza única numerada de una cosecha finita de Zamora, sellada al vacío en origen (sin fumigación portuaria), con peso exacto y origen verificable. El envío por Servientrega se calcula aparte al confirmar tu ciudad en WhatsApp.',
       blockPrefix: 'BLOQUE',
       statusAvailable: 'DISPONIBLE',
       plusShipping: '+ envío Servientrega',
@@ -546,33 +598,119 @@ export const CONTENT: Record<Lang, SiteContent> = {
       noLotsFallback: 'Próxima cosecha en preparación. Escríbenos por WhatsApp para reservar.',
     },
     origin: {
-      eyebrow: 'ORIGEN ZAMORA-CHINCHIPE • PROYECTO TZNK & FUNDADOR',
-      title: 'Trazabilidad directa desde la cuna del cacao',
+      eyebrow: 'TERROIR ZAMORA-CHINCHIPE (700–1,400 M) • WILD-CRAFTED / BEYOND ORGANIC',
+      title: 'Producto de una biosfera viva, no materia prima de bolsa',
+      subtitle:
+        'El cacao Nacional de las chakras tradicionales de Zamora-Chinchipe (700–1,400 m) no es un insumo agrícola masivo: evaluarlo por la bolsa (ICE) o por sellos de papel como USDA Organic / EU Bio equivale a medir un bosque amazónico intacto con reglas de invernadero industrial.',
+      pillars: [
+        {
+          num: '01',
+          tag: 'MAYO-CHINCHIPE · 5,300+ AÑOS · T/C 5.7–6.8',
+          title: 'Punto cero genético del cacao',
+          body: 'Cuna científica de Theobroma cacao (cultura Mayo-Chinchipe). Mientras en la costa el clon CCN-51 desplazó al Nacional, en la Amazonía montana sobreviven poblaciones relictas con marcador teobromina/cafeína T/C ≈ 5.7–6.8 (frente a > 9 en híbridos industriales).',
+        },
+        {
+          num: '02',
+          tag: '700–1,400 M · RÍOS DE MONTAÑA · Cd < 0.3 mg/kg',
+          title: 'Escudo natural de altura y suelos minerales',
+          body: 'Las noches frías impiden epidemias de moniliasis y escoba de bruja sin necesidad de fungicidas. Los ríos de montaña drenan suelos minerales con cadmio natural mínimo (< 0.3 mg/kg), y el estrés UV concentra polifenoles y antocianinas protectoras.',
+        },
+        {
+          num: '03',
+          tag: 'CHAKRA POLICULTIVO · 0% FERTILIZANTES',
+          title: 'Sistema «chakra»: bosque comestible multiestrato',
+          body: 'Sin monocultivos bajo sol ni fertilizantes sintéticos: los árboles de cacao crecen en simbiosis bajo dosel de cedrela y guayacán junto a aguacate, guayaba, cítricos, palmas, yuca y lianas medicinales cuya hojarasca regenera el suelo.',
+        },
+        {
+          num: '04',
+          tag: 'ABEJAS MELIPONAS · BIOINDICADOR VIVO',
+          title: 'Meliponas silvestres y polinización natural',
+          body: 'En las chakras sanas trabajan abejas sin aguijón Meliponini y polinizadores nativos que mueren al instante con cualquier agroquímico. Son indicador biológico vivo de pureza ambiental y sostienen el vigor genético de árboles centenarios.',
+        },
+        {
+          num: '05',
+          tag: 'BEYOND ORGANIC · GC-MS/MS & ICP-MS',
+          title: 'Prueba de laboratorio en vez de sello pagado',
+          body: 'Los sellos USDA / EU Bio gravan a familias Shuar sin impedir monocultivos ni fumigación en puertos. Verificamos cada lote por hechos analíticos (pesticidas QuEChERS GC-MS/MS, metales ICP-MS Cd < 0.3 mg/kg, perfil T/C) y sellamos al vacío en Zamora.',
+        },
+      ],
+      beyondMatrix: {
+        eyebrow: 'POR QUÉ «ORGÁNICO POR NATURALEZA» SUPERA AL «ORGÁNICO DE PAPEL»',
+        title: 'Lujo biosférico frente al cacao de bolsa y al sello burocrático',
+        lead: 'Un certificado anual audita un papel; nuestra trazabilidad demuestra la pureza real de cada lote desde la chakra hasta el empaque sellado en origen.',
+        colCriterion: 'Criterio',
+        colCommodity: 'Cacao de bolsa (CCN-51 / masivo)',
+        colCertified: '«Orgánico» certificado (USDA / EU Bio)',
+        colZamora: 'Nacional de chakras Zamora (700–1,400 m)',
+        rows: [
+          {
+            criterion: 'Ecosistema',
+            commodity: 'Deforestación y monocultivo a pleno sol.',
+            certified: 'A menudo el mismo monocultivo con límites químicos.',
+            zamora: 'Bosque comestible multiestrato (chakra) con biodiversidad viva.',
+          },
+          {
+            criterion: 'Genética',
+            commodity: 'Clones de alto rendimiento y perfil plano.',
+            certified: 'Cualquiera (con frecuencia CCN-51 o híbridos).',
+            zamora: 'Ancestral Nacional endémico (T/C 5.7–6.8) y rescate relicto.',
+          },
+          {
+            criterion: 'Defensa sanitaria',
+            commodity: 'Pesticidas y fungicidas sintéticos.',
+            certified: 'Insumos «permitidos» (p. ej. sulfato de cobre).',
+            zamora: 'Barrera térmica de altura (700–1,400 m) e inmunidad forestal.',
+          },
+          {
+            criterion: 'Polinización y agua',
+            commodity: 'Fauna empobrecida, riego artificial y escorrentías.',
+            certified: 'Variable; rara vez conserva polinizadores nativos.',
+            zamora: 'Ríos limpios de montaña, abejas meliponas y microflora intacta.',
+          },
+          {
+            criterion: 'Prueba de pureza',
+            commodity: 'Inexistente + fumigación obligatoria con gases en puerto.',
+            certified: 'Sello anual de papel de una agencia externa.',
+            zamora: 'Cero pesticidas (GC-MS/MS), Cd < 0.3 mg/kg (ICP-MS), sellado en Zamora sin fumigación.',
+          },
+          {
+            criterion: 'Valor para la familia',
+            commodity: '5–10% del precio final del producto.',
+            certified: 'Prima fija menor sobre la cotización bursátil.',
+            zamora: 'Direct Trade (+200–250% sobre mercado): el capital protege el bosque en Zamora.',
+          },
+        ],
+        biosphereTag: 'COMPRA COMO CONSERVACIÓN DE LA BIOSFERA',
+        biosphereBody:
+          'Al elegir una edición numerada de Zamora-Chinchipe financias directamente la preservación de las chakras, ríos limpios, abejas meliponas y genética de 5,300 años — haciendo más rentable conservar el bosque vivo que talarlo para pasto o CCN-51.',
+      },
       zamoraTitle: 'Origen Zamora & Proyecto TZNK',
       zamoraBody:
-        'Recolección directa en bosques montanos de Zamora-Chinchipe (900–1,362 m) junto a familias Shuar (Napurak y Los Bayanes). Cada bloque viaja al vacío en bolsa metalizada con QR-pasaporte TZNK.',
+        'Recolección directa bajo modelo Direct Trade en chakras policultivo de Zamora-Chinchipe (700–1,400 m) junto a familias Shuar (Napurak y Los Bayanes). Sellado hermético al vacío en origen (0% fumigación portuaria) en bolsa metalizada con QR-pasaporte TZNK.',
       tznkBadge: 'TRAZABILIDAD VERIFICADA • INCA TRAIL FOODS',
       tznkLinkLabel: 'Verificar en incatrailfoods.com ↗',
       founderRole: 'FUNDADOR • THE INCA TRAIL FOODS / CACAO ZAMORA',
       founderName: 'Eugenio Ayachui',
       founderBio:
         'Ingeniero de procesos alimentarios en Zamora, Ecuador. Creador de la plataforma tecnológica que preserva el cacao púrpura vivo sin fermentar.',
-      packagingTag: 'EMPAQUE AL VACÍO + QR TZNK',
-      packagingMeta: 'PESO REAL',
-      packagingCaption: 'Bolsa metalizada al vacío con etiqueta variable del peso exacto.',
+      packagingTag: 'SELLADO EN ZAMORA + QR TZNK',
+      packagingMeta: '0% FUMIGACIÓN PORTUARIA',
+      packagingCaption:
+        'Sellado al vacío en bolsa metalizada directamente en origen (Zamora) para evitar fumigaciones portuarias y preservar el peso exacto.',
       terroirTag: 'CHAKRA SHUAR • ZAMORA',
-      terroirMeta: '900–1,362 m',
-      terroirCaption: 'Cacao Nacional relicto bajo dosel amazónico en Zamora-Chinchipe.',
+      terroirMeta: '700–1,400 m · BEYOND ORGANIC',
+      terroirCaption:
+        'Bosque comestible multiestrato (cedrela, guayacán, frutales y abejas meliponas) con cacao Nacional relicto en Zamora-Chinchipe.',
     },
     b2b: {
       eyebrow: 'ALIADOS B2B • CAFETERÍAS, CENTROS DE RETIRO, FACILITADORES Y TIENDAS',
-      title: 'Abastecimiento profesional de cacao púrpura vivo',
+      title: 'Abastecimiento Direct Trade de cacao púrpura vivo',
       priceValue: '40% DCTO',
-      priceLabel: 'Descuento permanente para socios B2B sobre la tarifa de cada lote',
+      priceLabel: 'Asignación permanente para socios B2B sobre cada edición disponible',
       minValue: 'Desde 3 kg / mes',
-      minLabel: 'Pedido mínimo mensual recurrente',
+      minLabel: 'Compromiso mensual recurrente por lotes',
       description:
-        'Los socios comerciales que realizan pedidos mensuales desde 3 kg reciben un 40% de descuento en cualquier lote disponible en Quito, Guayaquil, Cuenca y Vilcabamba. Envío Servientrega aparte según tarifa.',
+        'Cafeterías de especialidad, centros de retiro y tiendas con pedidos mensuales desde 3 kg acceden a asignación Direct Trade y un 40% de descuento sobre cualquier cosecha disponible en Quito, Guayaquil, Cuenca y Vilcabamba. Envío Servientrega aparte.',
       ctaLabel: 'Solicitar condiciones B2B por WhatsApp →',
     },
     logistics: {
@@ -615,9 +753,19 @@ export const CONTENT: Record<Lang, SiteContent> = {
           a: 'Aceptamos Deuna! (QR), transferencia bancaria directa (Pichincha, Guayaquil, Produbanco) y tarjetas de crédito/débito vía PayPhone. Despachamos el mismo día hábil desde Zamora tras tu confirmación por WhatsApp.',
         },
         {
+          id: 'organico',
+          q: '¿Por qué no usan sello USDA Organic / EU Bio y cómo garantizan pureza sin químicos ni cadmio?',
+          a: 'Nuestro cacao crece bajo dosel en chakras policultivo (700–1,400 m) donde trabajan abejas meliponas silvestres — bioindicadores que mueren ante cualquier agroquímico. Los sellos externos cobran tasas a familias Shuar permitiendo monocultivos y hasta fumigación en puertos. En lugar de un papel anual, respaldamos nuestra categoría Beyond Organic con genética Nacional (T/C 5.7–6.8), análisis de cero pesticidas (QuEChERS GC-MS/MS), metales bajos (ICP-MS Cd < 0.3 mg/kg) y sellado hermético directo en Zamora.',
+        },
+        {
+          id: 'valor',
+          q: '¿Por qué este cacao de Zamora-Chinchipe es distinto en valor al cacao comercial o de bolsa?',
+          a: 'El cacao bursátil (ICE) es materia prima masiva de tierras bajas. Nuestros árboles relictos crecen en chakras de 700–1,400 m sin mecanización: maduración lenta, noches frías sin fungicidas, polinización por meliponas y estrés UV que elevan los polifenoles. Pagamos Direct Trade (+200–250% sobre bolsa) para conservar el bosque; dividido en dosis diarias de 20 g, cada taza cuesta comparable a un buen café de especialidad.',
+        },
+        {
           id: 'agotado',
           q: 'Si un micro-lote aparece agotado, ¿puedo reservar el próximo?',
-          a: 'Sí. Cada cosecha de Zamora-Chinchipe produce pocos kilos reales. Si tu lote preferido está agotado o buscas un gramaje específico, anótate sin costo en nuestra lista prioritaria por WhatsApp y te avisamos antes del lanzamiento.',
+          a: 'Sí. Cada cosecha de montaña en Zamora-Chinchipe tiene un tiraje limitado de bloques numerados. Si tu añada favorita se agotó o buscas un gramaje específico, anótate sin costo en nuestra lista prioritaria por WhatsApp y te avisamos antes del lanzamiento.',
         },
       ],
     },
@@ -658,7 +806,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
     },
     ticker: {
       stream: (count) =>
-        `LIVING MICRO-LOTS FROM ZAMORA-CHINCHIPE • 0% FERMENTATION • UNIQUE BLOCKS ($100/KG) • AVAILABLE: ${count} ${
+        `WILD-CRAFTED / BEYOND ORGANIC • ZAMORA-CHINCHIPE CHAKRAS (700–1,400 M) • 0% FERMENTATION • AVAILABLE: ${count} ${
           count === 1 ? 'BLOCK' : 'BLOCKS'
         }`,
       availablePrefix: 'AVAILABLE:',
@@ -678,14 +826,15 @@ export const CONTENT: Record<Lang, SiteContent> = {
       whatsappDirect: 'WhatsApp',
     },
     hero: {
-      eyebrow: 'ZAMORA-CHINCHIPE • 5,300-YEAR ORIGIN',
+      eyebrow: 'ZAMORA-CHINCHIPE CHAKRAS (700–1,400 M) • 5,300+ YR ORIGIN • BEYOND ORGANIC',
       h1: "IT'S NOT CHOCOLATE. IT'S LIVING PURPLE CACAO.",
       subtitle:
-        'Pure unfermented, unroasted ancestral cacao paste. Break off chunks from your block, measure by the spoonful, and brew in 30 seconds for mental focus, circulation, and vitality.',
+        'Wild-Crafted / Beyond Organic heirloom cacao from polyculture chakras in Zamora-Chinchipe—cradle of theobroma domestication 5,300+ years ago. Unfermented, unroasted, and vacuum-sealed at origin without port fumigation.',
       chips: [
-        '100% Native Purple',
-        'Up to 10× more antioxidants',
-        'Unique actual-weight blocks',
+        'Relic Nacional 700–1,400 m · T/C ≈ 5.7–6.8',
+        'Beyond Organic · Living chakras',
+        'Melipona bees & Cd < 0.3 mg/kg',
+        'Sealed in Zamora · Direct Trade +200%',
       ],
       ctaPrimary: 'Pick my available block →',
       ctaSecondary: 'Why is it different?',
@@ -698,7 +847,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         'Borosilicate glass of steaming dusty plum-purple cacao drink casting violet-mauve caustics across cold mineral porcelain beside dense hand-broken deep violet-plum cacao chunks, pure hull-free purple cacao nibs, lemon verbena leaves, and a vanilla blossom.',
     },
     difference: {
-      eyebrow: 'THE CORE CONTRAST • 5 CLEAR DIFFERENCES',
+      eyebrow: 'THE CORE CONTRAST • 6 CLEAR DIFFERENCES',
       title: 'Why is our cacao purple while everything else is brown?',
       subtitle:
         'Cacao on the tree is vibrant purple. The industry ferments it for days and roasts it at 140 °C to make candy—turning it brown and destroying up to 90% of its medicinal compounds.',
@@ -729,7 +878,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           metric: 'Antioxidants',
           conventional: 'Up to 80–90% destroyed (1.0–4.8 mg/g epicatechin).',
-          oro: '4–10× more active polyphenols (17.0–19.5 mg/g) intact.',
+          oro: 'Mountain UV stress (700–1,400 m) concentrates 4–10× more protective polyphenols & anthocyanins (17.0–19.5 mg/g), lab-verified unroasted.',
           highlight: '4–10× HIGHER',
         },
         {
@@ -743,25 +892,34 @@ export const CONTENT: Record<Lang, SiteContent> = {
           conventional: 'Confectionery dessert with a quick sugar spike.',
           oro: 'Living nutraceutical for circulation, clean focus, and steady 4–6 h energy.',
         },
+        {
+          metric: 'Origin & economics',
+          conventional: 'Lowland sun-exposed monoculture (CCN-51 clone), or paid USDA / EU Bio paper stamps on bulk farms relying on allowed biopesticides.',
+          oro: 'Relic Ancestral Nacional (T/C ≈ 5.7–6.8) in multi-strata chakras (700–1,400 m) pollinated by wild Meliponini bees. Direct Trade +200–250% above exchange.',
+          highlight: 'BEYOND ORGANIC',
+        },
       ],
     },
     homeLots: {
-      eyebrow: 'LIVE MICRO-LOTS TODAY • ACTUAL-WEIGHT PRICING',
-      title: 'Living harvests available now',
+      eyebrow: 'WILD-CRAFTED / BEYOND ORGANIC • ZAMORA-CHINCHIPE (700–1,400 M)',
+      title: 'Numbered harvests available now',
       subtitle:
-        'Each lot comes from a partner Shuar community in Zamora-Chinchipe and is hand-cut into one-of-a-kind artisan blocks.',
+        'Each lot comes from Zamora-Chinchipe chakras (where Mayo-Chinchipe first domesticated cacao 5,300+ years ago) in finite vintages and is vacuum-sealed at origin without port fumigation.',
       viewAllBtn: (count) => `View all blocks (${count}) →`,
       chooseLotBtn: 'Buy from this lot →',
       soldOutBtn: 'View lot details →',
       fromPrice: (price) => `From ${price}`,
       availableCount: (count) =>
         count === 1 ? '1 block available' : `${count} blocks available`,
+      editionSize: (total) => (total === 1 ? 'Edition of 1 block' : `Edition of ${total} blocks`),
+      availableOfTotal: (avail, total) => `${avail} of ${total} available`,
+      perCupHint: (cupPrice) => `≈ ${cupPrice} / cup (20 g)`,
     },
     benefits: {
       eyebrow: 'MEDICINAL PROPERTIES & HEALTH BENEFITS',
       title: 'What does living purple cacao do for your body?',
       lead:
-        'With polyphenols and native theobromine preserved intact, a daily cup works as a clean vascular and cognitive tonic.',
+        'At 700–1,400 m in Zamora-Chinchipe chakras (Wild-Crafted / Beyond Organic), cool nights curb fungi without fungicides, wild Meliponini bees pollinate in a pesticide-free forest, and mountain rivers keep cadmium natural (< 0.3 mg/kg). Unfermented and unroasted, each cup acts as a pure vascular and cognitive tonic.',
       photoAlt:
         'Split raw purple cacao bean, dense hand-broken deep violet-plum cacao chunks with cocoa-butter frost, and pure hull-free purple cacao nibs on sunlit cold mineral porcelain with violet-mauve caustics.',
       photoTag: 'PEELED BEAN • 100% PURE',
@@ -777,10 +935,10 @@ export const CONTENT: Record<Lang, SiteContent> = {
         },
         {
           num: '02',
-          tag: 'Native Theobromine',
+          tag: 'Native Theobromine · T/C 5.7–6.8',
           title: 'Calm Focus Without Jitters',
           description:
-            'Increases cerebral blood flow, sharpening memory and focus for 4–6 hours—without tachycardia or a coffee crash.',
+            'Relic Nacional preserves a natural theobromine-to-caffeine ratio (T/C ≈ 5.7–6.8 vs. > 9 in industrial hybrids), boosting cerebral blood flow for 4–6 hours without tachycardia or a coffee crash.',
         },
         {
           num: '03',
@@ -805,10 +963,10 @@ export const CONTENT: Record<Lang, SiteContent> = {
         },
         {
           num: '06',
-          tag: '80–95 mg GAE/g',
+          tag: '80–95 mg GAE/g · UV 700–1,400 m',
           title: 'Cellular Antioxidant Shield',
           description:
-            'Fights silent inflammation and cellular aging with up to 10× the antioxidant density of regular dark chocolate.',
+            'Cool mountain nights and intense UV at 700–1,400 m act as a natural phytosanitary shield without fungicides, pushing relic trees to concentrate protective polyphenols and anthocyanins with Cd < 0.3 mg/kg.',
         },
       ],
       disclaimer:
@@ -857,15 +1015,15 @@ export const CONTENT: Record<Lang, SiteContent> = {
       ],
     },
     homeCtas: {
-      afterRitualEyebrow: 'ACTIVE MICRO-LOTS • ACTUAL-WEIGHT PRICING',
+      afterRitualEyebrow: 'LIMITED ZAMORA EDITIONS • NUMBERED RUNS',
       afterRitualTitle: 'Ready to try your first living block?',
       afterRitualSub:
-        'Browse available blocks from the current lot and reserve yours in 1 click on WhatsApp.',
+        'Browse available numbered blocks from the current harvest and reserve yours in 1 click on WhatsApp.',
       afterRitualBtn: 'Buy my block →',
       afterOriginEyebrow: 'SERVIENTREGA SHIPPING (24–48 H) ACROSS ALL 24 PROVINCES',
-      afterOriginTitle: 'Reserve your unique block from the current lot',
+      afterOriginTitle: 'Reserve your unique block from this vintage',
       afterOriginSub:
-        'Exact pricing calculated from actual weight and harvest rarity. Shipping is calculated separately for your city.',
+        'Every block carries its exact weight, farm altitude, and place in a finite Zamora edition. Shipping is calculated separately for your city.',
       afterOriginBtn: 'Open block storefront →',
       closingEyebrow: 'LIVE STOCK • ZAMORA, ECUADOR',
       closingTitle: 'Pick your block & receive it in 24\u2060–\u206048\u00A0h',
@@ -877,14 +1035,20 @@ export const CONTENT: Record<Lang, SiteContent> = {
       closingWaBtn: 'Ask on WhatsApp',
     },
     showcase: {
-      eyebrow: 'SHOP • LIVING PURPLE CACAO',
+      eyebrow: 'SHOP • WILD-CRAFTED / BEYOND ORGANIC CACAO',
       title: 'Choose Your Purple Cacao',
       subtitle:
-        'Hand-cut living purple cacao micro-lots from Zamora-Chinchipe. Filter, sort, and reserve your available block directly on WhatsApp.',
+        'Limited harvests from Zamora-Chinchipe chakras (700–1,400 m), cradle of Theobroma cacao 5,300+ years ago: Melipona-pollinated living forest, natural Cd < 0.3 mg/kg, and sealed at origin without port fumigation.',
+      provenancePillars: [
+        '5,300+ yr origin · Relic Nacional (T/C ≈ 5.7–6.8)',
+        '700–1,400 m · Cool nights & mountain rivers (Cd < 0.3 mg/kg)',
+        'Polyculture chakra & wild Meliponini bees',
+        'Lab verified + Sealed in Zamora · Direct Trade +200%',
+      ],
       step1Eyebrow: 'STEP 1 · PICK YOUR HARVEST',
       step1Title: 'Which harvest would you like to try?',
       step1Hint:
-        'The per-kilo rate reflects origin rarity and recipe — starting at $100/kg for our Classic Harvest up to ultra-rare collector micro-lots.',
+        'Each micro-lot reflects its mountain altitude, Shuar micro-terroir, and finite edition size — choose a numbered piece for the cups or ceremonial doses you need.',
       tierScaleLabel: 'Rarity category guide:',
       allCategoriesLabel: 'All',
       categoryFilterAria: 'Filter by rarity category',
@@ -898,8 +1062,8 @@ export const CONTENT: Record<Lang, SiteContent> = {
         `${blockCount} ${blockCount === 1 ? 'available block' : 'available blocks'} across ${lotCount} ${lotCount === 1 ? 'harvest' : 'harvests'}`,
       lotSortLabel: 'Sort harvests',
       lotSortOptions: {
-        priceAsc: 'Price $/kg: low to high',
-        priceDesc: 'Price $/kg: high to low',
+        priceAsc: 'Tier: Classic → Collector',
+        priceDesc: 'Tier: Collector → Classic',
         stockDesc: 'Most available',
         newest: 'Newest harvests',
       },
@@ -918,7 +1082,12 @@ export const CONTENT: Record<Lang, SiteContent> = {
         count === 1 ? '1 block available' : `${count} blocks available`,
       soldOutShort: 'Sold out',
       viewLotLink: 'View harvest →',
-      exactWeightRateHint: (pricePerKg) => `$${pricePerKg}/kg · exact hand-weighed`,
+      editionSubline: (totalBlocks, altitude, cupPrice) =>
+        `Limited run of ${totalBlocks} ${totalBlocks === 1 ? 'block' : 'blocks'} · ${altitude} · ≈ ${cupPrice}/cup (20 g)`,
+      editionShort: (totalBlocks) => `${totalBlocks}-blk ed.`,
+      editionBadge: (totalBlocks) => `EDITION: ${totalBlocks} BLOCKS`,
+      blocksRemainingOfTotal: (avail, total) => `${avail} of ${total} blocks available`,
+      cupRateFormat: (cupPrice) => `≈ ${cupPrice} / cup`,
       step2Eyebrow: 'STEP 2 · PICK YOUR BLOCK WEIGHT',
       step2Title: 'Artisan blocks from this harvest',
       steps: [
@@ -935,7 +1104,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       formulaLabel: 'Ingredients',
       almacenLabel: 'Almacén lot metrics',
       logisticsNotice:
-        'You pay the exact weight of your block at this harvest rate. Servientrega shipping across Ecuador is calculated separately on WhatsApp.',
+        'Each block is a unique hand-cut piece from a finite Zamora chakra vintage (700–1,400 m), vacuum-sealed at origin with exact weight and traceable QR—free from port fumigation. Servientrega shipping across Ecuador is calculated separately on WhatsApp.',
       blockPrefix: 'BLOCK',
       statusAvailable: 'AVAILABLE',
       plusShipping: '+ Servientrega shipping',
@@ -945,33 +1114,118 @@ export const CONTENT: Record<Lang, SiteContent> = {
       noLotsFallback: 'Next harvest in preparation. Message us on WhatsApp to reserve.',
     },
     origin: {
-      eyebrow: 'ZAMORA-CHINCHIPE ORIGIN • PROYECTO TZNK & FOUNDER',
-      title: 'Direct traceability from the cradle of cacao',
+      eyebrow: 'ZAMORA-CHINCHIPE (700–1,400 M) • WILD-CRAFTED / BEYOND ORGANIC',
+      title: 'Why living chakra cacao stands above commodity & paper seals',
+      subtitle:
+        'Relic Ancestral Nacional growing at 700–1,400 m in traditional Zamora-Chinchipe chakras is not interchangeable bulk raw material: it is a living biosphere product (Wild-Crafted / Beyond Organic) verifiable by laboratory rather than paid stamps.',
+      pillars: [
+        {
+          num: '01',
+          tag: 'GENETIC GROUND ZERO · 5,300+ YRS',
+          title: 'Cradle of Theobroma cacao (T/C ≈ 5.7–6.8)',
+          body: 'Zamora-Chinchipe is the scientifically established cradle where the Mayo-Chinchipe culture first domesticated cacao 5,300+ years ago. Here relic Nacional preserves T/C ≈ 5.7–6.8 vs. > 9 in CCN-51 industrial hybrids.',
+        },
+        {
+          num: '02',
+          tag: '700–1,400 M · MOUNTAIN RIVERS',
+          title: 'Altitude shield & low natural cadmium (< 0.3 mg/kg)',
+          body: 'Cool nights halt moniliasis and witches’-broom without fungicides. Mountain rivers ensure clean drainage with natural soil cadmium < 0.3 mg/kg, while UV stress drives protective polyphenols and anthocyanins.',
+        },
+        {
+          num: '03',
+          tag: 'POLYCULTURE CHAKRA FOREST GARDEN',
+          title: 'Closed multi-strata forest ecosystem',
+          body: 'Trees grow under noble timber canopy (cedrela, guayacán) beside avocado, guava, citrus, palms, yucca, and medicinal vines. Fallen leaf litter rebuilds fertility with zero synthetic fertilizers.',
+        },
+        {
+          num: '04',
+          tag: 'MELIPONINI · LIVING BIO-INDICATOR',
+          title: 'Wild stingless Melipona bees & natural pollination',
+          body: 'Wild Meliponini bees thrive in healthy agrochemical-free chakras—they vanish on conventional plantations. Their active cross-pollination proves ecosystem purity and sustains old-tree genetic vigor.',
+        },
+        {
+          num: '05',
+          tag: 'LAB PROOF VS. PAPER SEALS',
+          title: 'Beyond Organic & Direct Trade +200–250%',
+          body: 'USDA/EU Bio is a costly stamp on indigenous families that fails to inspect every lot or prevent port gas fumigation. We prove QuEChERS GC-MS/MS (0 pesticides) + ICP-MS, vacuum-seal in Zamora, and pay +200–250% Direct Trade.',
+        },
+      ],
+      beyondMatrix: {
+        eyebrow: 'BIOSPHERE BENCHMARK • BEYOND PAPER SEALS',
+        title: 'Why “Organic by Definition” stands above “Paper Organic”',
+        lead:
+          'USDA Organic / EU Bio audits were built to track industrial farms transitioning via allowed lists of biopesticides. Here is how each tier compares across six biosphere criteria.',
+        colCriterion: 'Criterion',
+        colCommodity: 'Commodity Cacao (CCN-51 / Mass Market)',
+        colCertified: 'Certified “Organic” (USDA / EU Bio)',
+        colZamora: 'Relic Nacional · Zamora Chakras (700–1,400 m)',
+        rows: [
+          {
+            criterion: 'Ecosystem',
+            commodity: 'Deforestation and full-sun monoculture.',
+            certified: 'Often the same monoculture under restricted chemical rules.',
+            zamora: 'Multi-strata “fruit forest” (chakra) with intact Amazonian biodiversity.',
+          },
+          {
+            criterion: 'Genetics',
+            commodity: 'High-yield clones (CCN-51) with impoverished flavor profile.',
+            certified: 'Any cultivar—frequently CCN-51 or commercial hybrids.',
+            zamora: 'Endemic Ancestral Nacional (T/C ≈ 5.7–6.8); restoration of rare relic lines.',
+          },
+          {
+            criterion: 'Disease Protection',
+            commodity: 'Synthetic pesticides and fungicides.',
+            certified: '“Allowed” organic sprays (such as copper sulfate).',
+            zamora: 'Natural altitude barrier (700–1,400 m) cool nights & forest immunity.',
+          },
+          {
+            criterion: 'Pollination & Water',
+            commodity: 'Depleted fauna; artificial irrigation or agricultural runoff.',
+            certified: 'Farm-dependent; wild forest pollinators are often absent.',
+            zamora: 'Pure mountain rivers (Cd < 0.3 mg/kg), wild Meliponini bees & living forest flora.',
+          },
+          {
+            criterion: 'Purity Evidence',
+            commodity: 'None + routine toxic gas fumigation at destination ports.',
+            certified: 'Annual paid paper certificate from a third-party agency.',
+            zamora: 'Zero pesticides (QuEChERS GC-MS/MS), clean metals (ICP-MS), digital lot passport & Zamora vacuum seal.',
+          },
+          {
+            criterion: 'Farmer Share',
+            commodity: '5–10% of final retail value.',
+            certified: 'Modest fixed premium above commodity exchange quotes.',
+            zamora: 'Direct Trade: +200–250% above commodity market—capital stays in communities.',
+          },
+        ],
+        biosphereTag: 'PURCHASE AS BIOSPHERE CONSERVATION',
+        biosphereBody:
+          'When you choose Zamora-Chinchipe chakra cacao, you acquire more than rare flavanols: you directly fund living chakras, clean mountain rivers, Melipona bees, and ancient genetics—so families preserve forest instead of clearing it for pasture or CCN-51.',
+      },
       zamoraTitle: 'Zamora Origin & Proyecto TZNK',
       zamoraBody:
-        'Direct harvest in Zamora-Chinchipe montane forests (900–1,362 m) with Shuar partner families (Napurak & Los Bayanes). Vacuum-sealed in foil pouches with a TZNK QR passport.',
+        'Direct Trade harvest in Zamora-Chinchipe chakras (700–1,400 m) with Shuar partner families (Napurak & Los Bayanes). Wild Melipona pollination, mountain-river drainage (Cd < 0.3 mg/kg), and origin vacuum-sealing with a TZNK QR passport—zero port fumigation.',
       tznkBadge: 'VERIFIED TRACEABILITY • INCA TRAIL FOODS',
       tznkLinkLabel: 'Verify at incatrailfoods.com ↗',
       founderRole: 'FOUNDER • THE INCA TRAIL FOODS / CACAO ZAMORA',
       founderName: 'Eugenio Ayachui',
       founderBio:
         'Food process innovation engineer in Zamora, Ecuador. Creator of the platform preserving living unfermented purple cacao.',
-      packagingTag: 'VACUUM SEALED + TZNK QR',
-      packagingMeta: 'EXACT WEIGHT',
-      packagingCaption: 'Metallized vacuum pouch with variable label showing exact block weight.',
-      terroirTag: 'SHUAR CHAKRA • ZAMORA',
-      terroirMeta: '900–1,362 m',
-      terroirCaption: 'Heirloom Cacao Nacional grown under Amazonian canopy in Zamora-Chinchipe.',
+      packagingTag: 'VACUUM SEALED IN ZAMORA',
+      packagingMeta: 'NO PORT FUMIGATION',
+      packagingCaption: 'Origin-sealed in metallized pouch in Zamora with exact block weight and TZNK QR—bypassing toxic port gas treatments.',
+      terroirTag: 'SHUAR CHAKRA • MELIPONINI',
+      terroirMeta: '700–1,400 m · T/C 5.7–6.8',
+      terroirCaption: 'Relic Ancestral Nacional grown under native Amazonian timber and fruit canopy with wild Melipona bees.',
     },
     b2b: {
       eyebrow: 'B2B PARTNERS • CAFÉS, RETREAT CENTERS, FACILITATORS & SHOPS',
-      title: 'Professional supply of living purple cacao',
+      title: 'Direct Trade supply of living purple cacao',
       priceValue: '40% OFF',
-      priceLabel: 'Permanent B2B partner discount off any lot rate',
+      priceLabel: 'Permanent B2B partner allocation discount across active editions',
       minValue: 'From 3 kg / mo',
-      minLabel: 'Minimum monthly recurring order',
+      minLabel: 'Minimum recurring monthly lot commitment',
       description:
-        'Business partners ordering 3 kg or more per month receive a 40% discount across any available lot in Quito, Guayaquil, Cuenca, and Vilcabamba. Servientrega shipping billed separately.',
+        'Specialty cafés, retreat centers, and shops committing to 3 kg or more per month receive Direct Trade allocation and a 40% partner discount across any available harvest in Quito, Guayaquil, Cuenca, and Vilcabamba. Servientrega shipping billed separately.',
       ctaLabel: 'Request B2B terms via WhatsApp →',
     },
     logistics: {
@@ -1014,9 +1268,19 @@ export const CONTENT: Record<Lang, SiteContent> = {
           a: 'We accept Deuna! (QR), direct bank transfers (Banco Pichincha, Guayaquil, Produbanco), and credit/debit cards via PayPhone. Orders ship the same business day from Zamora once confirmed on WhatsApp.',
         },
         {
+          id: 'organic',
+          q: 'Does it carry a USDA Organic or EU Bio seal? How is purity proven?',
+          a: 'Our cacao is Wild-Crafted / Beyond Organic: it grows inside living Zamora-Chinchipe chakras (700–1,400 m) beside timber trees and wild Meliponini bees—where paid USDA/EU Bio audits often cover monocultures using allowed biopesticides and act as a colonial fee on indigenous families. Purity is proven per lot with lab analytics (QuEChERS GC-MS/MS: zero pesticides; ICP-MS: natural Cd < 0.3 mg/kg) and origin vacuum-sealing in Zamora to avoid port fumigation.',
+        },
+        {
+          id: 'value',
+          q: 'Why is Zamora-Chinchipe living mountain cacao valued differently from commodity cacao?',
+          a: 'Exchange commodity cacao (ICE) is interchangeable bulk raw material (CCN-51). Our relic Ancestral Nacional trees (T/C ≈ 5.7–6.8) grow inside 700–1,400 m forest chakras without mechanization: cool nights shield against fungi and UV stress concentrates polyphenols. Direct Trade (+200–250% above market) funds biosphere conservation of chakras, mountain rivers, and Melipona bees—and per 20 g cup, it costs like specialty coffee.',
+        },
+        {
           id: 'waitlist',
           q: 'If a micro-lot is sold out, can I reserve the next harvest?',
-          a: 'Yes. Each Zamora-Chinchipe harvest yields only a small number of real kilos. If your favorite lot is sold out, join our free WhatsApp priority list to get early access before public release.',
+          a: 'Yes. Each mountain harvest in Zamora-Chinchipe yields a strictly limited run of numbered blocks. If your favorite vintage is sold out, join our free WhatsApp priority list to get early access before public release.',
         },
       ],
     },

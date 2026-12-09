@@ -40,7 +40,6 @@ import {
   formatBlockPrice,
   resolveActiveWhatsAppPhone,
   resolveLotPricePerGram,
-  resolveLotPricePerKg,
 } from './utils/whatsapp';
 
 const INITIAL_INVENTORY = rawInventory as InventoryData;
@@ -432,8 +431,8 @@ export function App() {
     const pageDescription =
       page === 'storefront'
         ? lang === 'es'
-          ? 'Explora y reserva bloques artesanales únicos de cacao púrpura vivo de Zamora-Chinchipe por peso real exacto ($100/kg+). Envíos en 24–48 h por Servientrega a todo el Ecuador.'
-          : 'Browse and reserve unique actual-weight blocks of unfermented living purple cacao from Zamora-Chinchipe, Ecuador.'
+          ? 'Explora y reserva bloques únicos numerados de cacao púrpura vivo de chakras Shuar en Zamora-Chinchipe (700–1,400 m), Beyond Organic, 0% fermentación y Direct Trade. Envíos en 24–48 h por Servientrega a todo el Ecuador.'
+          : 'Browse and reserve numbered actual-weight blocks of Wild-Crafted / Beyond Organic living purple cacao from Zamora-Chinchipe chakras (700–1,400 m), Ecuador.'
         : page === 'trace'
           ? lang === 'es'
             ? 'Pasaporte público de origen en Zamora-Chinchipe, productores Shuar, fecha de cosecha, estabilización FMAD y trazabilidad verificable en Base L2.'
@@ -443,8 +442,8 @@ export function App() {
             : page === 'admin'
               ? 'Oficina privada de gestión de inventario, lotes y etiquetas ORO PÚRPURA.'
               : lang === 'es'
-                ? 'Pasta viva de cacao púrpura ancestral de Zamora-Chinchipe sin fermentar ni tostar, elaborada exclusivamente con grano pelado. Bloques únicos por peso real ($100/kg). Envíos Servientrega a todo el Ecuador.'
-                : 'Pure unfermented, unroasted heirloom purple cacao paste from Zamora-Chinchipe, Ecuador. Actual-weight artisan blocks with Servientrega nationwide shipping.';
+                ? 'Cacao púrpura vivo de chakras Shuar en Zamora-Chinchipe (700–1,400 m), Beyond Organic, 0% fermentación y 0% tueste. Sellado al vacío en origen y Direct Trade. Envíos Servientrega a todo el Ecuador.'
+                : 'Unfermented, unroasted Wild-Crafted / Beyond Organic heirloom purple cacao from Zamora-Chinchipe chakras (700–1,400 m), Ecuador. Vacuum-sealed at origin with Servientrega shipping.';
 
     document.title = pageTitle;
 
@@ -922,9 +921,12 @@ export function App() {
                   <div className="home-lots-grid">
                     {activeLots.map((lot) => {
                       const category = resolveLotCategory(lot, inventory.config);
-                      const lotPricePerKg = resolveLotPricePerKg(lot, inventory.config);
                       const lotPricePerGram = resolveLotPricePerGram(lot, inventory.config);
                       const imageUrl = resolveLotImageUrl(lot, inventory.config);
+                      const harvestStr =
+                        typeof lot.harvestDate === 'string'
+                          ? lot.harvestDate
+                          : lot.harvestDate[lang];
                       const availBlocks = lot.blocks
                         .filter((b) => b.status === 'disponible')
                         .sort((a, b) => a.weight_g - b.weight_g);
@@ -933,6 +935,11 @@ export function App() {
                         minWeight !== null
                           ? formatBlockPrice(minWeight, lotPricePerGram)
                           : null;
+                      const entryPriceUsd =
+                        minWeight !== null
+                          ? Math.round(minWeight * lotPricePerGram * 100) / 100
+                          : Math.round(100 * lotPricePerGram * 100) / 100;
+                      const cupPrice = formatBlockPrice(20, lotPricePerGram);
                       const highlights = extractIngredientHighlights(lot.formula[lang], lang, 3);
 
                       return (
@@ -941,7 +948,7 @@ export function App() {
                             href="/bloques"
                             className="home-lot-media"
                             onClick={(e) => {
-                              trackLotSelect(lot.lotId, lot.title[lang], lotPricePerKg);
+                              trackLotSelect(lot.lotId, lot.title[lang], entryPriceUsd);
                               openStorefront(e, lot.lotId);
                             }}
                             aria-label={`${lot.title[lang]} — ${t.homeLots.chooseLotBtn}`}
@@ -954,15 +961,19 @@ export function App() {
                               loading="lazy"
                             />
                             <span className="home-lot-badge mono">
-                              {lot.lotId} · ${lotPricePerKg}/kg
+                              {lot.lotId} · {harvestStr}
                             </span>
                           </a>
 
                           <div className="home-lot-body">
                             <div className="home-lot-meta mono">
-                              <span>{category.name[lang]}</span>
+                              <span>
+                                {category.stars} {category.name[lang]}
+                              </span>
                               <span>·</span>
                               <span>{lot.altitude}</span>
+                              <span>·</span>
+                              <span>{t.homeLots.editionSize(lot.blocks.length)}</span>
                             </div>
 
                             <h3 className="home-lot-title">{lot.title[lang]}</h3>
@@ -986,6 +997,9 @@ export function App() {
                                     {t.homeLots.fromPrice(fromPrice)}
                                   </span>
                                 )}
+                                <span className="home-lot-cup-ref mono">
+                                  {t.homeLots.perCupHint(cupPrice)}
+                                </span>
                                 <span className="home-lot-stock mono">
                                   <span
                                     className={
@@ -996,7 +1010,10 @@ export function App() {
                                     aria-hidden="true"
                                   />
                                   {availBlocks.length > 0
-                                    ? t.homeLots.availableCount(availBlocks.length)
+                                    ? t.homeLots.availableOfTotal(
+                                        availBlocks.length,
+                                        lot.blocks.length,
+                                      )
                                     : t.ticker.soldOutLabel}
                                 </span>
                               </div>
@@ -1006,7 +1023,7 @@ export function App() {
                                   href="/bloques"
                                   className="btn btn-primary home-lot-cta"
                                   onClick={(e) => {
-                                    trackLotSelect(lot.lotId, lot.title[lang], lotPricePerKg);
+                                    trackLotSelect(lot.lotId, lot.title[lang], entryPriceUsd);
                                     openStorefront(e, lot.lotId);
                                   }}
                                 >
@@ -1176,6 +1193,7 @@ export function App() {
                 <div className="section-header">
                   <p className="eyebrow">{t.origin.eyebrow}</p>
                   <h2 className="editorial-h2">{t.origin.title}</h2>
+                  <p className="section-subtitle">{t.origin.subtitle}</p>
                 </div>
 
                 {/* Editorial Photo Diptych: Terroir + Packaging */}
@@ -1219,6 +1237,70 @@ export function App() {
                       <span>{t.origin.packagingCaption}</span>
                     </figcaption>
                   </figure>
+                </div>
+
+                {/* 5-Level Wild-Crafted / Beyond Organic Terroir Proof */}
+                <div className="terroir-value-grid">
+                  {t.origin.pillars.map((pillar) => (
+                    <article key={pillar.num} className="terroir-value-card">
+                      <div className="terroir-card-top">
+                        <span className="terroir-card-num mono">{pillar.num}</span>
+                        <span className="terroir-card-tag mono">{pillar.tag}</span>
+                      </div>
+                      <h3 className="terroir-card-title">{pillar.title}</h3>
+                      <p className="terroir-card-body">{pillar.body}</p>
+                    </article>
+                  ))}
+                </div>
+
+                {/* Beyond Organic vs. Paper Seals Comparison Matrix */}
+                <div className="beyond-organic-panel">
+                  <div className="beyond-panel-head">
+                    <span className="eyebrow mono">{t.origin.beyondMatrix.eyebrow}</span>
+                    <h3>{t.origin.beyondMatrix.title}</h3>
+                    <p>{t.origin.beyondMatrix.lead}</p>
+                  </div>
+
+                  <table className="beyond-matrix">
+                    <thead>
+                      <tr>
+                        <th scope="col">{t.origin.beyondMatrix.colCriterion}</th>
+                        <th scope="col">{t.origin.beyondMatrix.colCommodity}</th>
+                        <th scope="col">{t.origin.beyondMatrix.colCertified}</th>
+                        <th scope="col" className="beyond-col-oro">
+                          {t.origin.beyondMatrix.colZamora}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {t.origin.beyondMatrix.rows.map((row) => (
+                        <tr key={row.criterion}>
+                          <td data-label={t.origin.beyondMatrix.colCriterion}>
+                            {row.criterion}
+                          </td>
+                          <td data-label={t.origin.beyondMatrix.colCommodity}>
+                            {row.commodity}
+                          </td>
+                          <td data-label={t.origin.beyondMatrix.colCertified}>
+                            {row.certified}
+                          </td>
+                          <td
+                            data-label={t.origin.beyondMatrix.colZamora}
+                            className="beyond-col-oro"
+                          >
+                            {row.zamora}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+
+                  <div className="beyond-biosphere-note">
+                    <span className="eyebrow mono">
+                      {t.origin.beyondMatrix.biosphereTag}
+                    </span>
+                    <p>{t.origin.beyondMatrix.biosphereBody}</p>
+                  </div>
                 </div>
 
                 {/* 2-Column Trust Block */}

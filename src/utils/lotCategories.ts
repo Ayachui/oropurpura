@@ -11,6 +11,7 @@ export interface LotCategoryMeta {
   id: LotCategoryId;
   rank: 1 | 2 | 3 | 4;
   stars: string;
+  /** Internal-only per-kg range hint for Admin/Lab; never render publicly on storefront/home */
   priceRangeLabel: string;
   name: LocalizedText;
   shortTag: LocalizedText;
@@ -49,8 +50,8 @@ export const LOT_CATEGORIES: Record<LotCategoryId, LotCategoryMeta> = {
       en: 'Classic',
     },
     explainer: {
-      es: 'Nuestro cacao púrpura vivo de diario: potencia completa y pureza ancestral.',
-      en: 'Our signature everyday living purple cacao: full potency and ancestral purity.',
+      es: 'Cacao púrpura vivo de diario en chakras Shuar tradicionales de Zamora-Chinchipe (700–1,200 m): Wild-Crafted, Direct Trade, 0% fermentación y polifenoles intactos.',
+      en: 'Everyday living heirloom purple cacao from traditional Shuar chakras in Zamora-Chinchipe (700–1,200 m) — Wild-Crafted, Direct Trade, 0% fermentation, intact polyphenols.',
     },
     gradient: 'linear-gradient(125deg, #2D0B4E 0%, #5B21B6 55%, #7C3AED 100%)',
     softBg: 'linear-gradient(135deg, rgba(91, 33, 182, 0.08) 0%, rgba(124, 58, 237, 0.04) 100%)',
@@ -72,8 +73,8 @@ export const LOT_CATEGORIES: Record<LotCategoryId, LotCategoryMeta> = {
       en: 'Special',
     },
     explainer: {
-      es: 'Micro-parcelas de mayor altura o recetas botánicas de tiraje limitado.',
-      en: 'Higher-altitude micro-plots or small-batch botanical signature recipes.',
+      es: 'Micro-parcelas de montaña (1,200–1,320 m) y recetas botánicas de autor en tirajes cortos numerados.',
+      en: 'Higher-altitude mountain micro-plots (1,200–1,320 m) and small-batch botanical signature recipes in numbered runs.',
     },
     gradient: 'linear-gradient(125deg, #064E3B 0%, #0F766E 55%, #10B981 100%)',
     softBg: 'linear-gradient(135deg, rgba(6, 78, 59, 0.09) 0%, rgba(16, 185, 129, 0.05) 100%)',
@@ -95,8 +96,8 @@ export const LOT_CATEGORIES: Record<LotCategoryId, LotCategoryMeta> = {
       en: 'Reserve',
     },
     explainer: {
-      es: 'Genética Nacional relicta escasa con notas excepcionales y muy pocos kilos.',
-      en: 'Scarce heirloom Nacional genetics with extraordinary notes and very few kilos.',
+      es: 'Cacao relicto de alta montaña (1,300–1,400 m) moldeado por noches frías sin fungicidas, ríos minerales (Cd < 0.3 mg/kg) y estrés UV: alta densidad de flavanoles en añadas muy limitadas.',
+      en: 'High-altitude relic cacao (1,300–1,400 m) shaped by cool fungicide-free nights, clean mineral rivers (Cd < 0.3 mg/kg), and UV stress — elevated flavanol density, strictly limited vintage.',
     },
     gradient: 'linear-gradient(125deg, #4C0519 0%, #9F1239 50%, #D97706 100%)',
     softBg: 'linear-gradient(135deg, rgba(159, 18, 57, 0.09) 0%, rgba(217, 119, 6, 0.06) 100%)',
@@ -118,8 +119,8 @@ export const LOT_CATEGORIES: Record<LotCategoryId, LotCategoryMeta> = {
       en: 'Collector',
     },
     explainer: {
-      es: 'Micro-lotes irrepetibles de árboles centenarios seleccionados grano a grano.',
-      en: 'One-of-a-kind micro-lots from century-old trees selected bean by bean.',
+      es: 'Añadas numeradas ultra-escasas de árboles centenarios de montaña seleccionados grano a grano: el Grand Cru de los Andes Amazónicos.',
+      en: 'Ultra-scarce numbered vintages from individual century-old mountain trees selected bean by bean — Grand Cru of the Amazonian Andes.',
     },
     gradient: 'linear-gradient(125deg, #1E1B4B 0%, #854D0E 52%, #CA8A04 100%)',
     softBg: 'linear-gradient(135deg, rgba(30, 27, 75, 0.09) 0%, rgba(202, 138, 4, 0.08) 100%)',

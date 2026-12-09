@@ -91,9 +91,9 @@ function main() {
     {
       filename: 'bloques.html',
       path: '/bloques',
-      title: 'Bloques Disponibles por Peso Real — ORO PÚRPURA',
+      title: 'Ediciones Numeradas por Peso Real — ORO PÚRPURA',
       description:
-        'Explora y reserva bloques artesanales únicos de cacao púrpura vivo de Zamora-Chinchipe por peso real exacto ($100/kg+). Envíos en 24–48 h por Servientrega a todo el Ecuador.',
+        'Explora y reserva bloques únicos numerados de cacao púrpura vivo de chakras Shuar en Zamora-Chinchipe (700–1,400 m), Beyond Organic, 0% fermentación y Direct Trade. Envíos en 24–48 h por Servientrega a todo el Ecuador.',
       robots: 'index, follow',
       noHreflang: false,
       jsonLd: {
@@ -101,10 +101,10 @@ function main() {
         '@graph': [
           {
             '@type': 'CollectionPage',
-            name: 'Bloques Disponibles por Peso Real — ORO PÚRPURA',
+            name: 'Ediciones Numeradas por Peso Real — ORO PÚRPURA',
             url: `${SITE_URL}/bloques`,
             description:
-              'Catálogo en vivo de micro-lotes de cacao púrpura ancestral sin fermentar ni tostar en bloques únicos por peso real.',
+              'Catálogo en vivo de micro-lotes Wild-Crafted / Beyond Organic de cacao púrpura ancestral en chakras de Zamora-Chinchipe sin fermentar ni tostar.',
           },
           {
             '@type': 'BreadcrumbList',
@@ -126,7 +126,7 @@ function main() {
       path: '/trace',
       title: 'Trazabilidad de Lotes en Zamora y Base L2 — ORO PÚRPURA',
       description:
-        'Pasaporte público de origen en Zamora-Chinchipe, productores Shuar, fecha de cosecha, estabilización FMAD y trazabilidad verificable en Base L2 para cada bloque ORO PÚRPURA.',
+        'Pasaporte público de origen en chakras de Zamora-Chinchipe (700–1,400 m), familias Shuar en Direct Trade, pureza Beyond Organic, estabilización FMAD y trazabilidad verificable en Base L2.',
       robots: 'index, follow',
       noHreflang: false,
       jsonLd: {
@@ -137,7 +137,7 @@ function main() {
             name: 'Trazabilidad de Lotes — ORO PÚRPURA',
             url: `${SITE_URL}/trace`,
             description:
-              'Verificación de origen amazónico y registro on-chain de micro-lotes de cacao púrpura vivo.',
+              'Verificación de origen amazónico Beyond Organic en chakras de Zamora-Chinchipe, modelo Direct Trade y registro on-chain de ediciones limitadas.',
           },
           {
             '@type': 'BreadcrumbList',

@@ -16,7 +16,6 @@ import {
   formatBlockPrice,
   resolveActiveWhatsAppPhone,
   resolveLotPricePerGram,
-  resolveLotPricePerKg,
 } from './whatsapp';
 
 export interface LotWhatsAppRenderOptions {
@@ -407,15 +406,6 @@ function fitWrappedTitle(
   return { fontSize: minPx, lines: wrapTextLines(ctx, normalized, maxWidth, maxLines) };
 }
 
-function formatPerGramRate(pricePerGram: number): string {
-  const rounded3 = Math.round(pricePerGram * 1000) / 1000;
-  const rounded2 = Math.round(pricePerGram * 100) / 100;
-  if (Math.abs(rounded3 - rounded2) > 0.0001) {
-    return `$${rounded3.toFixed(3)}/g`;
-  }
-  return `$${rounded2.toFixed(2)}/g`;
-}
-
 function drawDiagonalHatch(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -459,7 +449,6 @@ export function buildLotWhatsAppCaption(
   lang: Lang = 'es',
 ): string {
   const category = resolveLotCategory(lot, config);
-  const pricePerKg = resolveLotPricePerKg(lot, config);
   const pricePerGram = resolveLotPricePerGram(lot, config);
   const availableBlocks = lot.blocks
     .filter((b) => b.status === 'disponible')
@@ -468,12 +457,13 @@ export function buildLotWhatsAppCaption(
   const originText = lot.origin[lang] || lot.origin.es;
   const harvestText = resolveHarvestDate(lot.harvestDate, lang);
   const titleText = lot.title[lang] || lot.title.es;
+  const editionTotal = lot.blocks.length;
 
   if (lang === 'en') {
     const lines = [
       `🟣 *ORO PÚRPURA — ${lot.lotId}*`,
       `*${titleText}*`,
-      `${category.stars} ${category.name.en} · $${pricePerKg}/kg`,
+      `${category.stars} ${category.name.en} · Limited edition (${editionTotal} ${editionTotal === 1 ? 'block' : 'blocks'})`,
       `📍 ${originText} · ${lot.altitude} · ${harvestText}`,
       '',
     ];
@@ -497,7 +487,7 @@ export function buildLotWhatsAppCaption(
   const lines = [
     `🟣 *ORO PÚRPURA — ${lot.lotId}*`,
     `*${titleText}*`,
-    `${category.stars} ${category.name.es} · $${pricePerKg}/kg`,
+    `${category.stars} ${category.name.es} · Edición limitada (${editionTotal} ${editionTotal === 1 ? 'bloque' : 'bloques'})`,
     `📍 ${originText} · ${lot.altitude} · ${harvestText}`,
     '',
   ];
@@ -530,7 +520,6 @@ export async function renderLotWhatsAppCanvas(
 
   const category = resolveLotCategory(lot, config);
   const theme = CATEGORY_THEMES[category.id];
-  const pricePerKg = resolveLotPricePerKg(lot, config);
   const pricePerGram = resolveLotPricePerGram(lot, config);
 
   const allBlocksSorted = [...lot.blocks].sort((a, b) => a.weight_g - b.weight_g);
@@ -712,7 +701,7 @@ export async function renderLotWhatsAppCanvas(
   ctx.fillRect(heroX, HERO_Y + HERO_H * 0.34, heroW, HERO_H * 0.66);
 
   // Category ribbon pill (top-left)
-  const catLabel = `${category.stars} ${category.name[lang].toUpperCase()} · $${pricePerKg}/kg`;
+  const catLabel = `${category.stars} ${category.name[lang].toUpperCase()}`;
   ctx.font = `800 25px ${FONT_DISPLAY}`;
   const catW = Math.min(heroW - 250, ctx.measureText(catLabel).width + 44);
   drawRoundedRect(ctx, heroX + 24, HERO_Y + 24, catW, 56, 5);
@@ -1025,9 +1014,12 @@ export async function renderLotWhatsAppCanvas(
     LIST_HEAD_Y,
   );
 
-  // Rate pill on right
-  const rateText = `$${pricePerKg}/kg · ${formatPerGramRate(pricePerGram)}`;
-  ctx.font = `700 24px ${FONT_MONO}`;
+  // Edition & per-cup pill on right (replaces public $/kg rate)
+  const cupPriceStr = formatBlockPrice(20, pricePerGram);
+  const rateText = isEs
+    ? `ED. ${lot.blocks.length} BLOQUES · ~${cupPriceStr}/taza`
+    : `${lot.blocks.length}-BLK ED. · ~${cupPriceStr}/cup`;
+  fitSingleLineFont(ctx, rateText, INNER_W - 460, '700', 24, 18, FONT_MONO);
   const rateW = ctx.measureText(rateText).width + 34;
   drawRoundedRect(ctx, W - PAD - rateW, LIST_HEAD_Y - 34, rateW, 46, 4);
   ctx.fillStyle = theme.softFill;
