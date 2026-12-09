@@ -213,7 +213,7 @@ export function LiveLotShowcase({
               <span className="block-weight-unit">g</span>
             </div>
             <div className="block-servings">{t.showcase.servingsFormat(cupsEstimate)}</div>
-            <div className="block-cup-rate mono">
+            <div className="block-cup-rate">
               {t.showcase.cupRateFormat(cupPriceFormatted)}
             </div>
           </div>
@@ -290,7 +290,7 @@ export function LiveLotShowcase({
 
         <div className="storefront-provenance-strip" aria-label={t.origin.eyebrow}>
           {t.showcase.provenancePillars.map((pillar) => (
-            <span key={pillar} className="storefront-provenance-item mono">
+            <span key={pillar} className="storefront-provenance-item">
               <span className="storefront-provenance-dot" aria-hidden="true" />
               <span>{pillar}</span>
             </span>
@@ -833,7 +833,7 @@ export function LiveLotShowcase({
                               ? t.showcase.blocksCountHeading(singleLotEntries.length)
                               : t.ticker.soldOutLabel}
                           </h3>
-                          <p className="blocks-stage-sub mono">
+                          <p className="blocks-stage-sub">
                             {t.showcase.editionSubline(
                               selectedLot.blocks.length,
                               selectedLot.altitude,

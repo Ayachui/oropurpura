@@ -50,8 +50,8 @@ export const LOT_CATEGORIES: Record<LotCategoryId, LotCategoryMeta> = {
       en: 'Classic',
     },
     explainer: {
-      es: 'Cacao púrpura vivo de diario en chakras Shuar tradicionales de Zamora-Chinchipe (700–1,200 m): Wild-Crafted, Direct Trade, 0% fermentación y polifenoles intactos.',
-      en: 'Everyday living heirloom purple cacao from traditional Shuar chakras in Zamora-Chinchipe (700–1,200 m) — Wild-Crafted, Direct Trade, 0% fermentation, intact polyphenols.',
+      es: 'Cacao púrpura vivo de diario en chakras tradicionales de Zamora-Chinchipe (700–1,200 m): Wild-Crafted, Direct Trade, 0% fermentación y polifenoles intactos.',
+      en: 'Everyday living heirloom purple cacao from traditional chakras in Zamora-Chinchipe (700–1,200 m) — Wild-Crafted, Direct Trade, 0% fermentation, intact polyphenols.',
     },
     gradient: 'linear-gradient(125deg, #2D0B4E 0%, #5B21B6 55%, #7C3AED 100%)',
     softBg: 'linear-gradient(135deg, rgba(91, 33, 182, 0.08) 0%, rgba(124, 58, 237, 0.04) 100%)',

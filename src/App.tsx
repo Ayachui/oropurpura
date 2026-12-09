@@ -431,18 +431,18 @@ export function App() {
     const pageDescription =
       page === 'storefront'
         ? lang === 'es'
-          ? 'Explora y reserva bloques únicos numerados de cacao púrpura vivo de chakras Shuar en Zamora-Chinchipe (700–1,400 m), Beyond Organic, 0% fermentación y Direct Trade. Envíos en 24–48 h por Servientrega a todo el Ecuador.'
+          ? 'Explora y reserva bloques únicos numerados de cacao púrpura vivo de chakras en Zamora-Chinchipe (700–1,400 m), Beyond Organic, 0% fermentación y Direct Trade. Envíos en 24–48 h por Servientrega a todo el Ecuador.'
           : 'Browse and reserve numbered actual-weight blocks of Wild-Crafted / Beyond Organic living purple cacao from Zamora-Chinchipe chakras (700–1,400 m), Ecuador.'
         : page === 'trace'
           ? lang === 'es'
-            ? 'Pasaporte público de origen en Zamora-Chinchipe, productores Shuar, fecha de cosecha, estabilización FMAD y trazabilidad verificable en Base L2.'
-            : 'Public origin passport from Zamora-Chinchipe, Shuar harvest provenance, FMAD stabilization, and Base L2 blockchain traceability.'
+            ? 'Pasaporte público de origen en Zamora-Chinchipe, familias productoras y chakras, fecha de cosecha, estabilización FMAD y trazabilidad verificable en Base L2.'
+            : 'Public origin passport from Zamora-Chinchipe, chakra harvest provenance, FMAD stabilization, and Base L2 blockchain traceability.'
           : page === 'guide'
             ? 'Etiqueta imprimible 10×10 cm de instrucciones de preparación y conservación para envases de cacao púrpura vivo ORO PÚRPURA.'
             : page === 'admin'
               ? 'Oficina privada de gestión de inventario, lotes y etiquetas ORO PÚRPURA.'
               : lang === 'es'
-                ? 'Cacao púrpura vivo de chakras Shuar en Zamora-Chinchipe (700–1,400 m), Beyond Organic, 0% fermentación y 0% tueste. Sellado al vacío en origen y Direct Trade. Envíos Servientrega a todo el Ecuador.'
+                ? 'Cacao púrpura vivo de chakras en Zamora-Chinchipe (700–1,400 m), Beyond Organic, 0% fermentación y 0% tueste. Sellado al vacío en origen y Direct Trade. Envíos Servientrega a todo el Ecuador.'
                 : 'Unfermented, unroasted Wild-Crafted / Beyond Organic heirloom purple cacao from Zamora-Chinchipe chakras (700–1,400 m), Ecuador. Vacuum-sealed at origin with Servientrega shipping.';
 
     document.title = pageTitle;
@@ -760,7 +760,7 @@ export function App() {
 
                   <ul className="hero-spec-list">
                     {t.hero.chips.map((chip) => (
-                      <li key={chip} className="hero-spec-item mono">
+                      <li key={chip} className="hero-spec-item">
                         <span className="hero-spec-mark" aria-hidden="true" />
                         <span>{chip}</span>
                       </li>
@@ -997,7 +997,7 @@ export function App() {
                                     {t.homeLots.fromPrice(fromPrice)}
                                   </span>
                                 )}
-                                <span className="home-lot-cup-ref mono">
+                                <span className="home-lot-cup-ref">
                                   {t.homeLots.perCupHint(cupPrice)}
                                 </span>
                                 <span className="home-lot-stock mono">
@@ -1245,7 +1245,7 @@ export function App() {
                     <article key={pillar.num} className="terroir-value-card">
                       <div className="terroir-card-top">
                         <span className="terroir-card-num mono">{pillar.num}</span>
-                        <span className="terroir-card-tag mono">{pillar.tag}</span>
+                        <span className="terroir-card-tag">{pillar.tag}</span>
                       </div>
                       <h3 className="terroir-card-title">{pillar.title}</h3>
                       <p className="terroir-card-body">{pillar.body}</p>
@@ -1256,9 +1256,9 @@ export function App() {
                 {/* Beyond Organic vs. Paper Seals Comparison Matrix */}
                 <div className="beyond-organic-panel">
                   <div className="beyond-panel-head">
-                    <span className="eyebrow mono">{t.origin.beyondMatrix.eyebrow}</span>
-                    <h3>{t.origin.beyondMatrix.title}</h3>
-                    <p>{t.origin.beyondMatrix.lead}</p>
+                    <p className="eyebrow">{t.origin.beyondMatrix.eyebrow}</p>
+                    <h3 className="beyond-panel-title">{t.origin.beyondMatrix.title}</h3>
+                    <p className="beyond-panel-lead">{t.origin.beyondMatrix.lead}</p>
                   </div>
 
                   <table className="beyond-matrix">
@@ -1296,10 +1296,12 @@ export function App() {
                   </table>
 
                   <div className="beyond-biosphere-note">
-                    <span className="eyebrow mono">
+                    <p className="beyond-biosphere-tag">
                       {t.origin.beyondMatrix.biosphereTag}
-                    </span>
-                    <p>{t.origin.beyondMatrix.biosphereBody}</p>
+                    </p>
+                    <p className="beyond-biosphere-body">
+                      {t.origin.beyondMatrix.biosphereBody}
+                    </p>
                   </div>
                 </div>
 

@@ -379,7 +379,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           metric: 'Origen y economía',
           conventional: 'Materia prima de bolsa (commodity) en monocultivo bajo sol o clon CCN-51 por miles de toneladas.',
-          oro: 'Chakras Shuar policultivo (700–1,400 m): Wild-Crafted / Beyond Organic, genética Nacional (T/C 5.7–6.8) y Direct Trade (+200–250% sobre bolsa).',
+          oro: 'Chakras policultivo de Zamora (700–1,400 m): Wild-Crafted / Beyond Organic, genética Nacional (T/C 5.7–6.8) y Direct Trade (+200–250% sobre bolsa).',
           highlight: 'NO ES COMMODITY',
         },
       ],
@@ -388,7 +388,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       eyebrow: 'EDICIONES LIMITADAS BEYOND ORGANIC • ZAMORA-CHINCHIPE',
       title: 'Cosechas numeradas disponibles ahora',
       subtitle:
-        'Cada lote nace en chakras Shuar policultivo de Zamora-Chinchipe (700–1,400 m) con tiraje limitado y se sella al vacío en origen en bloques únicos.',
+        'Cada lote nace en chakras policultivo de Zamora-Chinchipe (700–1,400 m) con tiraje limitado y se sella al vacío en origen en bloques únicos.',
       viewAllBtn: (count) => `Ver todos los bloques (${count}) →`,
       chooseLotBtn: 'Comprar este lote →',
       soldOutBtn: 'Ver detalles del lote →',
@@ -532,7 +532,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       step1Eyebrow: 'PASO 1 · ELIGE LA COSECHA',
       step1Title: '¿Qué cosecha quieres probar?',
       step1Hint:
-        'Cada micro-lote refleja su altitud, microterruño Shuar y tiraje finito — elige una pieza según las tazas o dosis ceremoniales que buscas.',
+        'Cada micro-lote refleja su altitud, microterruño de chakra y tiraje finito — elige una pieza según las tazas o dosis ceremoniales que buscas.',
       tierScaleLabel: 'Guía de categorías por rareza:',
       allCategoriesLabel: 'Todas',
       categoryFilterAria: 'Filtrar por categoría de rareza',
@@ -599,19 +599,19 @@ export const CONTENT: Record<Lang, SiteContent> = {
     },
     origin: {
       eyebrow: 'TERROIR ZAMORA-CHINCHIPE (700–1,400 M) • WILD-CRAFTED / BEYOND ORGANIC',
-      title: 'Producto de una biosfera viva, no materia prima de bolsa',
+      title: 'Chakras de Zamora: más allá de lo orgánico',
       subtitle:
         'El cacao Nacional de las chakras tradicionales de Zamora-Chinchipe (700–1,400 m) no es un insumo agrícola masivo: evaluarlo por la bolsa (ICE) o por sellos de papel como USDA Organic / EU Bio equivale a medir un bosque amazónico intacto con reglas de invernadero industrial.',
       pillars: [
         {
           num: '01',
-          tag: 'MAYO-CHINCHIPE · 5,300+ AÑOS · T/C 5.7–6.8',
+          tag: 'MAYO-CHINCHIPE · 5,300+ AÑOS',
           title: 'Punto cero genético del cacao',
           body: 'Cuna científica de Theobroma cacao (cultura Mayo-Chinchipe). Mientras en la costa el clon CCN-51 desplazó al Nacional, en la Amazonía montana sobreviven poblaciones relictas con marcador teobromina/cafeína T/C ≈ 5.7–6.8 (frente a > 9 en híbridos industriales).',
         },
         {
           num: '02',
-          tag: '700–1,400 M · RÍOS DE MONTAÑA · Cd < 0.3 mg/kg',
+          tag: '700–1,400 M · RÍOS DE MONTAÑA',
           title: 'Escudo natural de altura y suelos minerales',
           body: 'Las noches frías impiden epidemias de moniliasis y escoba de bruja sin necesidad de fungicidas. Los ríos de montaña drenan suelos minerales con cadmio natural mínimo (< 0.3 mg/kg), y el estrés UV concentra polifenoles y antocianinas protectoras.',
         },
@@ -631,7 +631,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
           num: '05',
           tag: 'BEYOND ORGANIC · GC-MS/MS & ICP-MS',
           title: 'Prueba de laboratorio en vez de sello pagado',
-          body: 'Los sellos USDA / EU Bio gravan a familias Shuar sin impedir monocultivos ni fumigación en puertos. Verificamos cada lote por hechos analíticos (pesticidas QuEChERS GC-MS/MS, metales ICP-MS Cd < 0.3 mg/kg, perfil T/C) y sellamos al vacío en Zamora.',
+          body: 'Los sellos USDA / EU Bio gravan a pequeñas familias productoras sin impedir monocultivos ni fumigación en puertos. Verificamos cada lote por hechos analíticos (pesticidas QuEChERS GC-MS/MS, metales ICP-MS Cd < 0.3 mg/kg, perfil T/C) y sellamos al vacío en Zamora.',
         },
       ],
       beyondMatrix: {
@@ -686,7 +686,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       },
       zamoraTitle: 'Origen Zamora & Proyecto TZNK',
       zamoraBody:
-        'Recolección directa bajo modelo Direct Trade en chakras policultivo de Zamora-Chinchipe (700–1,400 m) junto a familias Shuar (Napurak y Los Bayanes). Sellado hermético al vacío en origen (0% fumigación portuaria) en bolsa metalizada con QR-pasaporte TZNK.',
+        'Recolección directa bajo modelo Direct Trade en chakras policultivo de Zamora-Chinchipe (700–1,400 m) junto a familias productoras y comunidades locales de la provincia. Sellado hermético al vacío en origen (0% fumigación portuaria) en bolsa metalizada con QR-pasaporte TZNK.',
       tznkBadge: 'TRAZABILIDAD VERIFICADA • INCA TRAIL FOODS',
       tznkLinkLabel: 'Verificar en incatrailfoods.com ↗',
       founderRole: 'FUNDADOR • THE INCA TRAIL FOODS / CACAO ZAMORA',
@@ -697,7 +697,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       packagingMeta: '0% FUMIGACIÓN PORTUARIA',
       packagingCaption:
         'Sellado al vacío en bolsa metalizada directamente en origen (Zamora) para evitar fumigaciones portuarias y preservar el peso exacto.',
-      terroirTag: 'CHAKRA SHUAR • ZAMORA',
+      terroirTag: 'CHAKRA POLICULTIVO • ZAMORA',
       terroirMeta: '700–1,400 m · BEYOND ORGANIC',
       terroirCaption:
         'Bosque comestible multiestrato (cedrela, guayacán, frutales y abejas meliponas) con cacao Nacional relicto en Zamora-Chinchipe.',
@@ -755,7 +755,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           id: 'organico',
           q: '¿Por qué no usan sello USDA Organic / EU Bio y cómo garantizan pureza sin químicos ni cadmio?',
-          a: 'Nuestro cacao crece bajo dosel en chakras policultivo (700–1,400 m) donde trabajan abejas meliponas silvestres — bioindicadores que mueren ante cualquier agroquímico. Los sellos externos cobran tasas a familias Shuar permitiendo monocultivos y hasta fumigación en puertos. En lugar de un papel anual, respaldamos nuestra categoría Beyond Organic con genética Nacional (T/C 5.7–6.8), análisis de cero pesticidas (QuEChERS GC-MS/MS), metales bajos (ICP-MS Cd < 0.3 mg/kg) y sellado hermético directo en Zamora.',
+          a: 'Nuestro cacao crece bajo dosel en chakras policultivo (700–1,400 m) donde trabajan abejas meliponas silvestres — bioindicadores que mueren ante cualquier agroquímico. Los sellos externos cobran tasas a familias productoras locales permitiendo monocultivos y hasta fumigación en puertos. En lugar de un papel anual, respaldamos nuestra categoría Beyond Organic con genética Nacional (T/C 5.7–6.8), análisis de cero pesticidas (QuEChERS GC-MS/MS), metales bajos (ICP-MS Cd < 0.3 mg/kg) y sellado hermético directo en Zamora.',
         },
         {
           id: 'valor',
@@ -1048,7 +1048,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       step1Eyebrow: 'STEP 1 · PICK YOUR HARVEST',
       step1Title: 'Which harvest would you like to try?',
       step1Hint:
-        'Each micro-lot reflects its mountain altitude, Shuar micro-terroir, and finite edition size — choose a numbered piece for the cups or ceremonial doses you need.',
+        'Each micro-lot reflects its mountain altitude, chakra micro-terroir, and finite edition size — choose a numbered piece for the cups or ceremonial doses you need.',
       tierScaleLabel: 'Rarity category guide:',
       allCategoriesLabel: 'All',
       categoryFilterAria: 'Filter by rarity category',
@@ -1115,7 +1115,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
     },
     origin: {
       eyebrow: 'ZAMORA-CHINCHIPE (700–1,400 M) • WILD-CRAFTED / BEYOND ORGANIC',
-      title: 'Why living chakra cacao stands above commodity & paper seals',
+      title: 'Zamora Chakras: Wild-Crafted & Beyond Organic',
       subtitle:
         'Relic Ancestral Nacional growing at 700–1,400 m in traditional Zamora-Chinchipe chakras is not interchangeable bulk raw material: it is a living biosphere product (Wild-Crafted / Beyond Organic) verifiable by laboratory rather than paid stamps.',
       pillars: [
@@ -1147,7 +1147,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
           num: '05',
           tag: 'LAB PROOF VS. PAPER SEALS',
           title: 'Beyond Organic & Direct Trade +200–250%',
-          body: 'USDA/EU Bio is a costly stamp on indigenous families that fails to inspect every lot or prevent port gas fumigation. We prove QuEChERS GC-MS/MS (0 pesticides) + ICP-MS, vacuum-seal in Zamora, and pay +200–250% Direct Trade.',
+          body: 'USDA/EU Bio is a costly stamp on smallholder farming families that fails to inspect every lot or prevent port gas fumigation. We prove QuEChERS GC-MS/MS (0 pesticides) + ICP-MS, vacuum-seal in Zamora, and pay +200–250% Direct Trade.',
         },
       ],
       beyondMatrix: {
@@ -1203,7 +1203,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       },
       zamoraTitle: 'Zamora Origin & Proyecto TZNK',
       zamoraBody:
-        'Direct Trade harvest in Zamora-Chinchipe chakras (700–1,400 m) with Shuar partner families (Napurak & Los Bayanes). Wild Melipona pollination, mountain-river drainage (Cd < 0.3 mg/kg), and origin vacuum-sealing with a TZNK QR passport—zero port fumigation.',
+        'Direct Trade harvest in Zamora-Chinchipe chakras (700–1,400 m) with partner farming families and local communities across the province. Wild Melipona pollination, mountain-river drainage (Cd < 0.3 mg/kg), and origin vacuum-sealing with a TZNK QR passport—zero port fumigation.',
       tznkBadge: 'VERIFIED TRACEABILITY • INCA TRAIL FOODS',
       tznkLinkLabel: 'Verify at incatrailfoods.com ↗',
       founderRole: 'FOUNDER • THE INCA TRAIL FOODS / CACAO ZAMORA',
@@ -1213,7 +1213,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       packagingTag: 'VACUUM SEALED IN ZAMORA',
       packagingMeta: 'NO PORT FUMIGATION',
       packagingCaption: 'Origin-sealed in metallized pouch in Zamora with exact block weight and TZNK QR—bypassing toxic port gas treatments.',
-      terroirTag: 'SHUAR CHAKRA • MELIPONINI',
+      terroirTag: 'POLYCULTURE CHAKRA • MELIPONINI',
       terroirMeta: '700–1,400 m · T/C 5.7–6.8',
       terroirCaption: 'Relic Ancestral Nacional grown under native Amazonian timber and fruit canopy with wild Melipona bees.',
     },
@@ -1270,7 +1270,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           id: 'organic',
           q: 'Does it carry a USDA Organic or EU Bio seal? How is purity proven?',
-          a: 'Our cacao is Wild-Crafted / Beyond Organic: it grows inside living Zamora-Chinchipe chakras (700–1,400 m) beside timber trees and wild Meliponini bees—where paid USDA/EU Bio audits often cover monocultures using allowed biopesticides and act as a colonial fee on indigenous families. Purity is proven per lot with lab analytics (QuEChERS GC-MS/MS: zero pesticides; ICP-MS: natural Cd < 0.3 mg/kg) and origin vacuum-sealing in Zamora to avoid port fumigation.',
+          a: 'Our cacao is Wild-Crafted / Beyond Organic: it grows inside living Zamora-Chinchipe chakras (700–1,400 m) beside timber trees and wild Meliponini bees—where paid USDA/EU Bio audits often cover monocultures using allowed biopesticides and act as a colonial fee on local farming families. Purity is proven per lot with lab analytics (QuEChERS GC-MS/MS: zero pesticides; ICP-MS: natural Cd < 0.3 mg/kg) and origin vacuum-sealing in Zamora to avoid port fumigation.',
         },
         {
           id: 'value',

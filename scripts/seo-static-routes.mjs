@@ -93,7 +93,7 @@ function main() {
       path: '/bloques',
       title: 'Ediciones Numeradas por Peso Real — ORO PÚRPURA',
       description:
-        'Explora y reserva bloques únicos numerados de cacao púrpura vivo de chakras Shuar en Zamora-Chinchipe (700–1,400 m), Beyond Organic, 0% fermentación y Direct Trade. Envíos en 24–48 h por Servientrega a todo el Ecuador.',
+        'Explora y reserva bloques únicos numerados de cacao púrpura vivo de chakras en Zamora-Chinchipe (700–1,400 m), Beyond Organic, 0% fermentación y Direct Trade. Envíos en 24–48 h por Servientrega a todo el Ecuador.',
       robots: 'index, follow',
       noHreflang: false,
       jsonLd: {
@@ -126,7 +126,7 @@ function main() {
       path: '/trace',
       title: 'Trazabilidad de Lotes en Zamora y Base L2 — ORO PÚRPURA',
       description:
-        'Pasaporte público de origen en chakras de Zamora-Chinchipe (700–1,400 m), familias Shuar en Direct Trade, pureza Beyond Organic, estabilización FMAD y trazabilidad verificable en Base L2.',
+        'Pasaporte público de origen en chakras de Zamora-Chinchipe (700–1,400 m), familias productoras en Direct Trade, pureza Beyond Organic, estabilización FMAD y trazabilidad verificable en Base L2.',
       robots: 'index, follow',
       noHreflang: false,
       jsonLd: {

@@ -75,6 +75,11 @@ describe('publicPresentation — non-commodity Grand Cru positioning & no public
           false,
           `Unexpected soft hyphen in ${entry.path}: "${entry.text}"`,
         );
+        assert.equal(
+          /\bshuar\b/i.test(entry.text),
+          false,
+          `Unexpected Shuar-only generalization in ${entry.path}: "${entry.text}"`,
+        );
       }
 
       const combinedCopy = allEntries.map((entry) => entry.text).join('\n');
@@ -95,6 +100,8 @@ describe('publicPresentation — non-commodity Grand Cru positioning & no public
         assert.equal(FORBIDDEN_PUBLIC_KG_REGEX.test(cat.name[lang]), false);
         assert.equal(/\u00AD/.test(cat.explainer[lang]), false);
         assert.equal(/\u00AD/.test(cat.name[lang]), false);
+        assert.equal(/\bshuar\b/i.test(cat.explainer[lang]), false);
+        assert.equal(/\bshuar\b/i.test(cat.name[lang]), false);
       }
     }
   });

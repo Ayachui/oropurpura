@@ -100,7 +100,7 @@ export function TraceabilityView({
 
           <div className="trace-steps-grid">
             <article className="trace-step-card">
-              <div className="mono trace-step-num">01 // ORIGEN FINCA SHUAR (ZAMORA)</div>
+              <div className="mono trace-step-num">01 // ORIGEN CHAKRA (ZAMORA-CHINCHIPE)</div>
               <dl className="trace-dl">
                 <div>
                   <dt>Comunidad / Origen</dt>
