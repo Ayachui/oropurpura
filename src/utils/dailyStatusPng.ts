@@ -99,14 +99,14 @@ export const PRODUCT_SLIDES: StatusSlideBlueprint[] = [
     es: {
       eyebrow: 'EL GRAN CONTRASTE',
       headline: '¿POR QUÉ PÚRPURA\nY NO MARRÓN?',
-      body: 'En el árbol el cacao es púrpura. La industria lo quema a 140 °C y lo vuelve marrón. El nuestro sigue vivo.',
-      chips: ['ANTOCIANINAS VIVAS', 'SECADO ≤ 75 °C'],
+      body: 'En el árbol el cacao es púrpura. La industria lo quema hasta 180 °C y lo vuelve marrón. El nuestro sigue vivo.',
+      chips: ['ANTOCIANINAS VIVAS', 'ESTABILIZACIÓN AL VACÍO'],
     },
     en: {
       eyebrow: 'THE GREAT CONTRAST',
       headline: 'WHY PURPLE\nAND NOT BROWN?',
-      body: 'Fresh cacao on the tree is purple. Industry burns it at 140 °C until brown. Ours stays alive.',
-      chips: ['LIVING ANTHOCYANINS', 'DRIED ≤ 75 °C'],
+      body: 'Fresh cacao on the tree is purple. Industry roasts it up to 180 °C until brown. Ours stays alive.',
+      chips: ['LIVING ANTHOCYANINS', 'VACUUM STABILIZED'],
     },
   },
   {

@@ -23,6 +23,7 @@ export interface SiteContent {
   nav: {
     blocks: string;
     difference: string;
+    synergy: string;
     benefits: string;
     howToUse: string;
     origin: string;
@@ -62,6 +63,26 @@ export interface SiteContent {
       oro: string;
       highlight?: string;
     }>;
+  };
+  synergy: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    pillars: Array<{
+      num: string;
+      tag: string;
+      title: string;
+      description: string;
+    }>;
+    worldsEyebrow: string;
+    worldsTitle: string;
+    worlds: Array<{
+      tag: string;
+      title: string;
+      description: string;
+    }>;
+    ctaPrompt: string;
+    ctaBtn: string;
   };
   homeLots: {
     eyebrow: string;
@@ -288,7 +309,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
     },
     ticker: {
       stream: (count) =>
-        `MICRO-LOTES DE ALTURA ZAMORA-CHINCHIPE (700–1,400 M) • CACAO DE BIOSFERA VIVA • 0% FERMENTACIÓN • DISPONIBLES: ${count} ${
+        `MICRO-LOTES DE ALTURA ZAMORA-CHINCHIPE (700–1,400 M) • PASTA VIVA + ESPECIAS AMAZÓNICAS • 0% FERMENTACIÓN • DISPONIBLES: ${count} ${
           count === 1 ? 'BLOQUE' : 'BLOQUES'
         }`,
       availablePrefix: 'DISPONIBLES:',
@@ -299,6 +320,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
     nav: {
       blocks: 'Bloques',
       difference: 'Diferencia',
+      synergy: 'Sinergia',
       benefits: 'Beneficios',
       howToUse: 'Cómo Usar',
       origin: 'Origen',
@@ -311,11 +333,11 @@ export const CONTENT: Record<Lang, SiteContent> = {
       eyebrow: 'ZAMORA-CHINCHIPE (700–1,400 M) • ORIGEN 5300+ AÑOS • BOSQUE INTACTO',
       h1: 'NO ES CHOCOLATE. ES CACAO PÚRPURA VIVO.',
       subtitle:
-        'Cacao Nacional heredado de chakras amazónicas en Zamora-Chinchipe, sin fermentar ni tostar y sellado al vacío en origen. Parte trozos y prepáralo en 30 segundos para enfoque limpio, circulación y energía estable.',
+        'Pasta viva de cacao Nacional relicto (0% fermentación ni tueste), formulada en sinergia con especias raras de la Amazonía para lograr máxima absorción de sus bioactivos, sabor sedoso y energía limpia.',
       chips: [
         'Cacao Nacional relicto · 700–1,400 m',
-        '0% fermentación · 0% tueste · sin azúcar',
-        'Sellado al vacío en Zamora · Trato Directo',
+        '0% fermentación · 0% tueste · al vacío',
+        'Sinergia de especias amazónicas · Trato Directo',
       ],
       ctaPrimary: 'Elegir mi bloque disponible →',
       ctaSecondary: '¿Por qué es diferente?',
@@ -331,7 +353,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       eyebrow: 'EL GRAN CONTRASTE • 6 DIFERENCIAS CLARAS',
       title: '¿Por qué nuestro cacao es púrpura y el resto es marrón?',
       subtitle:
-        'El cacao en el árbol es púrpura brillante. La industria lo fermenta durante días y lo tuesta a 140 °C para hacer dulces: ese calor lo vuelve marrón y destruye hasta el 90% de sus propiedades medicinales.',
+        'El cacao en el árbol es púrpura brillante. La industria lo fermenta durante días y lo tuesta hasta 180 °C para hacer dulces: ese calor lo vuelve marrón y destruye hasta el 90% de sus propiedades bioactivas.',
       colMetric: 'Criterio',
       colConventional: 'Cacao Convencional',
       colOro: 'ORO PÚRPURA',
@@ -348,44 +370,104 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           metric: 'Color del grano',
           conventional: 'Marrón — resultado de oxidación y calor excesivo.',
-          oro: 'Púrpura intenso — pigmentos naturales vivos (antocianinas).',
+          oro: 'Púrpura vivo — antocianinas y pigmentos naturales intactos.',
         },
         {
           metric: 'Procesamiento',
-          conventional: '5–7 días de fermentación + tueste agresivo a 120–145 °C.',
-          oro: '0 días de fermentación. 0% tostado. Secado suave al vacío ≤ 75 °C en menos de 10 h.',
+          conventional: '5–7 días de fermentación + tueste agresivo hasta 180 °C.',
+          oro: '0% fermentación y 0% tueste. Estabilización suave al vacío con tecnología propia.',
           highlight: '0% FERMENTACIÓN',
         },
         {
           metric: 'Antioxidantes',
-          conventional: 'Se pierde hasta el 80–90% por calor y fermentación prolongada.',
-          oro: 'Entre 4× y 10× más flavonoles y antocianinas vivas, preservados sin tostar desde cosechas de altura.',
+          conventional: 'Se pierde hasta el 80–90% por calor y fermentación larga.',
+          oro: 'Entre 4× y 10× más flavonoles y antocianinas vivas desde cosechas de altura.',
           highlight: '4–10× MÁS POTENCIA',
         },
         {
-          metric: 'Sabor y pureza',
-          conventional: 'Acidez acética de fermentación, amargor quemado o exceso de azúcar.',
-          oro: '0% ácido acético. Sabor limpio a mora silvestre y flores, sin cascarilla.',
-          highlight: '0% ÁCIDO ACÉTICO',
+          metric: 'Sabor y sinergia',
+          conventional: 'Acidez acética, amargor quemado y rellenos industriales.',
+          oro: '0% ácido acético. Pasta con especias amazónicas para sabor sedoso y máxima absorción.',
+          highlight: 'SINERGIA AMAZÓNICA',
         },
         {
-          metric: 'Efecto en ti',
-          conventional: 'Postre industrial con pico rápido de azúcar.',
-          oro: 'Nutracéutico vivo para circulación, foco limpio y energía estable por 4–6 h.',
+          metric: 'Uso y efecto',
+          conventional: 'Golosina plana con energía breve y fatiga posterior.',
+          oro: 'Nutrición funcional, alta gastronomía y ceremonia: energía limpia de 4–6 h.',
         },
         {
           metric: 'Origen y economía',
-          conventional: 'Cacao masivo de tierras bajas vendido como materia prima estándar.',
-          oro: 'Chakras tradicionales de Zamora (700–1,400 m): cosecha de bosque intacto y trato directo (+200–250% sobre el mercado).',
+          conventional: 'Cacao masivo de tierras bajas vendido como materia prima.',
+          oro: 'Chakras de Zamora (700–1,400 m) con Trato Directo (+200–250% sobre el mercado).',
           highlight: 'BOSQUE VIVO',
         },
       ],
+    },
+    synergy: {
+      eyebrow: 'ARQUITECTURA DE FÓRMULA • 4 FUERZAS UNIDAS',
+      title: 'Más que grano crudo: sinergia amazónica de máxima absorción',
+      subtitle:
+        'Un grano excepcional no basta si tu cuerpo absorbe solo una fracción. Cada bloque une materia prima relicta, terruño de montaña, tecnología propia sin tueste y especias amazónicas que multiplican su aprovechamiento.',
+      pillars: [
+        {
+          num: '01',
+          tag: 'MATERIA PRIMA',
+          title: 'Cacao Nacional relicto de origen',
+          description:
+            'Árboles heredados en la cuna genética del cacao de hace 5,300 años, sin mezclas con clones industriales ni relleno.',
+        },
+        {
+          num: '02',
+          tag: 'TERRUÑO',
+          title: 'Chakras vivas a 700–1,400 m',
+          description:
+            'Noches frías de montaña que protegen el fruto sin fungicidas y ríos limpios que elevan la pureza mineral y fenólica.',
+        },
+        {
+          num: '03',
+          tag: 'TECNOLOGÍA PROPIA',
+          title: '0% fermentación y vacío suave',
+          description:
+            'Estabilización delicada con tecnología propia en ambiente controlado para preservar flavanoles, aroma fresco y color púrpura.',
+        },
+        {
+          num: '04',
+          tag: 'SINERGIA DE ESPECIAS',
+          title: 'Botánicos amazónicos activadores',
+          description:
+            'Molido junto a especias raras de la selva —ishpingo, vainilla nativa, flor de Jamaica, pimienta negra, ají, guayusa, maca y copaiba— que optimizan la absorción real y redondean cada nota.',
+        },
+      ],
+      worldsEyebrow: 'TRES MUNDOS EN UN SOLO BLOQUE',
+      worldsTitle: 'Diseñado para tu rendimiento, tu mesa y tus ceremonias',
+      worlds: [
+        {
+          tag: '01 · NUTRICIÓN FUNCIONAL',
+          title: 'Energía limpia y biodisponibilidad',
+          description:
+            'Flavanoles protegidos y teobromina suave de 4–6 h junto a cofactores botánicos para aprovechar cada miligramo activo.',
+        },
+        {
+          tag: '02 · GOURMET Y ALTA COCINA',
+          title: 'Aromática compleja de selva alta',
+          description:
+            'Frutos rojos silvestres, flor de canela amazónica y textura sedosa para degustación directa, maridajes y cocina de autor.',
+        },
+        {
+          tag: '03 · USO CEREMONIAL',
+          title: 'Presencia cálida y lúcida',
+          description:
+            'Pasta entera de cacao vivo con especias sagradas de la Amazonía en porciones de 40 g para introspección y círculos.',
+        },
+      ],
+      ctaPrompt: 'Conoce los lotes formulados bajo esta arquitectura:',
+      ctaBtn: 'Ver cosechas y fórmulas disponibles →',
     },
     homeLots: {
       eyebrow: 'EDICIONES DE BOSQUE VIVO • ZAMORA-CHINCHIPE (700–1,400 M)',
       title: 'Cosechas numeradas disponibles ahora',
       subtitle:
-        'Cada lote nace en chakras de montaña en Zamora-Chinchipe con tiraje limitado y se sella al vacío directamente en origen, sin químicos ni fumigación portuaria.',
+        'Cada lote nace en chakras de montaña en Zamora-Chinchipe, se formula en pasta viva con especias amazónicas para máxima absorción y se sella al vacío directamente en origen.',
       viewAllBtn: (count) => `Ver todos los bloques (${count}) →`,
       chooseLotBtn: 'Comprar este lote →',
       soldOutBtn: 'Ver detalles del lote →',
@@ -400,7 +482,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       eyebrow: 'PROPIEDADES MEDICINALES Y BENEFICIOS',
       title: '¿Qué hace el cacao púrpura vivo en tu cuerpo?',
       lead:
-        'En las montañas de 700–1,400 m de Zamora-Chinchipe, las noches frescas y el sol nutren un cacao naturalmente rico en polifenoles. Al no fermentarlo ni tostarlo, cada taza actúa como un tónico vascular y mental limpio.',
+        'En las montañas de 700–1,400 m de Zamora-Chinchipe, la altitud nutre un cacao rico en polifenoles. Al unir el grano vivo con especias amazónicas activadoras, tu cuerpo aprovecha con mayor eficacia cada compuesto activo.',
       photoAlt:
         'Grano de cacao púrpura partido en crudo y trozos densos de pasta viva con escarcha cristalina de manteca y nibs triturados sobre porcelana mineral fría con cáustica violeta.',
       photoTag: 'GRANO PELADO • 100% PURO',
@@ -430,10 +512,10 @@ export const CONTENT: Record<Lang, SiteContent> = {
         },
         {
           num: '04',
-          tag: 'Flavanoles Vivos',
-          title: 'Control del Azúcar y Metabolismo',
+          tag: 'Sinergia + Flavanoles',
+          title: 'Biodisponibilidad y Metabolismo',
           description:
-            'Ayuda a suavizar los picos de glucosa después de las comidas y protege las arterias frente al estrés oxidativo.',
+            'Las especias amazónicas protegen los flavanoles durante la digestión para multiplicar su absorción real y apoyar el metabolismo y las arterias.',
         },
         {
           num: '05',
@@ -451,7 +533,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         },
       ],
       disclaimer:
-        'Alimento funcional 100% natural de grano entero pelado (sin cascarilla). No es un medicamento ni sustituye tratamiento médico.',
+        'Alimento funcional 100% natural de grano entero pelado (sin cascarilla) con especias amazónicas. No es un medicamento ni sustituye tratamiento médico.',
     },
     howToUse: {
       eyebrow: 'CÓMO PREPARARLO EN 30 SEGUNDOS',
@@ -519,17 +601,17 @@ export const CONTENT: Record<Lang, SiteContent> = {
       eyebrow: 'TIENDA • CACAO DE BIOSFERA VIVA DE ALTURA',
       title: 'Elige tu Cacao Púrpura',
       subtitle:
-        'Añadas limitadas de chakras en Zamora-Chinchipe (700–1,400 m): cosecha de bosque intacto, sellada al vacío en origen y cortada en bloques únicos numerados.',
+        'Añadas limitadas de chakras en Zamora-Chinchipe (700–1,400 m): pasta viva formulada con especias amazónicas para máxima absorción, sellada al vacío en origen en bloques únicos numerados.',
       provenancePillars: [
         'Bosque intacto · Chakras 700–1,400 m',
-        'Pureza verificada por lote',
-        'Sellado en Zamora · 0% fumigación',
+        'Sinergia amazónica · Alta absorción',
+        'Sellado al vacío en Zamora · Aroma intacto',
         'Trato Directo · Tiraje numerado',
       ],
       step1Eyebrow: 'PASO 1 · ELIGE LA COSECHA',
       step1Title: '¿Qué cosecha quieres probar?',
       step1Hint:
-        'Cada micro-lote refleja su altitud, microterruño de chakra y tiraje finito — elige una pieza según las tazas o dosis ceremoniales que buscas.',
+        'Cada micro-lote refleja su altitud, sinergia botánica amazónica y tiraje finito — elige una pieza para nutrición funcional, gastronomía o uso ceremonial.',
       tierScaleLabel: 'Guía de categorías por rareza:',
       allCategoriesLabel: 'Todas',
       categoryFilterAria: 'Filtrar por categoría de rareza',
@@ -585,7 +667,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       formulaLabel: 'Ingredientes',
       almacenLabel: 'Datos del lote (Almacén)',
       logisticsNotice:
-        'Cada bloque es una pieza única numerada de una cosecha finita de Zamora, sellada al vacío en origen (sin fumigación portuaria), con peso exacto y origen verificable. El envío por Servientrega se calcula aparte al confirmar tu ciudad en WhatsApp.',
+        'Cada bloque es una pieza única numerada de una cosecha finita de Zamora, formulada con especias amazónicas y sellada herméticamente al vacío en origen para preservar sus aceites esenciales y potencia viva. El envío por Servientrega se calcula aparte al confirmar tu ciudad en WhatsApp.',
       blockPrefix: 'BLOQUE',
       statusAvailable: 'DISPONIBLE',
       plusShipping: '+ envío Servientrega',
@@ -615,13 +697,13 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           num: '03',
           tag: 'TRATO DIRECTO · SELLADO EN ORIGEN',
-          title: 'Conservar el bosque vivo y sellar sin fumigación',
-          body: 'Pagamos a las familias +200–250% sobre el mercado para que cuidar el bosque sea más rentable que talarlo, y sellamos al vacío en Zamora evitando gases de fumigación portuaria.',
+          title: 'Conservar el bosque vivo y sellar el aroma en Zamora',
+          body: 'Pagamos a las familias +200–250% sobre el mercado para que cuidar el bosque sea más rentable que talarlo, y sellamos al vacío en Zamora preservando íntegros sus aceites esenciales y compuestos activos.',
         },
       ],
       zamoraTitle: 'Origen Zamora & Proyecto TZNK',
       zamoraBody:
-        'Recolección directa bajo modelo Direct Trade en chakras policultivo de Zamora-Chinchipe (700–1,400 m) junto a familias productoras y comunidades locales de la provincia. Sellado hermético al vacío en origen (0% fumigación portuaria) en bolsa metalizada con QR-pasaporte TZNK.',
+        'Recolección directa bajo modelo Direct Trade en chakras policultivo de Zamora-Chinchipe (700–1,400 m) junto a familias productoras y comunidades locales de la provincia. Pasta formulada con botánicos amazónicos y sellada herméticamente al vacío en origen en bolsa metalizada con QR-pasaporte TZNK.',
       tznkBadge: 'TRAZABILIDAD VERIFICADA • INCA TRAIL FOODS',
       tznkLinkLabel: 'Verificar en incatrailfoods.com ↗',
       founderRole: 'FUNDADOR • THE INCA TRAIL FOODS / CACAO ZAMORA',
@@ -629,9 +711,9 @@ export const CONTENT: Record<Lang, SiteContent> = {
       founderBio:
         'Ingeniero de procesos alimentarios en Zamora, Ecuador. Creador de la plataforma tecnológica que preserva el cacao púrpura vivo sin fermentar.',
       packagingTag: 'SELLADO EN ZAMORA + QR TZNK',
-      packagingMeta: '0% FUMIGACIÓN PORTUARIA',
+      packagingMeta: 'AROMA Y POTENCIA INTACTOS',
       packagingCaption:
-        'Sellado al vacío en bolsa metalizada directamente en origen (Zamora) para evitar fumigaciones portuarias y preservar el peso exacto.',
+        'Sellado hermético al vacío directamente en origen (Zamora) para preservar aceites esenciales, frescura viva y peso exacto.',
       terroirTag: 'CHAKRA POLICULTIVO • ZAMORA',
       terroirMeta: '700–1,400 m · BOSQUE INTACTO',
       terroirCaption:
@@ -665,7 +747,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           id: 'sabor',
           q: '¿A qué sabe el cacao púrpura vivo sin fermentar ni tostar?',
-          a: 'Tiene un perfil botánico fresco de frutos rojos, ciruela silvestre y notas florales amazónicas, sin notas quemadas ni el amargor ácido del cacao tostado convencional. Al no tener azúcar añadido, sientes la pureza del grano Nacional vivo.',
+          a: 'Tiene un perfil botánico fresco de frutos rojos, ciruela silvestre y notas florales amazónicas, equilibrado por especias raras de la selva y panela orgánica de montaña — sin notas quemadas ni amargor agresivo de tueste. Sirve tanto para tu taza diaria funcional como para cocina gourmet y ceremonias.',
         },
         {
           id: 'cafeina',
@@ -690,7 +772,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           id: 'organico',
           q: '¿Por qué priorizan pureza de bosque intacto y análisis de laboratorio en vez de un sello comercial?',
-          a: 'Los sellos comerciales imponen costos anuales altos a pequeñas familias sin impedir monocultivos ni fumigaciones en puerto. Nuestros árboles crecen en chakras de bosque intacto (700–1,400 m) sin químicos, verificamos cada lote en laboratorio (cero pesticidas y metales mínimos) y sellamos en Zamora. Si te interesa ver los números exactos, puedes abrir nuestro Códice Biohacker opcional.',
+          a: 'Los sellos comerciales imponen costos anuales altos a pequeñas familias sin impedir monocultivos ni listados químicos permitidos. Nuestros árboles crecen en chakras de bosque intacto (700–1,400 m) sin agroquímicos, verificamos cada lote en laboratorio (cero pesticidas y metales mínimos) y sellamos al vacío en Zamora. Si te interesa ver los números exactos, puedes abrir nuestro Códice Biohacker opcional.',
         },
         {
           id: 'valor',
@@ -762,7 +844,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
     },
     ticker: {
       stream: (count) =>
-        `HIGHLAND ZAMORA-CHINCHIPE MICRO-LOTS (700–1,400 M) • LIVING-BIOSPHERE CACAO • 0% FERMENTATION • AVAILABLE: ${count} ${
+        `HIGHLAND ZAMORA-CHINCHIPE MICRO-LOTS (700–1,400 M) • LIVING PASTE + AMAZONIAN SPICES • 0% FERMENTATION • AVAILABLE: ${count} ${
           count === 1 ? 'BLOCK' : 'BLOCKS'
         }`,
       availablePrefix: 'AVAILABLE:',
@@ -773,6 +855,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
     nav: {
       blocks: 'Blocks',
       difference: 'Difference',
+      synergy: 'Synergy',
       benefits: 'Benefits',
       howToUse: 'How to Use',
       origin: 'Origin',
@@ -785,11 +868,11 @@ export const CONTENT: Record<Lang, SiteContent> = {
       eyebrow: 'ZAMORA-CHINCHIPE CHAKRAS (700–1,400 M) • 5,300+ YR ORIGIN • INTACT FOREST',
       h1: "IT'S NOT CHOCOLATE. IT'S LIVING PURPLE CACAO.",
       subtitle:
-        'Heirloom Nacional cacao grown under living forest canopy in Zamora-Chinchipe—cradle of cacao 5,300+ years ago. Unfermented, unroasted, and vacuum-sealed in small numbered blocks for focus, circulation, and clean energy.',
+        'Unfermented, unroasted heirloom purple cacao paste from Zamora-Chinchipe chakras, crafted in synergy with rare Amazonian spices for maximum bioactive absorption, silky flavor, and clean 4–6 hour energy.',
       chips: [
         'Relic Nacional · 700–1,400 m',
-        '0% fermentation · 0% roasted · unsweetened',
-        'Vacuum-sealed in Zamora · Direct Trade',
+        '0% fermentation · 0% roasted · vacuum-sealed',
+        'Amazonian spice synergy · Direct Trade',
       ],
       ctaPrimary: 'Pick my available block →',
       ctaSecondary: 'Why is it different?',
@@ -805,7 +888,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       eyebrow: 'THE CORE CONTRAST • 6 CLEAR DIFFERENCES',
       title: 'Why is our cacao purple while everything else is brown?',
       subtitle:
-        'Cacao on the tree is vibrant purple. The industry ferments it for days and roasts it at 140 °C to make candy—turning it brown and destroying up to 90% of its medicinal compounds.',
+        'Cacao on the tree is vibrant purple. Industry ferments it for days and roasts it up to 180 °C to make candy—turning it brown and destroying up to 90% of its bioactive compounds.',
       colMetric: 'Parameter',
       colConventional: 'Conventional Cacao',
       colOro: 'ORO PÚRPURA',
@@ -822,44 +905,104 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           metric: 'Bean color',
           conventional: 'Brown — caused by oxidation and high-heat roasting.',
-          oro: 'Vibrant purple — living natural pigments (anthocyanins).',
+          oro: 'Vibrant purple — living natural anthocyanins preserved intact.',
         },
         {
           metric: 'Processing',
-          conventional: '5–7 days fermentation + aggressive roasting at 120–145 °C.',
-          oro: '0 days fermentation. 0% roasting. Gentle vacuum drying ≤ 75 °C in under 10 h.',
+          conventional: '5–7 days fermentation + aggressive roasting up to 180 °C.',
+          oro: '0% fermentation. 0% roasting. Proprietary gentle vacuum stabilization.',
           highlight: '0% FERMENTATION',
         },
         {
           metric: 'Antioxidants',
           conventional: 'Up to 80–90% destroyed by prolonged heat and fermentation.',
-          oro: 'Up to 4–10× higher living flavanols and anthocyanins, preserved unroasted from highland trees.',
+          oro: 'Up to 4–10× higher living flavanols and anthocyanins from highland trees.',
           highlight: '4–10× HIGHER',
         },
         {
-          metric: 'Taste & purity',
-          conventional: 'Vinegary acetic acidity, burnt bitterness, or heavy sugar.',
-          oro: '0% acetic acid. Clean wild blackberry & floral notes, hull-free.',
-          highlight: '0% ACETIC ACID',
+          metric: 'Taste & synergy',
+          conventional: 'Vinegary acetic acidity, burnt bitterness, and industrial fillers.',
+          oro: '0% acetic acid. Velvet paste crafted with Amazonian spices for peak absorption.',
+          highlight: 'AMAZONIAN SYNERGY',
         },
         {
-          metric: 'Effect on you',
-          conventional: 'Confectionery dessert with a quick sugar spike.',
-          oro: 'Living nutraceutical for circulation, clean focus, and steady 4–6 h energy.',
+          metric: 'Use & effect',
+          conventional: 'Flat confectionery dessert with brief stimulation and rapid crash.',
+          oro: 'Functional nutrition, gourmet table & ceremony: steady 4–6 h energy.',
         },
         {
           metric: 'Origin & economics',
           conventional: 'Mass lowland commodity cacao grown for bulk tonnage.',
-          oro: 'Intact-forest chakras in Zamora (700–1,400 m) with heirloom Nacional and Direct Trade (+200–250% above exchange).',
+          oro: 'Zamora forest chakras (700–1,400 m) with Direct Trade (+200–250% above exchange).',
           highlight: 'LIVING FOREST',
         },
       ],
+    },
+    synergy: {
+      eyebrow: 'FORMULA ARCHITECTURE • 4 COMPOUNDING PILLARS',
+      title: 'Beyond raw beans: Amazonian spice synergy for maximum absorption',
+      subtitle:
+        'Great raw cacao is only half the story if your body absorbs a fraction. Each block unites relic genetics, montane terroir, proprietary unroasted stabilization, and activating rainforest spices.',
+      pillars: [
+        {
+          num: '01',
+          tag: 'RAW MATERIAL',
+          title: 'Relic Nacional Genetics',
+          description:
+            'Heirloom trees preserved inside cacao’s 5,300-year genetic birthplace—never diluted with modern bulk commodity clones.',
+        },
+        {
+          num: '02',
+          tag: 'TERROIR',
+          title: 'Mountain Chakras (700–1,400 m)',
+          description:
+            'Cool mountain nights curb fungi naturally without sprays while clean mountain rivers build mineral and polyphenol richness.',
+        },
+        {
+          num: '03',
+          tag: 'PROPRIETARY TECH',
+          title: '0% Fermentation & Gentle Vacuum',
+          description:
+            'Proprietary low-oxygen vacuum stabilization protects active flavanols, virgin cacao butter lipids, and vivid purple color.',
+        },
+        {
+          num: '04',
+          tag: 'SPICE SYNERGY',
+          title: 'Activating Amazonian Botanicals',
+          description:
+            'Milled with rare jungle spices—ishpingo, native vanilla, hibiscus, black pepper, ají, guayusa, maca, and copaiba—to shield actives in digestion, maximize uptake, and round out tasting depth.',
+        },
+      ],
+      worldsEyebrow: 'ONE LIVING BLOCK, THREE REALMS',
+      worldsTitle: 'Built for daily focus, gastronomy, and ceremonial rituals',
+      worlds: [
+        {
+          tag: '01 · FUNCTIONAL NUTRITION',
+          title: 'Bioavailable vitality without jitters',
+          description:
+            'Protected flavanols and 4–6 h theobromine clarity paired with forest cofactors so every milligram works harder.',
+        },
+        {
+          tag: '02 · GOURMET GASTRONOMY',
+          title: 'Complex highland rainforest aromatics',
+          description:
+            'Wild berries, Amazonian cinnamon blossom, and velvet texture suited for direct tasting, pairings, and pastry craft.',
+        },
+        {
+          tag: '03 · CEREMONIAL USE',
+          title: 'Clear presence & grounded warmth',
+          description:
+            'Whole unroasted cacao paired with traditional Amazonian botanicals in 40 g ritual servings for meditation and circles.',
+        },
+      ],
+      ctaPrompt: 'Explore the limited harvests crafted with this synergy architecture:',
+      ctaBtn: 'View harvests & botanical formulas →',
     },
     homeLots: {
       eyebrow: 'LIVING-BIOSPHERE HARVESTS • ZAMORA-CHINCHIPE (700–1,400 M)',
       title: 'Numbered harvests available now',
       subtitle:
-        'Each lot comes from traditional mountain forest chakras in Zamora-Chinchipe in finite vintages and is vacuum-sealed at origin without port fumigation.',
+        'Each lot grows in traditional mountain forest chakras in Zamora-Chinchipe, is milled into living paste with Amazonian spices for peak absorption, and is vacuum-sealed at origin.',
       viewAllBtn: (count) => `View all blocks (${count}) →`,
       chooseLotBtn: 'Buy from this lot →',
       soldOutBtn: 'View lot details →',
@@ -874,7 +1017,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       eyebrow: 'MEDICINAL PROPERTIES & HEALTH BENEFITS',
       title: 'What does living purple cacao do for your body?',
       lead:
-        'At 700–1,400 m in Zamora-Chinchipe, cool mountain nights and sunlight nourish trees rich in natural polyphenols. Left unfermented and unroasted, a daily cup works as a clean vascular and cognitive tonic.',
+        'At 700–1,400 m in Zamora-Chinchipe, mountain altitude nourishes cacao rich in polyphenols. Pairing unroasted whole seed with activating Amazonian spices lets your body absorb far more of every active compound.',
       photoAlt:
         'Split raw purple cacao bean, dense hand-broken deep violet-plum cacao chunks with cocoa-butter frost, and pure hull-free purple cacao nibs on sunlit cold mineral porcelain with violet-mauve caustics.',
       photoTag: 'PEELED BEAN • 100% PURE',
@@ -904,10 +1047,10 @@ export const CONTENT: Record<Lang, SiteContent> = {
         },
         {
           num: '04',
-          tag: 'Living Flavanols',
-          title: 'Blood Sugar & Metabolism',
+          tag: 'Spices + Flavanols',
+          title: 'Bioavailability & Metabolism',
           description:
-            'Helps smooth post-meal glucose spikes and protects arterial walls against oxidative stress.',
+            'Amazonian spices shield living flavanols during digestion to multiply real uptake while supporting arterial and metabolic balance.',
         },
         {
           num: '05',
@@ -925,7 +1068,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         },
       ],
       disclaimer:
-        '100% natural functional food made from whole peeled cacao nibs (hull-free). Not a medicine and does not replace medical care.',
+        '100% natural functional food made from whole peeled cacao nibs (hull-free) with Amazonian spices. Not a medicine and does not replace medical care.',
     },
     howToUse: {
       eyebrow: 'HOW TO PREPARE IN 30 SECONDS',
@@ -993,17 +1136,17 @@ export const CONTENT: Record<Lang, SiteContent> = {
       eyebrow: 'SHOP • LIVING-BIOSPHERE HIGHLAND CACAO',
       title: 'Choose Your Purple Cacao',
       subtitle:
-        'Limited harvests from Zamora-Chinchipe forest chakras (700–1,400 m): unfermented, unroasted, and vacuum-sealed at origin into unique numbered blocks.',
+        'Limited harvests from Zamora-Chinchipe forest chakras (700–1,400 m): unfermented, unroasted living cacao paste milled with Amazonian spices for maximum absorption and vacuum-sealed into numbered blocks.',
       provenancePillars: [
         'Intact-forest chakras · 700–1,400 m',
-        'Batch-verified purity',
-        'Sealed in Zamora · Zero fumigation',
+        'Amazonian spice synergy · Peak uptake',
+        'Vacuum-sealed in Zamora · Aromatics locked',
         'Direct Trade · Numbered runs',
       ],
       step1Eyebrow: 'STEP 1 · PICK YOUR HARVEST',
       step1Title: 'Which harvest would you like to try?',
       step1Hint:
-        'Each micro-lot reflects its mountain altitude, chakra micro-terroir, and finite edition size — choose a numbered piece for the cups or ceremonial doses you need.',
+        'Each micro-lot reflects its mountain altitude, Amazonian botanical blend, and finite edition size — choose a piece for functional nutrition, gourmet tasting, or ceremony.',
       tierScaleLabel: 'Rarity category guide:',
       allCategoriesLabel: 'All',
       categoryFilterAria: 'Filter by rarity category',
@@ -1059,7 +1202,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       formulaLabel: 'Ingredients',
       almacenLabel: 'Almacén lot metrics',
       logisticsNotice:
-        'Each block is a unique hand-cut piece from a finite Zamora chakra vintage (700–1,400 m), vacuum-sealed at origin with exact weight and traceable QR—free from port fumigation. Servientrega shipping across Ecuador is calculated separately on WhatsApp.',
+        'Each block is a unique hand-cut piece from a finite Zamora chakra vintage (700–1,400 m), milled with Amazonian spices and hermetically vacuum-sealed in Zamora to preserve essential oils and living freshness. Servientrega shipping across Ecuador is calculated separately on WhatsApp.',
       blockPrefix: 'BLOCK',
       statusAvailable: 'AVAILABLE',
       plusShipping: '+ Servientrega shipping',
@@ -1089,13 +1232,13 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           num: '03',
           tag: 'DIRECT TRADE · VACUUM SEALED AT ORIGIN',
-          title: 'Protecting standing rainforest & pure harvest',
-          body: 'We pay farming families +200–250% above market benchmarks so conserving living chakras beats clearing forest—and vacuum-seal each block right in Zamora to bypass destination port fumigation.',
+          title: 'Protecting standing forest & sealing aroma in Zamora',
+          body: 'We pay farming families +200–250% above market benchmarks so conserving living chakras beats clearing forest—and hermetically vacuum-seal each block in Zamora to lock in fresh essential oils and bioactives.',
         },
       ],
       zamoraTitle: 'Zamora Origin & Proyecto TZNK',
       zamoraBody:
-        'Direct Trade harvest in Zamora-Chinchipe chakras (700–1,400 m) with partner farming families and local communities across the province. Clean mountain-river drainage and origin vacuum-sealing with a TZNK QR passport—zero port fumigation.',
+        'Direct Trade harvest in Zamora-Chinchipe chakras (700–1,400 m) with partner farming families and local communities across the province. Milled with rare Amazonian botanicals and hermetically vacuum-sealed at origin in a metallized pouch with a TZNK QR passport.',
       tznkBadge: 'VERIFIED TRACEABILITY • INCA TRAIL FOODS',
       tznkLinkLabel: 'Verify at incatrailfoods.com ↗',
       founderRole: 'FOUNDER • THE INCA TRAIL FOODS / CACAO ZAMORA',
@@ -1103,9 +1246,9 @@ export const CONTENT: Record<Lang, SiteContent> = {
       founderBio:
         'Food process innovation engineer in Zamora, Ecuador. Creator of the platform preserving living unfermented purple cacao.',
       packagingTag: 'VACUUM SEALED IN ZAMORA',
-      packagingMeta: 'NO PORT FUMIGATION',
+      packagingMeta: 'AROMA & POTENCY SEALED',
       packagingCaption:
-        'Origin-sealed in metallized pouch in Zamora with exact block weight and TZNK QR—bypassing toxic port gas treatments.',
+        'Origin-sealed in a metallized barrier pouch in Zamora with exact block weight and TZNK QR to preserve volatile essential oils and living freshness.',
       terroirTag: 'POLYCULTURE CHAKRA • ZAMORA',
       terroirMeta: '700–1,400 m · INTACT FOREST',
       terroirCaption:
@@ -1139,7 +1282,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           id: 'taste',
           q: 'What does unfermented, unroasted living purple cacao taste like?',
-          a: 'It delivers a bright botanical profile of wild plum, berries, and Amazonian florals—zero burnt notes and zero harsh roasted bitterness. With no added sugar, you taste pure living Cacao Nacional.',
+          a: 'It delivers a bright botanical profile of wild plum, berries, and Amazonian florals balanced by rare rainforest spices and organic mountain panela—zero burnt notes and zero harsh roasted bitterness, ideal for functional daily cups, gourmet cuisine, and ceremonies.',
         },
         {
           id: 'caffeine',
@@ -1164,7 +1307,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           id: 'organic',
           q: 'Why do you rely on intact-forest purity and lab testing instead of commercial organic stamps?',
-          a: 'Paid certifications add heavy annual fees onto small mountain families without stopping monocultures or port fumigation. Instead, our trees grow inside chemical-free polyculture chakras (700–1,400 m), every harvest undergoes lab screening for zero pesticides and ultra-low heavy metals, and blocks are vacuum-sealed in Zamora. Curious readers can inspect all metrics in our optional Biohacker Codex.',
+          a: 'Paid certifications add heavy annual fees onto small mountain families without stopping monocultures or allowed chemical sprays. Instead, our trees grow inside agrochemical-free polyculture chakras (700–1,400 m), every harvest undergoes lab screening for zero pesticides and ultra-low heavy metals, and blocks are vacuum-sealed in Zamora. Curious readers can inspect all metrics in our optional Biohacker Codex.',
         },
         {
           id: 'value',

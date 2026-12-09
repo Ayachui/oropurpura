@@ -14,6 +14,11 @@ import {
 const FORBIDDEN_PUBLIC_KG_REGEX = /(?<!\bmg)\/kg|\$\s*\/kg|USD\s*\/kg|por kilo|per-kilo|100\/kg/i;
 const FORBIDDEN_HACKNEYED_TERMS_REGEX = /beyond\s+organic|wild-crafted/i;
 const FORBIDDEN_EARLY_JARGON_REGEX = /quechers|gc-ms|icp-ms|gae\/g|dp4|dp6|t\/c|cd\s*<\s*0\.3/i;
+const FORBIDDEN_DRYING_TEMP_REGEX = /(?:secado|drying|vac[ií]o|vacuum)[^.\n]*75\s*°?c|≤\s*75/i;
+const FORBIDDEN_FUMIGATION_REGEX = /fumig/i;
+const FORBIDDEN_OLD_ROAST_REGEX = /140\s*°?c|120[–-]145/i;
+const FORBIDDEN_SUGAR_CLAIM_REGEX =
+  /sin az[uú]car|unsweetened|no added sugar|picos de az[uú]car|sugar spike/i;
 
 function collectAllPublicStrings(value: unknown, path = 'CONTENT'): Array<{ path: string; text: string }> {
   if (typeof value === 'string') {
@@ -31,7 +36,7 @@ function collectAllPublicStrings(value: unknown, path = 'CONTENT'): Array<{ path
 }
 
 describe('publicPresentation — non-commodity Grand Cru positioning & no public $/kg', () => {
-  it('keeps main buyer journey free of $/kg, hackneyed terms, and early jargon while validating /ciencia codex', () => {
+  it('keeps main buyer journey free of $/kg, hackneyed terms, drying temp leaks, fumigation, sugar-free claims, and early jargon while validating #sinergia and /ciencia codex', () => {
     for (const lang of ['es', 'en'] as const) {
       const c = CONTENT[lang];
       const staticStrings = collectAllPublicStrings(c, `CONTENT.${lang}`);
@@ -88,7 +93,33 @@ describe('publicPresentation — non-commodity Grand Cru positioning & no public
           false,
           `Unexpected hackneyed organic term in ${entry.path}: "${entry.text}"`,
         );
+        assert.equal(
+          FORBIDDEN_DRYING_TEMP_REGEX.test(entry.text),
+          false,
+          `Proprietary drying temperature leaked in ${entry.path}: "${entry.text}"`,
+        );
+        assert.equal(
+          FORBIDDEN_FUMIGATION_REGEX.test(entry.text),
+          false,
+          `Port fumigation reference should be removed in ${entry.path}: "${entry.text}"`,
+        );
+        assert.equal(
+          FORBIDDEN_OLD_ROAST_REGEX.test(entry.text),
+          false,
+          `Old roasting temperature benchmark found in ${entry.path}: "${entry.text}"`,
+        );
+        assert.equal(
+          FORBIDDEN_SUGAR_CLAIM_REGEX.test(entry.text),
+          false,
+          `Sugar-free/sugar-spike claim should be removed in ${entry.path}: "${entry.text}"`,
+        );
       }
+
+      // Assert #sinergia structure & updated 180 °C roast benchmark
+      assert.equal(c.synergy.pillars.length, 4);
+      assert.equal(c.synergy.worlds.length, 3);
+      assert.match(c.difference.subtitle, /180\s*°C/);
+      assert.match(c.difference.rows[1].conventional, /180\s*°C/);
 
       // Early buyer sections must stay free of melipona lead-ins & dense chemistry acronyms
       const earlySections = collectAllPublicStrings(
@@ -96,6 +127,7 @@ describe('publicPresentation — non-commodity Grand Cru positioning & no public
           ticker: c.ticker.stream(5),
           hero: c.hero,
           difference: c.difference,
+          synergy: c.synergy,
           homeLots: c.homeLots,
           benefits: c.benefits,
           showcase: c.showcase,
@@ -131,9 +163,29 @@ describe('publicPresentation — non-commodity Grand Cru positioning & no public
         assert.equal(/\u00AD/.test(entry.text), false);
         assert.equal(/\bshuar\b/i.test(entry.text), false);
         assert.equal(FORBIDDEN_HACKNEYED_TERMS_REGEX.test(entry.text), false);
+        assert.equal(
+          FORBIDDEN_DRYING_TEMP_REGEX.test(entry.text),
+          false,
+          `Proprietary drying temp leaked in ${entry.path}: "${entry.text}"`,
+        );
+        assert.equal(
+          FORBIDDEN_FUMIGATION_REGEX.test(entry.text),
+          false,
+          `Port fumigation found in ${entry.path}: "${entry.text}"`,
+        );
+        assert.equal(
+          FORBIDDEN_OLD_ROAST_REGEX.test(entry.text),
+          false,
+          `Old roast temp found in ${entry.path}: "${entry.text}"`,
+        );
+        assert.equal(
+          FORBIDDEN_SUGAR_CLAIM_REGEX.test(entry.text),
+          false,
+          `Sugar claim found in ${entry.path}: "${entry.text}"`,
+        );
       }
       assert.equal(codex.hero.kpis.length, 4);
-      assert.equal(codex.biochemistry.cards.length, 4);
+      assert.equal(codex.biochemistry.cards.length, 5);
       assert.equal(codex.terroir.cards.length, 4);
       assert.ok(codex.terroir.meliponaSpotlight.whyImportantBody.length > 40);
       assert.equal(codex.matrix.rows.length, 6);

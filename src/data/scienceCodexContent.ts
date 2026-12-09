@@ -126,7 +126,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
         {
           value: '80–95 mg GAE/g',
           label: 'Densidad de Polifenoles Totales',
-          detail: 'Preservados con 0% fermentación y secado suave al vacío ≤ 75 °C',
+          detail: 'Preservados con 0% fermentación y estabilización suave al vacío (tecnología propia)',
         },
         {
           value: 'Cd < 0.3 mg/kg',
@@ -138,7 +138,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
     biochemistry: {
       eyebrow: 'SECCIÓN 01 • MECANISMOS BIOACTIVOS',
       title: 'Qué moléculas conserva el grano sin fermentar ni tostar',
-      lead: 'La fermentación industrial durante 5–7 días y el tueste a 120–145 °C transforman el cacao en golosina marrón al oxidar y epimerizar sus flavonoles. El procesado en frío bajo vacío mantiene intacta la arquitectura botánica original.',
+      lead: 'La fermentación industrial durante 5–7 días y el tueste agresivo hasta 180 °C transforman el cacao en golosina marrón al oxidar y epimerizar sus flavonoles. Nuestro procesado suave al vacío con tecnología propia mantiene intacta la arquitectura botánica original.',
       plainLabel: 'En tu cuerpo:',
       cards: [
         {
@@ -175,7 +175,16 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
           mechanism:
             'La pasta íntegra de grano pelado retiene sus N-aciletanolaminas naturales junto a las grasas monoinsaturadas de la manteca virgen de cacao y una alta densidad de magnesio biodisponible.',
           plainMeaning:
-            'Estado de calma atenta y reducción del estrés cotidiano sin picos de azúcar ni aditivos.',
+            'Estado de calma atenta y reducción del estrés cotidiano con nutrición lipídica íntegra y limpia.',
+        },
+        {
+          num: '05',
+          molecule: 'SINERGIA BOTÁNICA AMAZÓNICA',
+          title: 'Especias raras de la selva para máxima absorción y disfrute',
+          mechanism:
+            'El cacao sin fermentar concentra potentes flavanoles y teobromina que el organismo aprovecha mucho mejor cuando se unen a cofactores amazónicos tradicionales: ishpingo (flor de canela amazónica), pimienta negra, ají, flor de Jamaica, maca, guayusa, moringa, copaiba, vainilla nativa y sal mineral. Esta sinergia protege los polifenoles frente a la degradación digestiva, favorece su absorción activa y equilibra los taninos vivos.',
+          plainMeaning:
+            'Mayor aprovechamiento biológico de cada gramo y un perfil aromático complejo que eleva la nutrición funcional, la alta gastronomía y las tomas ceremoniales.',
         },
       ],
     },
@@ -204,9 +213,9 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
         },
         {
           num: '04',
-          tag: 'ANALÍTICA DE LOTE Y SELLADO EN ORIGEN',
-          title: 'Protocolos QuEChERS GC-MS/MS, ICP-MS y cero fumigación',
-          body: 'En lugar de confiar en auditorías anuales en papel, cada lote se respalda con barrido multiresiduo de pesticidas (QuEChERS GC-MS/MS: no detectado), metales pesados (ICP-MS) y sellado hermético al vacío en Zamora — evitando gases de fumigación en puertos.',
+          tag: 'ANALÍTICA DE LOTE Y SELLADO EN ZAMORA',
+          title: 'Protocolos QuEChERS GC-MS/MS, ICP-MS y sellado hermético',
+          body: 'En lugar de confiar en auditorías anuales en papel, cada lote se respalda con barrido multiresiduo de pesticidas (QuEChERS GC-MS/MS: no detectado), metales pesados (ICP-MS) y sellado hermético al vacío en Zamora que conserva aceites esenciales, aromas frescos y compuestos activos hasta tu taza.',
         },
       ],
       meliponaSpotlight: {
@@ -217,7 +226,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
           'Las meliponas (tribu Meliponini) son abejas nativas amazónicas sin aguijón que han coevolucionado durante millones de años con los bosques de niebla y piedemonte. Anidan en troncos huecos vivos dentro de chakras tradicionales junto a árboles frutales y medicinales.',
         whyImportantTitle: 'Por qué te importa como consumidor',
         whyImportantBody:
-          'Cumplen dos funciones irremplazables: (1) polinizan la flora nativa que sostiene el dosel de sombra, la humedad y los suelos vivos donde prospera el cacao; y (2) funcionan como un sensor biológico imposible de falsificar. A diferencia de abejas comerciales tolerantes, las meliponas mueren al instante con insecticidas, herbicidas o fumigaciones químicas: su presencia activa demuestra que en la chakra no ha entrado agroquímica.',
+          'Cumplen dos funciones irremplazables: (1) polinizan la flora nativa que sostiene el dosel de sombra, la humedad y los suelos vivos donde prospera el cacao; y (2) funcionan como un sensor biológico imposible de falsificar. A diferencia de abejas comerciales tolerantes, las meliponas mueren al instante con insecticidas, herbicidas o aplicaciones químicas: su presencia activa demuestra que en la chakra no ha entrado agroquímica.',
       },
     },
     matrix: {
@@ -255,7 +264,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
         },
         {
           criterion: 'Prueba de pureza',
-          commodity: 'Inexistente + fumigación obligatoria con gases en puerto.',
+          commodity: 'Sin analítica de lote ni trazabilidad química verificable.',
           certified: 'Sello anual de papel emitido por una agencia externa.',
           zamora: 'Cero pesticidas (QuEChERS GC-MS/MS), ICP-MS y sellado al vacío en Zamora.',
         },
@@ -312,10 +321,10 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
             'CCN-51 es un clon agrícola moderno diseñado para volumen industrial; el Nacional relicto conserva aromática floral, fruta fresca y perfil fitoquímico ancestral.',
         },
         {
-          term: 'Secado al vacío ≤ 75 °C',
+          term: 'Estabilización suave al vacío',
           badge: 'PROCESO VIVO',
           definition:
-            'Estabilización suave en ambiente reducido de oxígeno por debajo de 10 horas. Evita que se quemen o oxiden las antocianinas y mantiene vivo el color púrpura del grano.',
+            'Tecnología propia de conservación en ambiente reducido de oxígeno sin daño térmico. Evita que se quemen o oxiden las antocianinas y mantiene vivo el color púrpura y el aroma del grano.',
         },
         {
           term: 'Meliponini (Abejas Meliponas)',
@@ -328,7 +337,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
     closing: {
       eyebrow: 'PASAR DE LA CIENCIA A TU TAZA',
       title: 'Elige tu bloque vivo según su cosecha y peso real',
-      body: 'Cada bloque disponible conserva íntegras todas estas propiedades: grano 100% pelado, 0% fermentación y sellado al vacío en Zamora.',
+      body: 'Cada bloque disponible conserva íntegras todas estas propiedades: grano 100% pelado, 0% fermentación, tecnología propia al vacío y sinergia de especias amazónicas para máxima absorción.',
       primaryCta: 'Ir a la vitrina de bloques →',
       secondaryWaCta: 'Consultar dudas técnicas por WhatsApp',
       waPrefillMessage:
@@ -369,7 +378,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
         {
           value: '80–95 mg GAE/g',
           label: 'Total Polyphenol Density',
-          detail: 'Preserved via 0% fermentation and gentle vacuum drying ≤ 75 °C',
+          detail: 'Preserved via 0% fermentation and proprietary gentle vacuum stabilization',
         },
         {
           value: 'Cd < 0.3 mg/kg',
@@ -381,7 +390,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
     biochemistry: {
       eyebrow: 'SECTION 01 • BIOACTIVE MECHANISMS',
       title: 'What molecules remain intact without fermentation or roasting',
-      lead: 'Conventional 5–7 day fermentation and 120–145 °C roasting turn purple cacao into brown confectionery by oxidizing and epimerizing its flavanols. Cold-chain vacuum stabilization keeps the botanical architecture alive.',
+      lead: 'Conventional 5–7 day fermentation and aggressive roasting up to 180 °C turn purple cacao into brown confectionery by oxidizing and epimerizing its flavanols. Our proprietary gentle vacuum stabilization keeps the botanical architecture alive.',
       plainLabel: 'In your body:',
       cards: [
         {
@@ -418,7 +427,16 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
           mechanism:
             'Whole peeled-nib paste keeps endogenous N-acylethanolamines inside virgin unrefined cacao butter alongside bioavailable cellular magnesium.',
           plainMeaning:
-            'Grounded emotional balance and stress resilience without refined sugar spikes.',
+            'Grounded emotional balance and everyday clarity built on intact whole-bean lipids.',
+        },
+        {
+          num: '05',
+          molecule: 'AMAZONIAN BOTANICAL SYNERGY',
+          title: 'Rare rainforest spices crafted for maximum absorption',
+          mechanism:
+            'Unfermented cacao concentrates delicate flavanols and theobromine whose uptake increases when paired with traditional Amazonian cofactors: ishpingo (Amazonian cinnamon flower), black pepper, ají chili, hibiscus flower, maca, guayusa, moringa, copaiba, native vanilla, and mineral salt. This multi-pathway synergy protects polyphenols through digestion, supports active intestinal transport, and harmonizes raw tannin brightness.',
+          plainMeaning:
+            'Higher bioavailable uptake per gram plus layered aromatic depth engineered for functional daily nutrition, fine gastronomy, and ceremonial rituals.',
         },
       ],
     },
@@ -447,9 +465,9 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
         },
         {
           num: '04',
-          tag: 'BATCH LAB ANALYTICS & ORIGIN SEAL',
-          title: 'QuEChERS GC-MS/MS, ICP-MS & zero port fumigation',
-          body: 'Rather than relying on once-a-year paper audits, each lot is backed by multi-residue pesticide screening (QuEChERS GC-MS/MS: not detected), clean heavy-metal profiling (ICP-MS), and immediate vacuum sealing in Zamora to bypass destination port gas fumigation.',
+          tag: 'BATCH LAB ANALYTICS & ZAMORA VACUUM SEAL',
+          title: 'QuEChERS GC-MS/MS, ICP-MS & origin aroma preservation',
+          body: 'Rather than relying on once-a-year paper audits, each lot is backed by multi-residue pesticide screening (QuEChERS GC-MS/MS: not detected), clean heavy-metal profiling (ICP-MS), and immediate vacuum sealing in Zamora to lock in volatile essential oils, floral aromatics, and bioactive potency.',
         },
       ],
       meliponaSpotlight: {
@@ -498,7 +516,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
         },
         {
           criterion: 'Purity Evidence',
-          commodity: 'None + routine toxic port gas fumigation in transit.',
+          commodity: 'No lot-level chemical screening or molecular traceability.',
           certified: 'Annual paid paper certificate from a third-party auditor.',
           zamora: 'Zero pesticides (QuEChERS GC-MS/MS), ICP-MS & vacuum sealing in Zamora.',
         },
@@ -555,10 +573,10 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
             'CCN-51 is a high-volume industrial clone bred for yield; heirloom Nacional preserves bright floral aromatics and ancestral phytochemical balance.',
         },
         {
-          term: 'Vacuum Drying ≤ 75 °C',
+          term: 'Gentle Vacuum Stabilization',
           badge: 'LIVING PROCESS',
           definition:
-            'Gentle low-oxygen dehydration completed under 10 hours—preventing anthocyanin oxidation so the bean stays naturally deep purple.',
+            'Proprietary low-oxygen stabilization process that protects the unroasted cacao matrix without scorching heat. Prevents anthocyanin oxidation so the bean stays naturally deep purple and aromatically alive.',
         },
         {
           term: 'Meliponini (Stingless Bees)',
@@ -571,7 +589,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
     closing: {
       eyebrow: 'FROM BIOCHEMISTRY TO YOUR CUP',
       title: 'Choose your living block by harvest and exact weight',
-      body: 'Every available block preserves this full living profile: 100% hull-free nib paste, 0% fermentation, and origin vacuum-sealed in Zamora.',
+      body: 'Every available block preserves this full living profile: 100% hull-free nib paste, 0% fermentation, proprietary vacuum stabilization, and Amazonian spices crafted for maximum absorption.',
       primaryCta: 'Browse block storefront →',
       secondaryWaCta: 'Ask technical questions on WhatsApp',
       waPrefillMessage:

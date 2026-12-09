@@ -797,7 +797,7 @@ export function LiveLotShowcase({
                                   <span className="lot-almacen-k">{t.showcase.almacenLabel}:</span>
                                   {inca.farmerName && <span>{inca.farmerName}</span>}
                                   {inca.secondaryDryingTempC && (
-                                    <span>· Secado ≤ {inca.secondaryDryingTempC} °C</span>
+                                    <span>· {lang === 'es' ? 'Estabilización suave al vacío' : 'Gentle vacuum stabilization'}</span>
                                   )}
                                   {inca.finalMoisturePercent && (
                                     <span>· {inca.finalMoisturePercent}% hum.</span>

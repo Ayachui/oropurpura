@@ -965,7 +965,7 @@ export async function renderLotWhatsAppCanvas(
   const inca = lot.incaTrailLot;
   const telemetryParts: string[] = [];
   if (inca?.secondaryDryingTempC) {
-    telemetryParts.push(`≤${inca.secondaryDryingTempC}°C`);
+    telemetryParts.push(isEs ? 'Estabilización al vacío' : 'Vacuum stabilized');
   }
   if (inca?.finalMoisturePercent) {
     telemetryParts.push(`${inca.finalMoisturePercent}% ${isEs ? 'hum.' : 'moist.'}`);
@@ -975,9 +975,6 @@ export async function renderLotWhatsAppCanvas(
   }
   if (inca?.nftTokenId) {
     telemetryParts.push(`NFT #${inca.nftTokenId}`);
-  }
-  if (telemetryParts.length === 1 && inca?.secondaryDryingTempC) {
-    telemetryParts[0] = `${isEs ? 'Secado' : 'Dry'} ≤${inca.secondaryDryingTempC}°C`;
   }
   const bottomTag =
     telemetryParts.length > 0

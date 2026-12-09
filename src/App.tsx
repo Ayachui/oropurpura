@@ -449,21 +449,21 @@ export function App() {
     const pageDescription =
       page === 'storefront'
         ? lang === 'es'
-          ? 'Explora y reserva bloques únicos numerados de cacao púrpura vivo de chakras de bosque intacto en Zamora-Chinchipe (700–1,400 m), 0% fermentación y Trato Directo. Envíos en 24–48 h por Servientrega a todo el Ecuador.'
-          : 'Browse and reserve numbered actual-weight blocks of intact-forest living purple cacao from Zamora-Chinchipe chakras (700–1,400 m), Ecuador.'
+          ? 'Explora y reserva bloques únicos numerados de pasta viva de cacao púrpura de Zamora-Chinchipe (700–1,400 m) con sinergia de especias amazónicas para máxima absorción, 0% fermentación y Trato Directo. Envíos en 24–48 h por Servientrega a todo el Ecuador.'
+          : 'Browse and reserve numbered blocks of intact-forest living purple cacao paste from Zamora-Chinchipe (700–1,400 m) crafted with Amazonian spices for maximum absorption.'
         : page === 'science'
           ? SCIENCE_CODEX_CONTENT[lang].meta.description
           : page === 'trace'
             ? lang === 'es'
-              ? 'Pasaporte público de origen en Zamora-Chinchipe, familias productoras y chakras, fecha de cosecha, estabilización FMAD y trazabilidad verificable en Base L2.'
-              : 'Public origin passport from Zamora-Chinchipe, chakra harvest provenance, FMAD stabilization, and Base L2 blockchain traceability.'
+              ? 'Pasaporte público de origen en Zamora-Chinchipe, familias productoras y chakras, fecha de cosecha, estabilización suave al vacío con tecnología propia y trazabilidad verificable en Base L2.'
+              : 'Public origin passport from Zamora-Chinchipe, chakra harvest provenance, proprietary gentle vacuum stabilization, and Base L2 blockchain traceability.'
             : page === 'guide'
               ? 'Etiqueta imprimible 10×10 cm de instrucciones de preparación y conservación para envases de cacao púrpura vivo ORO PÚRPURA.'
               : page === 'admin'
                 ? 'Oficina privada de gestión de inventario, lotes y etiquetas ORO PÚRPURA.'
                 : lang === 'es'
-                  ? 'Cacao púrpura vivo de bosque intacto de chakras en Zamora-Chinchipe (700–1,400 m), 0% fermentación y 0% tueste. Sellado al vacío en origen y Trato Directo. Envíos Servientrega a todo el Ecuador.'
-                  : 'Unfermented, unroasted intact-forest heirloom purple cacao from Zamora-Chinchipe chakras (700–1,400 m), Ecuador. Vacuum-sealed at origin with Servientrega shipping.';
+                  ? 'Pasta viva de cacao púrpura de Zamora-Chinchipe (700–1,400 m) con sinergia de especias amazónicas para máxima absorción, 0% fermentación y 0% tueste. Sellado al vacío en origen y Trato Directo. Envíos Servientrega a todo el Ecuador.'
+                  : 'Unfermented, unroasted intact-forest heirloom purple cacao paste from Zamora-Chinchipe (700–1,400 m) paired with Amazonian spices for maximum absorption. Vacuum-sealed at origin with Servientrega shipping.';
 
     document.title = pageTitle;
 
@@ -562,6 +562,9 @@ export function App() {
           <nav className="header-nav" aria-label="Primary">
             <a href="/#diferencia" onClick={(e) => handleAnchorClick(e, 'diferencia')}>
               {t.nav.difference}
+            </a>
+            <a href="/#sinergia" onClick={(e) => handleAnchorClick(e, 'sinergia')}>
+              {t.nav.synergy}
             </a>
             <a href="/#cosechas" onClick={(e) => handleAnchorClick(e, 'cosechas')}>
               {t.nav.blocks}
@@ -684,6 +687,9 @@ export function App() {
             </a>
             <a href="/#diferencia" onClick={(e) => handleAnchorClick(e, 'diferencia')}>
               {t.nav.difference}
+            </a>
+            <a href="/#sinergia" onClick={(e) => handleAnchorClick(e, 'sinergia')}>
+              {t.nav.synergy}
             </a>
             <a href="/#cosechas" onClick={(e) => handleAnchorClick(e, 'cosechas')}>
               {t.nav.blocks}
@@ -903,7 +909,7 @@ export function App() {
                   </figure>
 
                   <div className="diff-list-col">
-                    <div className="diff-columns-head mono" aria-hidden="true">
+                    <div className="diff-columns-head mono">
                       <span>{t.difference.colConventional}</span>
                       <span className="diff-head-oro">{t.difference.colOro}</span>
                     </div>
@@ -949,9 +955,72 @@ export function App() {
               </div>
             </section>
 
+            {/* SCREEN 2B: Formula Architecture — Raw Material, Terroir, Tech & Spice Synergy */}
+            <section id="sinergia" className="section section-porcelain">
+              <div className="container">
+                <div className="section-header">
+                  <p className="eyebrow">{t.synergy.eyebrow}</p>
+                  <h2 className="editorial-h2">{t.synergy.title}</h2>
+                  <p className="section-subtitle">{t.synergy.subtitle}</p>
+                </div>
+
+                <div className="synergy-pillars-grid">
+                  {t.synergy.pillars.map((pillar, idx) => (
+                    <article
+                      key={pillar.num}
+                      className={`synergy-pillar-card ${
+                        idx === t.synergy.pillars.length - 1
+                          ? 'synergy-pillar-card-accent'
+                          : ''
+                      }`}
+                    >
+                      <div className="synergy-card-top mono">
+                        <span className="synergy-card-num">{pillar.num}</span>
+                        <span className="synergy-card-tag">{pillar.tag}</span>
+                      </div>
+                      <h3 className="synergy-card-title">{pillar.title}</h3>
+                      <p className="synergy-card-desc">{pillar.description}</p>
+                    </article>
+                  ))}
+                </div>
+
+                <div className="synergy-worlds-band">
+                  <div className="synergy-worlds-head">
+                    <p className="eyebrow">{t.synergy.worldsEyebrow}</p>
+                    <h3 className="synergy-worlds-title">{t.synergy.worldsTitle}</h3>
+                  </div>
+
+                  <div className="synergy-worlds-grid">
+                    {t.synergy.worlds.map((world) => (
+                      <article key={world.tag} className="synergy-world-card">
+                        <span className="synergy-world-tag mono">{world.tag}</span>
+                        <h4 className="synergy-world-title">{world.title}</h4>
+                        <p className="synergy-world-desc">{world.description}</p>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="inline-quiet-cta">
+                  <span className="inline-quiet-copy">{t.synergy.ctaPrompt}</span>
+                  <a
+                    href={activeLots.length > 0 ? '/#cosechas' : '/bloques'}
+                    className="btn btn-secondary"
+                    onClick={(e) =>
+                      activeLots.length > 0
+                        ? handleAnchorClick(e, 'cosechas')
+                        : openStorefront(e)
+                    }
+                  >
+                    {t.synergy.ctaBtn}
+                  </a>
+                </div>
+              </div>
+            </section>
+
             {/* SCREEN 3: Live Harvests Photo Showcase (Direct Buy Entry on Home) */}
             {activeLots.length > 0 && (
-              <section id="cosechas" className="section section-porcelain">
+              <section id="cosechas" className="section section-alabaster">
                 <div className="container">
                   <div className="section-header-row">
                     <div className="section-header" style={{ marginBottom: 0 }}>
@@ -1120,7 +1189,7 @@ export function App() {
             )}
 
             {/* SCREEN 4: Medicinal Properties — Photo-Anchored Editorial Layout */}
-            <section id="beneficios" className="section section-alabaster">
+            <section id="beneficios" className="section section-porcelain">
               <div className="container">
                 <div className="benefits-editorial-grid">
                   <div className="benefits-intro-col">
@@ -1183,7 +1252,7 @@ export function App() {
             </section>
 
             {/* SCREEN 5: 30-Second Ritual — Natural-Daylight Photography + Clear Doses */}
-            <section id="como-usar" className="section section-porcelain">
+            <section id="como-usar" className="section section-alabaster">
               <div className="container">
                 <div className="ritual-feature-grid">
                   <figure className="editorial-figure ritual-photo-figure">
@@ -1256,7 +1325,7 @@ export function App() {
             </section>
 
             {/* SCREEN 6: Origin Diptych (Zamora Forest + Real Vacuum Pouch) + Trust */}
-            <section id="origen" className="section section-alabaster">
+            <section id="origen" className="section section-porcelain">
               <div className="container">
                 <div className="section-header">
                   <p className="eyebrow">{t.origin.eyebrow}</p>

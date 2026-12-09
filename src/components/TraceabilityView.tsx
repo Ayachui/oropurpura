@@ -139,14 +139,14 @@ export function TraceabilityView({
                 <div>
                   <dt>Estabilización</dt>
                   <dd>
-                    0 días fermentación • Vacío ≤ {inca?.secondaryDryingTempC ?? 75} °C
+                    0 días fermentación • Estabilización suave al vacío (tecnología propia)
                     {inca?.finalMoisturePercent ? ` • ${inca.finalMoisturePercent}% humedad` : ''}
                   </dd>
                 </div>
                 <div>
                   <dt>Pureza y Empaque</dt>
                   <dd>
-                    Sellado al vacío en Zamora (sin fumigación portuaria) • Cacao Nacional de montaña (700–1,400 m)
+                    Sellado hermético al vacío en Zamora que preserva aromas volátiles, aceites esenciales y polifenoles • Cacao Nacional de montaña (700–1,400 m)
                   </dd>
                 </div>
                 {inca?.nftTokenId && (
