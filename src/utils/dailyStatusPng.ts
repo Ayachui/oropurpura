@@ -99,13 +99,13 @@ export const PRODUCT_SLIDES: StatusSlideBlueprint[] = [
     es: {
       eyebrow: 'EL GRAN CONTRASTE',
       headline: '¿POR QUÉ PÚRPURA\nY NO MARRÓN?',
-      body: 'En el árbol el cacao es púrpura. La industria lo quema hasta 180 °C y lo vuelve marrón. El nuestro sigue vivo.',
+      body: 'En el árbol el cacao es púrpura. El tueste chocolatero (en industria hasta 180 °C) lo vuelve marrón. Nuestra tecnología preserva su bioquímica viva.',
       chips: ['ANTOCIANINAS VIVAS', 'ESTABILIZACIÓN AL VACÍO'],
     },
     en: {
       eyebrow: 'THE GREAT CONTRAST',
       headline: 'WHY PURPLE\nAND NOT BROWN?',
-      body: 'Fresh cacao on the tree is purple. Industry roasts it up to 180 °C until brown. Ours stays alive.',
+      body: 'Fresh cacao on the tree is purple. Chocolate roasting (up to 180 °C industrially) turns it brown. Our technology preserves its living chemistry.',
       chips: ['LIVING ANTHOCYANINS', 'VACUUM STABILIZED'],
     },
   },
@@ -210,14 +210,14 @@ export const BENEFIT_SLIDES: StatusSlideBlueprint[] = [
       heroStat: '10×',
       statLabel: 'MÁS ANTIOXIDANTES',
       headline: 'POLIFENOLES VIVOS\nEN CADA TAZA.',
-      body: 'Conserva hasta 19.5 mg/g de epicatequina activa frente al 1–4 mg/g del chocolate tostado común.',
+      body: 'Conserva hasta 19.5 mg/g de epicatequina activa frente al 1–4 mg/g del cacao fermentado y tostado.',
     },
     en: {
       eyebrow: 'BENEFITS • CELLULAR POTENCY',
       heroStat: '10×',
       statLabel: 'MORE ANTIOXIDANTS',
       headline: 'LIVING POLYPHENOLS\nIN EVERY CUP.',
-      body: 'Retains up to 19.5 mg/g of active epicatechin compared to 1–4 mg/g in roasted dark chocolate.',
+      body: 'Retains up to 19.5 mg/g of active epicatechin compared to 1–4 mg/g in fermented, roasted cacao.',
     },
   },
   {

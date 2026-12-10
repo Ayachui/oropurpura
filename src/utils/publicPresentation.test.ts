@@ -19,6 +19,8 @@ const FORBIDDEN_FUMIGATION_REGEX = /fumig/i;
 const FORBIDDEN_OLD_ROAST_REGEX = /140\s*°?c|120[–-]145/i;
 const FORBIDDEN_SUGAR_CLAIM_REGEX =
   /sin az[uú]car|unsweetened|no added sugar|picos de az[uú]car|sugar spike/i;
+const FORBIDDEN_ADVERSARIAL_CHOCOLATE_REGEX =
+  /para hacer dulces|make candy|golosina|lo quema|confectionery dessert|amargor quemado|burnt bitterness/i;
 
 function collectAllPublicStrings(value: unknown, path = 'CONTENT'): Array<{ path: string; text: string }> {
   if (typeof value === 'string') {
@@ -36,7 +38,7 @@ function collectAllPublicStrings(value: unknown, path = 'CONTENT'): Array<{ path
 }
 
 describe('publicPresentation — non-commodity Grand Cru positioning & no public $/kg', () => {
-  it('keeps main buyer journey free of $/kg, hackneyed terms, drying temp leaks, fumigation, sugar-free claims, and early jargon while validating #sinergia and /ciencia codex', () => {
+  it('keeps main buyer journey free of $/kg, hackneyed terms, drying temp leaks, fumigation, sugar-free claims, adversarial chocolate wording, and early jargon while validating #sinergia and /ciencia codex', () => {
     for (const lang of ['es', 'en'] as const) {
       const c = CONTENT[lang];
       const staticStrings = collectAllPublicStrings(c, `CONTENT.${lang}`);
@@ -113,9 +115,16 @@ describe('publicPresentation — non-commodity Grand Cru positioning & no public
           false,
           `Sugar-free/sugar-spike claim should be removed in ${entry.path}: "${entry.text}"`,
         );
+        assert.equal(
+          FORBIDDEN_ADVERSARIAL_CHOCOLATE_REGEX.test(entry.text),
+          false,
+          `Adversarial chocolate comparison copy found in ${entry.path}: "${entry.text}"`,
+        );
       }
 
-      // Assert #sinergia structure & updated 180 °C roast benchmark
+      // Assert #diferencia craft boundary & #sinergia structure & updated 180 °C roast benchmark
+      assert.ok(c.difference.craftBoundary.title.length > 10);
+      assert.ok(c.difference.craftBoundary.body.length > 40);
       assert.equal(c.synergy.pillars.length, 4);
       assert.equal(c.synergy.worlds.length, 3);
       assert.match(c.difference.subtitle, /180\s*°C/);
@@ -182,6 +191,11 @@ describe('publicPresentation — non-commodity Grand Cru positioning & no public
           FORBIDDEN_SUGAR_CLAIM_REGEX.test(entry.text),
           false,
           `Sugar claim found in ${entry.path}: "${entry.text}"`,
+        );
+        assert.equal(
+          FORBIDDEN_ADVERSARIAL_CHOCOLATE_REGEX.test(entry.text),
+          false,
+          `Adversarial chocolate comparison copy found in ${entry.path}: "${entry.text}"`,
         );
       }
       assert.equal(codex.hero.kpis.length, 4);

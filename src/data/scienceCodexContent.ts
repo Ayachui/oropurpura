@@ -138,7 +138,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
     biochemistry: {
       eyebrow: 'SECCIÓN 01 • MECANISMOS BIOACTIVOS',
       title: 'Qué moléculas conserva el grano sin fermentar ni tostar',
-      lead: 'La fermentación industrial durante 5–7 días y el tueste agresivo hasta 180 °C transforman el cacao en golosina marrón al oxidar y epimerizar sus flavonoles. Nuestro procesado suave al vacío con tecnología propia mantiene intacta la arquitectura botánica original.',
+      lead: 'La fermentación durante 5–7 días y el tueste (que en procesos industriales alcanza hasta 180 °C) cumplen un propósito valioso en chocolatería: construir el perfil clásico del chocolate. Sin embargo, el calor oxida y epimeriza buena parte de los flavonoles originales. Porque nuestro objetivo es distinto —conservar la bioquímica viva del grano—, aplicamos tecnología propia de estabilización suave al vacío.',
       plainLabel: 'En tu cuerpo:',
       cards: [
         {
@@ -368,7 +368,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
         {
           value: '17.0–19.5 mg/g',
           label: 'Active (-)-Epicatechin',
-          detail: '4× to 10× higher than fermented, roasted commodity cacao (1.0–4.8 mg/g)',
+          detail: '4× to 10× higher than fermented, roasted cacao (1.0–4.8 mg/g)',
         },
         {
           value: 'T/C ≈ 5.7–6.8',
@@ -390,7 +390,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
     biochemistry: {
       eyebrow: 'SECTION 01 • BIOACTIVE MECHANISMS',
       title: 'What molecules remain intact without fermentation or roasting',
-      lead: 'Conventional 5–7 day fermentation and aggressive roasting up to 180 °C turn purple cacao into brown confectionery by oxidizing and epimerizing its flavanols. Our proprietary gentle vacuum stabilization keeps the botanical architecture alive.',
+      lead: 'Conventional 5–7 day fermentation and roasting (reaching up to 180 °C in industrial runs) serve a respected culinary goal: building classic chocolate aromatics. Yet heat inevitably oxidizes and epimerizes native flavanols. Because our purpose is different—preserving the living botanical matrix—we use proprietary gentle vacuum stabilization instead.',
       plainLabel: 'In your body:',
       cards: [
         {

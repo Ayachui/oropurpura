@@ -940,6 +940,12 @@ export function App() {
                       ))}
                     </div>
 
+                    <aside className="diff-craft-note" aria-label={t.difference.craftBoundary.tag}>
+                      <span className="diff-craft-tag mono">{t.difference.craftBoundary.tag}</span>
+                      <h3 className="diff-craft-title">{t.difference.craftBoundary.title}</h3>
+                      <p className="diff-craft-body">{t.difference.craftBoundary.body}</p>
+                    </aside>
+
                     <div className="inline-quiet-cta">
                       <span className="inline-quiet-copy">{t.difference.ctaPrompt}</span>
                       <a

@@ -57,6 +57,11 @@ export interface SiteContent {
     photoCaption: string;
     ctaPrompt: string;
     ctaBtn: string;
+    craftBoundary: {
+      tag: string;
+      title: string;
+      body: string;
+    };
     rows: Array<{
       metric: string;
       conventional: string;
@@ -350,55 +355,61 @@ export const CONTENT: Record<Lang, SiteContent> = {
         'Vaso de vidrio borosilicato con cacao púrpura vivo espumoso color ciruela ahumado, cáustica violeta sobre porcelana mineral fría, trozos densos partidos a mano, nibs triturados y hojas de hierba luisa con gotas de rocío.',
     },
     difference: {
-      eyebrow: 'EL GRAN CONTRASTE • 6 DIFERENCIAS CLARAS',
-      title: '¿Por qué nuestro cacao es púrpura y el resto es marrón?',
+      eyebrow: 'DOS TECNOLOGÍAS • 6 DIFERENCIAS CLARAS',
+      title: '¿Por qué nuestro cacao es púrpura y el chocolate tradicional es marrón?',
       subtitle:
-        'El cacao en el árbol es púrpura brillante. La industria lo fermenta durante días y lo tuesta hasta 180 °C para hacer dulces: ese calor lo vuelve marrón y destruye hasta el 90% de sus propiedades bioactivas.',
+        'En el árbol, el cacao es púrpura brillante. La fermentación y el tueste —que en la industria alcanza hasta 180 °C— son el oficio necesario para crear el sabor clásico del chocolate. Respetamos ese arte, pero elegimos otra tecnología porque nuestro objetivo es distinto: conservar viva la bioquímica original del grano.',
       colMetric: 'Criterio',
-      colConventional: 'Cacao Convencional',
+      colConventional: 'Ruta Chocolatera',
       colOro: 'ORO PÚRPURA',
       photoAlt:
-        'Comparación macro sobre piedra andina clara bajo luz solar matutina y cáusticas violeta: grano de cacao púrpura vivo sin fermentar, grano marrón tostado convencional y cuña densa de pasta Oro Púrpura con nibs triturados.',
+        'Comparación macro sobre piedra andina clara bajo luz solar matutina y cáusticas violeta: grano de cacao púrpura vivo sin fermentar, grano marrón transformado por fermentación y tueste chocolatero y cuña densa de pasta Oro Púrpura con nibs triturados.',
       photoLegendLeft: 'Grano vivo · Púrpura',
       photoLegendMid: 'Grano tostado · Marrón',
       photoLegendRight: 'Pasta Oro Púrpura',
       photoCaption:
-        'A la izquierda, antocianinas y polifenoles intactos en el grano vivo; al centro, oxidación por calor industrial; a la derecha, nuestra pasta pura.',
+        'A la izquierda, antocianinas y polifenoles intactos en el grano vivo; al centro, el grano marrón transformado por fermentación y tueste chocolatero; a la derecha, nuestra pasta viva.',
       ctaPrompt: '¿Quieres probar la diferencia real en tu taza?',
       ctaBtn: 'Ver bloques disponibles →',
+      craftBoundary: {
+        tag: 'DOS TECNOLOGÍAS • CERO RIVALIDAD',
+        title: 'Respetamos profundamente el trabajo de los maestros chocolateros',
+        body: 'El chocolate fino de aroma es un oficio extraordinario: fermentar y tostar con precisión es indispensable para lograr su aroma, brillo y textura clásica. No competimos ni vamos contra el buen chocolate — abordamos la misma materia prima con otra tecnología porque nuestra tarea es distinta: preservar polifenoles vivos y unirlos a especias amazónicas para máxima absorción.',
+      },
       rows: [
         {
           metric: 'Color del grano',
-          conventional: 'Marrón — resultado de oxidación y calor excesivo.',
-          oro: 'Púrpura vivo — antocianinas y pigmentos naturales intactos.',
+          conventional: 'Marrón — transformación natural de la fermentación y el tueste.',
+          oro: 'Púrpura vivo — antocianinas y pigmentos originales intactos.',
         },
         {
-          metric: 'Procesamiento',
-          conventional: '5–7 días de fermentación + tueste agresivo hasta 180 °C.',
+          metric: 'Tecnología de proceso',
+          conventional: '5–7 días de fermentación + tueste (en procesos industriales hasta 180 °C) para aroma chocolatero.',
           oro: '0% fermentación y 0% tueste. Estabilización suave al vacío con tecnología propia.',
           highlight: '0% FERMENTACIÓN',
         },
         {
-          metric: 'Antioxidantes',
-          conventional: 'Se pierde hasta el 80–90% por calor y fermentación larga.',
-          oro: 'Entre 4× y 10× más flavonoles y antocianinas vivas desde cosechas de altura.',
+          metric: 'Antioxidantes vivos',
+          conventional: 'La fermentación y el calor reducen buena parte de flavanoles (hasta 80–90% en tuestes intensos).',
+          oro: 'De 4× a 10× más flavonoles y antocianinas vivas preservadas desde cosechas de altura.',
           highlight: '4–10× MÁS POTENCIA',
         },
         {
-          metric: 'Sabor y sinergia',
-          conventional: 'Acidez acética, amargor quemado y rellenos industriales.',
-          oro: '0% ácido acético. Pasta con especias amazónicas para sabor sedoso y máxima absorción.',
+          metric: 'Perfil sensorial',
+          conventional: 'Notas clásicas de chocolate, frutos secos, cacao tostado y acidez de fermentación.',
+          oro: 'Sin notas de tueste ni acidez acética. Fruta silvestre + especias amazónicas para máxima absorción.',
           highlight: 'SINERGIA AMAZÓNICA',
         },
         {
-          metric: 'Uso y efecto',
-          conventional: 'Golosina plana con energía breve y fatiga posterior.',
-          oro: 'Nutrición funcional, alta gastronomía y ceremonia: energía limpia de 4–6 h.',
+          metric: 'Objetivo y uso',
+          conventional: 'Arte chocolatero clásico: tabletas, bombonería, cobertura y repostería fina.',
+          oro: 'Nutrición funcional, gastronomía de autor y ceremonia con energía limpia de 4–6 h.',
+          highlight: 'OTRA MISIÓN',
         },
         {
-          metric: 'Origen y economía',
-          conventional: 'Cacao masivo de tierras bajas vendido como materia prima.',
-          oro: 'Chakras de Zamora (700–1,400 m) con Trato Directo (+200–250% sobre el mercado).',
+          metric: 'Origen y modelo',
+          conventional: 'Desde fino de aroma artesanal hasta cacao masivo de bolsa, según cada fabricante.',
+          oro: 'Exclusivo de chakras en Zamora (700–1,400 m) bajo Trato Directo (+200–250% sobre el mercado).',
           highlight: 'BOSQUE VIVO',
         },
       ],
@@ -529,7 +540,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
           tag: '8–10× Más Antioxidantes',
           title: 'Potencia Antioxidante Celular',
           description:
-            'Antocianinas y flavonoles vivos conservados sin tostar, con una densidad antioxidante muy superior al chocolate oscuro común.',
+            'Antocianinas y flavonoles vivos conservados sin tostar, con una densidad fitoquímica muy superior a la que permite el procesado térmico tradicional.',
         },
       ],
       disclaimer:
@@ -747,7 +758,12 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           id: 'sabor',
           q: '¿A qué sabe el cacao púrpura vivo sin fermentar ni tostar?',
-          a: 'Tiene un perfil botánico fresco de frutos rojos, ciruela silvestre y notas florales amazónicas, equilibrado por especias raras de la selva y panela orgánica de montaña — sin notas quemadas ni amargor agresivo de tueste. Sirve tanto para tu taza diaria funcional como para cocina gourmet y ceremonias.',
+          a: 'Tiene un perfil botánico fresco de frutos rojos, ciruela silvestre y notas florales amazónicas, equilibrado por especias raras de la selva y panela orgánica de montaña — sin notas de tueste ni acidez fermentativa. Es un perfil distinto al del chocolate clásico, pensado para tu taza diaria funcional, gastronomía y ceremonias.',
+        },
+        {
+          id: 'chocolate-fino',
+          q: '¿Esto significa que el chocolate fino artesanal es inferior o que compiten contra los chocolateros?',
+          a: 'En absoluto. Admiramos profundamente el trabajo de los maestros chocolateros de calidad: fermentar y tostar con precisión es un arte necesario para crear el aroma, el brillo y la textura del gran chocolate. Nosotros aplicamos otra tecnología a la materia prima porque nuestra tarea es distinta: preservar intacta la bioquímica viva del grano y unirla a especias amazónicas para máxima absorción.',
         },
         {
           id: 'cafeina',
@@ -885,55 +901,61 @@ export const CONTENT: Record<Lang, SiteContent> = {
         'Borosilicate glass of steaming dusty plum-purple cacao drink casting violet-mauve caustics across cold mineral porcelain beside dense hand-broken deep violet-plum cacao chunks, pure hull-free purple cacao nibs, lemon verbena leaves, and a vanilla blossom.',
     },
     difference: {
-      eyebrow: 'THE CORE CONTRAST • 6 CLEAR DIFFERENCES',
-      title: 'Why is our cacao purple while everything else is brown?',
+      eyebrow: 'TWO TECHNOLOGIES • 6 CLEAR DIFFERENCES',
+      title: 'Why is our cacao purple while traditional chocolate is brown?',
       subtitle:
-        'Cacao on the tree is vibrant purple. Industry ferments it for days and roasts it up to 180 °C to make candy—turning it brown and destroying up to 90% of its bioactive compounds.',
+        'On the tree, cacao is vibrant purple. Fermentation and roasting—reaching up to 180 °C in industrial runs—are the craft required to build classic chocolate flavor. We respect fine chocolate makers; we simply take a different technological path because our goal is different: keeping the bean’s living biochemistry intact.',
       colMetric: 'Parameter',
-      colConventional: 'Conventional Cacao',
+      colConventional: 'Chocolate Route',
       colOro: 'ORO PÚRPURA',
       photoAlt:
-        'Macro comparison on honed pale Andean stone in morning sunlight with violet-mauve caustics: unfermented living purple cacao bean, roasted brown conventional bean, and dense Oro Púrpura paste wedge with crushed nibs.',
+        'Macro comparison on honed pale Andean stone in morning sunlight with violet-mauve caustics: unfermented living purple cacao bean, roasted brown chocolate-route bean, and dense Oro Púrpura paste wedge with crushed nibs.',
       photoLegendLeft: 'Living bean · Purple',
       photoLegendMid: 'Roasted bean · Brown',
       photoLegendRight: 'Oro Púrpura paste',
       photoCaption:
-        'Left: intact anthocyanins and polyphenols in a raw living bean. Center: industrial heat oxidation. Right: our pure unroasted paste.',
+        'Left: intact anthocyanins and polyphenols in a raw living bean. Center: the brown bean transformed by fermentation and chocolate roasting. Right: our living unroasted paste.',
       ctaPrompt: 'Ready to taste the difference in your cup?',
       ctaBtn: 'Browse available blocks →',
+      craftBoundary: {
+        tag: 'TWO TECHNOLOGIES • ZERO RIVALRY',
+        title: 'We deeply respect fine bean-to-bar chocolate makers',
+        body: 'Fine-aroma craft chocolate is an extraordinary art: skillful fermentation and roasting are essential to create classic chocolate aroma, snap, and sheen. We are not competing against great chocolate—we simply approach the same noble raw material with another technology because our mission is different: preserving living polyphenols and pairing them with Amazonian spices for maximum absorption.',
+      },
       rows: [
         {
           metric: 'Bean color',
-          conventional: 'Brown — caused by oxidation and high-heat roasting.',
-          oro: 'Vibrant purple — living natural anthocyanins preserved intact.',
+          conventional: 'Brown — a natural transformation built by fermentation and roasting.',
+          oro: 'Vibrant purple — native living anthocyanins preserved intact.',
         },
         {
-          metric: 'Processing',
-          conventional: '5–7 days fermentation + aggressive roasting up to 180 °C.',
+          metric: 'Process tech',
+          conventional: '5–7 days fermentation + roasting (up to 180 °C in industrial runs) to build chocolate aroma.',
           oro: '0% fermentation. 0% roasting. Proprietary gentle vacuum stabilization.',
           highlight: '0% FERMENTATION',
         },
         {
-          metric: 'Antioxidants',
-          conventional: 'Up to 80–90% destroyed by prolonged heat and fermentation.',
-          oro: 'Up to 4–10× higher living flavanols and anthocyanins from highland trees.',
+          metric: 'Living antioxidants',
+          conventional: 'Fermentation and heat reduce native flavanols (up to 80–90% in intense industrial roasts).',
+          oro: '4× to 10× higher living flavanols and anthocyanins preserved from highland trees.',
           highlight: '4–10× HIGHER',
         },
         {
-          metric: 'Taste & synergy',
-          conventional: 'Vinegary acetic acidity, burnt bitterness, and industrial fillers.',
-          oro: '0% acetic acid. Velvet paste crafted with Amazonian spices for peak absorption.',
+          metric: 'Sensory profile',
+          conventional: 'Classic chocolate notes, roasted cocoa depth, toasted nuttiness, and fermented brightness.',
+          oro: 'No roasted notes or acetic tang. Wild berries + Amazonian spices for maximum uptake.',
           highlight: 'AMAZONIAN SYNERGY',
         },
         {
-          metric: 'Use & effect',
-          conventional: 'Flat confectionery dessert with brief stimulation and rapid crash.',
-          oro: 'Functional nutrition, gourmet table & ceremony: steady 4–6 h energy.',
+          metric: 'Purpose & use',
+          conventional: 'Classic chocolate craft: tasting bars, bonbons, couverture, and fine pastry.',
+          oro: 'Functional nutrition, signature gastronomy & ritual with clean 4–6 h energy.',
+          highlight: 'DIFFERENT MISSION',
         },
         {
-          metric: 'Origin & economics',
-          conventional: 'Mass lowland commodity cacao grown for bulk tonnage.',
-          oro: 'Zamora forest chakras (700–1,400 m) with Direct Trade (+200–250% above exchange).',
+          metric: 'Origin & model',
+          conventional: 'Ranges from artisan fine-flavor beans to mass bulk supply depending on maker.',
+          oro: 'Exclusively Zamora chakras (700–1,400 m) under Direct Trade (+200–250% above exchange).',
           highlight: 'LIVING FOREST',
         },
       ],
@@ -1064,7 +1086,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
           tag: '8–10× More Antioxidants',
           title: 'Cellular Antioxidant Shield',
           description:
-            'Unroasted purple anthocyanins and polyphenols at 700–1,400 m deliver vastly higher antioxidant density than dark chocolate.',
+            'Unroasted purple anthocyanins and polyphenols at 700–1,400 m preserve a phytochemical density far beyond what thermal chocolate processing retains.',
         },
       ],
       disclaimer:
@@ -1282,7 +1304,12 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           id: 'taste',
           q: 'What does unfermented, unroasted living purple cacao taste like?',
-          a: 'It delivers a bright botanical profile of wild plum, berries, and Amazonian florals balanced by rare rainforest spices and organic mountain panela—zero burnt notes and zero harsh roasted bitterness, ideal for functional daily cups, gourmet cuisine, and ceremonies.',
+          a: 'It delivers a bright botanical profile of wild plum, berries, and Amazonian florals balanced by rare rainforest spices and organic mountain panela—without roasted cacao notes or fermentative tang. It offers a distinct sensory path from classic chocolate, crafted for functional daily cups, fine cuisine, and ceremonies.',
+        },
+        {
+          id: 'fine-chocolate',
+          q: 'Does this mean fine craft chocolate is inferior, or are you competing with chocolate makers?',
+          a: 'Not at all. We deeply respect quality bean-to-bar chocolate makers—precise fermentation and roasting are indispensable arts for creating classic chocolate aroma, snap, and sheen. We simply apply a different technology to the same raw bean because our mission is different: keeping its living biochemistry intact and uniting it with Amazonian spices for peak absorption.',
         },
         {
           id: 'caffeine',
