@@ -2,9 +2,11 @@ import { useMemo, useState } from 'react';
 import type { InventoryConfig, InventoryLot, LotCategoryId } from '../types/inventory';
 import { readStoredAdminToken } from '../utils/adminAuth';
 import {
+  SOCIAL_SCENE_PRESETS,
   buildClientEquatorialPrompt,
   type EquatorialAspectRatio,
   type EquatorialTemplateMode,
+  type SocialScenePreset,
 } from '../utils/equatorialHelioPrompts';
 import { generateOroSocialImage } from '../utils/incaTrailLots';
 import { LOT_CATEGORIES, LOT_CATEGORY_ORDER, resolveLotCategory } from '../utils/lotCategories';
@@ -66,6 +68,7 @@ export function SocialImageStudio({
       'Hojas frescas de hierba luisa con gotas de rocío, pétalos de hibisco y vainilla amazónica',
   );
   const [customAngle, setCustomAngle] = useState<string>('');
+  const [activePresetId, setActivePresetId] = useState<string>('');
   const [busy, setBusy] = useState<boolean>(false);
   const [applyingLot, setApplyingLot] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>('');
@@ -109,6 +112,15 @@ export function SocialImageStudio({
       setCategoryOverride(resolveLotCategory(found, config).id);
       setBotanicalsText(found.formula.es);
     }
+  };
+
+  const handleApplyScenePreset = (preset: SocialScenePreset) => {
+    setActivePresetId(preset.id);
+    setTemplateMode(preset.templateMode);
+    setAspectRatio(preset.aspectRatio);
+    setBotanicalsText(preset.botanicalsText);
+    setCustomAngle(preset.customAngle);
+    flashNotice(`✓ Escena lista: ${preset.label}. Pulsa Generar foto social.`);
   };
 
   const handleGenerate = async () => {
@@ -175,6 +187,24 @@ export function SocialImageStudio({
         >
           {showPrompt ? 'Ocultar prompt' : 'Ver / copiar prompt'}
         </button>
+      </div>
+
+      <div className="social-presets-bar">
+        <span className="mono admin-label" style={{ marginBottom: '6px', display: 'block' }}>
+          ESCENAS RÁPIDAS 9:16 PARA ESTADOS DE WHATSAPP (1 CLIC):
+        </span>
+        <div className="social-presets-pills">
+          {SOCIAL_SCENE_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              className={`daily-playbook-btn mono ${activePresetId === preset.id ? 'is-active' : ''}`}
+              onClick={() => handleApplyScenePreset(preset)}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="admin-form-grid">
@@ -394,6 +424,13 @@ export function SocialImageStudio({
                 onClick={() => onSendToDailyStatus('benefit', generatedUrl)}
               >
                 📲 Usar en Estado WA (Beneficios)
+              </button>
+              <button
+                type="button"
+                className="btn-wa-preview mono"
+                onClick={() => onSendToDailyStatus('origin', generatedUrl)}
+              >
+                📲 Usar en Estado WA (Origen)
               </button>
               {selectedLot && (
                 <button

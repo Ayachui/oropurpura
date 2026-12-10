@@ -49,7 +49,7 @@ import {
   sanitizeMetaPixelId,
   sanitizeTikTokPixelId,
 } from '../utils/marketingTracking';
-import type { StatusPillar } from '../utils/dailyStatusPng';
+import { DAILY_CAMPAIGN_PLAYBOOKS, type StatusPillar } from '../utils/dailyStatusPng';
 import { AdminAnalyticsTab, type AdminTabId } from './AdminAnalyticsTab';
 import { DailyStatusModal } from './DailyStatusModal';
 import { LotWhatsAppCardModal } from './LotWhatsAppCardModal';
@@ -210,6 +210,8 @@ export function AdminView({
   const [waBulkBusy, setWaBulkBusy] = useState<boolean>(false);
   const [waPreviewLotId, setWaPreviewLotId] = useState<string>('');
   const [dailyStatusOpen, setDailyStatusOpen] = useState<boolean>(false);
+  const [dailyStatusPlaybookId, setDailyStatusPlaybookId] = useState<string>('auto_daily');
+  const [dailyStatusFeaturedLotId, setDailyStatusFeaturedLotId] = useState<string>('');
   const [usageLabelOpen, setUsageLabelOpen] = useState<boolean>(false);
   const [dailyStatusCustomImages, setDailyStatusCustomImages] = useState<
     Partial<Record<StatusPillar, string>>
@@ -1043,7 +1045,11 @@ export function AdminView({
             config={inventory.config}
             onUpdateLotCost={handleUpdateLotCost}
             onNavigateTab={handleSelectTab}
-            onOpenDailyStatuses={() => setDailyStatusOpen(true)}
+            onOpenDailyStatuses={() => {
+              setDailyStatusPlaybookId('auto_daily');
+              setDailyStatusFeaturedLotId('');
+              setDailyStatusOpen(true);
+            }}
           />
         )}
 
@@ -1383,21 +1389,49 @@ export function AdminView({
             <section className="admin-card office-marketing-hero">
               <div className="office-marketing-hero-copy">
                 <span className="mono admin-step-tag">
-                  ESTADOS DIARIOS DE WHATSAPP · 3 IMÁGENES 9:16 (1080×1920)
+                  ESTADOS DIARIOS DE WHATSAPP · 6 DISEÑOS · 24 TEMAS · 20 FOTOS (9:16)
                 </span>
                 <h2 className="admin-card-title">
-                  Generador de 3 estados diarios sobre Producto, Beneficios y Zamora-Chinchipe
+                  Estudio de 3 estados diarios y campañas de alto impacto
                 </h2>
                 <p className="office-marketing-desc">
-                  Cada día genera 3 imágenes distintas y limpias en paleta Equatorial Helio-Realism
-                  (con zonas seguras para Estados de WhatsApp). Puedes cambiar la combinación,
-                  alternar ES/EN, copiar directo a WhatsApp Web o descargar las 3 en un clic.
+                  6 diseños arquitectónicos Equatorial Helio-Realism (Porcelana Helio, Obsidiana
+                  Grand Cru, Portada Magazine, Dossier Ciencia, Historia 9:16 y Drop en Vivo), 20
+                  fotos curadas con 8 tomas verticales nativas 9:16, QR directo a la tienda y
+                  textos listos para Estados, Grupos y Difusión sin precios /kg.
                 </p>
+
+                <div className="office-marketing-playbooks">
+                  <span className="mono office-marketing-playbooks-k">
+                    LANZAR CAMPAÑA DIRECTA (1 CLIC):
+                  </span>
+                  <div className="daily-playbook-pills">
+                    {DAILY_CAMPAIGN_PLAYBOOKS.map((pb) => (
+                      <button
+                        key={pb.id}
+                        type="button"
+                        className="daily-playbook-btn mono"
+                        onClick={() => {
+                          setDailyStatusPlaybookId(pb.id);
+                          setDailyStatusFeaturedLotId('');
+                          setDailyStatusOpen(true);
+                        }}
+                        title={pb.description.es}
+                      >
+                        {pb.label.es}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
               <button
                 type="button"
                 className="btn-daily-status mono"
-                onClick={() => setDailyStatusOpen(true)}
+                onClick={() => {
+                  setDailyStatusPlaybookId('auto_daily');
+                  setDailyStatusFeaturedLotId('');
+                  setDailyStatusOpen(true);
+                }}
               >
                 ✨ Abrir estudio de 3 estados diarios →
               </button>
@@ -1497,14 +1531,26 @@ export function AdminView({
                           disabled={Boolean(waCardBusyKey) || waBulkBusy}
                           onClick={() => void handleDownloadLotWaCard(lot, 'es')}
                         >
-                          {isWaBusy ? 'Generando PNG...' : '📲 Descargar PNG (ES) ↓'}
+                          {isWaBusy ? 'Generando PNG...' : '📲 Tarjeta PNG (ES) ↓'}
                         </button>
                         <button
                           type="button"
                           className="btn-wa-preview mono"
                           onClick={() => setWaPreviewLotId(lot.lotId)}
                         >
-                          👁 Vista previa / EN / Copiar
+                          👁 Vista previa
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-regen-img mono"
+                          onClick={() => {
+                            setDailyStatusFeaturedLotId(lot.lotId);
+                            setDailyStatusPlaybookId('live_drop');
+                            setDailyStatusOpen(true);
+                          }}
+                          title={`Abrir Drop Diario en vivo con ${lot.lotId}`}
+                        >
+                          ✨ Estado Diario
                         </button>
                       </div>
                     </article>
@@ -2628,6 +2674,8 @@ export function AdminView({
           config={inventory.config}
           lots={inventory.lots}
           initialCustomImages={dailyStatusCustomImages}
+          initialPlaybookId={dailyStatusPlaybookId}
+          initialFeaturedLotId={dailyStatusFeaturedLotId || undefined}
           onClose={() => setDailyStatusOpen(false)}
         />
       )}

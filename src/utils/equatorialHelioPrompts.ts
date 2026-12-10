@@ -43,12 +43,94 @@ export function extractClientVisualBotanicals(formula: string, tastingNotes?: st
   if (/pimienta|black pepper/.test(hay)) {
     matched.push('whole dark-charcoal black peppercorns');
   }
+  if (/copaiba/.test(hay)) {
+    matched.push('tiny clear amber drops of pure Amazonian copaiba resin on clean stone');
+  }
+  if (/aj[ií]|chili/.test(hay)) {
+    matched.push('whole deep crimson Amazonian chili peppers');
+  }
+  if (/canela|cinnamon/.test(hay)) {
+    matched.push('raw split aromatic cinnamon bark quills');
+  }
+  if (/cardamomo|cardamom/.test(hay)) {
+    matched.push('whole pale-green cardamom pods');
+  }
+  if (/jengibre|ginger/.test(hay)) {
+    matched.push('thin translucent fresh ginger root slices');
+  }
 
   if (matched.length > 0) return matched.join(', ');
   return formula.trim()
     ? `raw whole botanicals from "${formula.trim().slice(0, 140)}"`
     : 'fresh green aromatic lemon verbena leaves with delicate water droplets and crimson hibiscus petals';
 }
+
+export interface SocialScenePreset {
+  id: string;
+  label: string;
+  templateMode: EquatorialTemplateMode;
+  aspectRatio: EquatorialAspectRatio;
+  recommendedPillar: 'product' | 'benefit' | 'origin';
+  botanicalsText: string;
+  customAngle: string;
+}
+
+export const SOCIAL_SCENE_PRESETS: SocialScenePreset[] = [
+  {
+    id: 'wa-morning-cup',
+    label: '☕ Elixir Mañana (9:16)',
+    templateMode: 'hero_scroll',
+    aspectRatio: '9:16',
+    recommendedPillar: 'benefit',
+    botanicalsText: 'hierba luisa fresca con gotas de rocío, guayusa y vainilla amazónica',
+    customAngle: 'Morning sunlight pouring through steaming borosilicate glass casting luminous violet-mauve caustics across pale porcelain',
+  },
+  {
+    id: 'wa-amazon-synergy',
+    label: '🌿 Sinergia Especias (9:16)',
+    templateMode: 'lot_card',
+    aspectRatio: '9:16',
+    recommendedPillar: 'product',
+    botanicalsText: 'ishpingo amazónico, flor de Jamaica, maca, pimienta negra, sal marina y vainilla',
+    customAngle: 'Overhead architectural still life separating 100% pure purple cacao chunks and nibs from whole Amazonian spices on Andean stone',
+  },
+  {
+    id: 'wa-ritual-30s',
+    label: '🔪 Ritual 30s (9:16)',
+    templateMode: 'ritual_lifestyle',
+    aspectRatio: '9:16',
+    recommendedPillar: 'product',
+    botanicalsText: 'vainilla natural, cristales cúbicos de sal marina y hojas de hierba luisa',
+    customAngle: 'Artisan hands cleaving dense deep royal purple cacao block beside minimalist stainless tablespoon and steaming glass',
+  },
+  {
+    id: 'wa-gourmet-tasting',
+    label: '✨ Degustación Gourmet (9:16)',
+    templateMode: 'lot_card',
+    aspectRatio: '9:16',
+    recommendedPillar: 'benefit',
+    botanicalsText: 'cristales cúbicos de sal marina, vainilla amazónica y pétalos de hibisco',
+    customAngle: 'Macro tasting close-up highlighting waxy purple cocoa-butter frost patterns and tiny air-bubble pinholes on Andean stone',
+  },
+  {
+    id: 'wa-origin-vault',
+    label: '⛰️ Origen Zamora + Vacío (9:16)',
+    templateMode: 'lot_card',
+    aspectRatio: '9:16',
+    recommendedPillar: 'origin',
+    botanicalsText: 'hojas frescas de guayusa amazónica con gotas de rocío e ishpingo',
+    customAngle: 'Architectural vertical specimen framing raw royal violet monolith beside prismatic optical glass caustics on cold stone',
+  },
+  {
+    id: 'ig-feed-4x5',
+    label: '📸 Post Feed 4:5 (IG/FB)',
+    templateMode: 'hero_scroll',
+    aspectRatio: '4:5',
+    recommendedPillar: 'product',
+    botanicalsText: 'pétalos de hibisco, hierba luisa y sal marina',
+    customAngle: 'Balanced 4:5 editorial hero showcasing plum-lavender cacao emulsion, fractured purple chunks, and hull-free purple nibs',
+  },
+];
 
 export function buildClientEquatorialPrompt(params: {
   templateMode: EquatorialTemplateMode;

@@ -6,6 +6,14 @@ import type { InventoryConfig, InventoryLot } from '../types/inventory';
 import { LOT_CATEGORIES, LOT_CATEGORY_ORDER } from './lotCategories';
 import { buildLotWhatsAppCaption } from './lotSummaryPng';
 import {
+  BENEFIT_SLIDES,
+  DAILY_CAMPAIGN_PLAYBOOKS,
+  ORIGIN_SLIDES,
+  PRODUCT_SLIDES,
+  buildDailyPackWhatsAppCopy,
+  buildSlideWhatsAppCaption,
+} from './dailyStatusPng';
+import {
   DEFAULT_WHATSAPP_TEMPLATES,
   formatBlockPrice,
   resolveLotPricePerGram,
@@ -241,6 +249,117 @@ describe('publicPresentation - non-commodity Grand Cru positioning & no public $
         FORBIDDEN_EM_DASH_REGEX.test(entry.text),
         false,
         `Unexpected em dash in ${entry.path}: "${entry.text}"`,
+      );
+    }
+  });
+
+  it('keeps all 24 daily WhatsApp status slides, 7 playbooks, and broadcast captions aligned with public brand rules', () => {
+    const config: InventoryConfig = {
+      whatsappPhone: '593989857135',
+      pricePerGramUsd: 0.1,
+      b2bMinKgPerMonth: 3,
+      googleSheetsCsvUrl: '',
+    };
+    const lot: InventoryLot = {
+      lotId: 'LOTE #01',
+      active: true,
+      pricePerKgUsd: 100,
+      category: 'clasico',
+      title: {
+        es: 'Cosecha Napurak - Sinergia Ancestral',
+        en: 'Napurak Harvest - Ancestral Synergy',
+      },
+      origin: {
+        es: 'Zamora-Chinchipe, Ecuador',
+        en: 'Zamora-Chinchipe, Ecuador',
+      },
+      altitude: '1,150 m s.n.m.',
+      harvestDate: { es: 'Noviembre 2026', en: 'November 2026' },
+      tastingNotes: { es: 'Mora silvestre y especias', en: 'Wild blackberry & spices' },
+      formula: { es: '70% cacao púrpura vivo', en: '70% living purple cacao' },
+      tznk: { badge: 'VERIFICADO', url: 'https://www.incatrailfoods.com/products' },
+      blocks: [
+        { blockId: '#01-01', weight_g: 250, status: 'disponible' },
+        { blockId: '#01-02', weight_g: 420, status: 'disponible' },
+      ],
+    };
+
+    const statusStrings = [
+      ...collectAllPublicStrings(PRODUCT_SLIDES, 'PRODUCT_SLIDES'),
+      ...collectAllPublicStrings(BENEFIT_SLIDES, 'BENEFIT_SLIDES'),
+      ...collectAllPublicStrings(ORIGIN_SLIDES, 'ORIGIN_SLIDES'),
+      ...collectAllPublicStrings(DAILY_CAMPAIGN_PLAYBOOKS, 'DAILY_CAMPAIGN_PLAYBOOKS'),
+    ];
+
+    for (const slide of [...PRODUCT_SLIDES, ...BENEFIT_SLIDES, ...ORIGIN_SLIDES]) {
+      for (const lang of ['es', 'en'] as const) {
+        statusStrings.push({
+          path: `caption.${slide.id}.${lang}`,
+          text: buildSlideWhatsAppCaption(slide, config, [lot], lang, lot.lotId),
+        });
+      }
+    }
+
+    for (const pb of DAILY_CAMPAIGN_PLAYBOOKS) {
+      for (const lang of ['es', 'en'] as const) {
+        statusStrings.push({
+          path: `broadcast.${pb.id}.${lang}`,
+          text: buildDailyPackWhatsAppCopy(pb.selection, config, [lot], lang, lot.lotId),
+        });
+      }
+    }
+
+    for (const entry of statusStrings) {
+      assert.equal(
+        FORBIDDEN_PUBLIC_KG_REGEX.test(entry.text),
+        false,
+        `Unexpected public kg pricing reference in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(/\u00AD/.test(entry.text), false, `Soft hyphen in ${entry.path}`);
+      assert.equal(
+        FORBIDDEN_EM_DASH_REGEX.test(entry.text),
+        false,
+        `Unexpected em dash in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(
+        /\bshuar\b/i.test(entry.text),
+        false,
+        `Unexpected Shuar-only generalization in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(
+        FORBIDDEN_HACKNEYED_TERMS_REGEX.test(entry.text),
+        false,
+        `Forbidden hackneyed term in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(
+        FORBIDDEN_DRYING_TEMP_REGEX.test(entry.text),
+        false,
+        `Proprietary drying temp leaked in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(
+        FORBIDDEN_FUMIGATION_REGEX.test(entry.text),
+        false,
+        `Fumigation reference in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(
+        FORBIDDEN_OLD_ROAST_REGEX.test(entry.text),
+        false,
+        `Old roasting temp in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(
+        FORBIDDEN_SUGAR_CLAIM_REGEX.test(entry.text),
+        false,
+        `Sugar claim in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(
+        FORBIDDEN_ADVERSARIAL_CHOCOLATE_REGEX.test(entry.text),
+        false,
+        `Adversarial chocolate copy in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(
+        FORBIDDEN_EARLY_JARGON_REGEX.test(entry.text),
+        false,
+        `Dense lab jargon belongs on /ciencia, not ${entry.path}: "${entry.text}"`,
       );
     }
   });
