@@ -224,10 +224,10 @@ export function LabJournalTab({
                         Масса: <strong>{Math.round(snap?.totalMassG ?? rec.nibs_mass_g)} г</strong>
                       </span>
                       <span>
-                        Какао: <strong>{snap?.cacaoPct?.toFixed(1) ?? '—'}%</strong>
+                        Какао: <strong>{snap?.cacaoPct?.toFixed(1) ?? '-'}%</strong>
                       </span>
                       <span>
-                        COGS: <strong>${snap?.cogsPerKgUsd?.toFixed(2) ?? '—'}/кг</strong>
+                        COGS: <strong>${snap?.cogsPerKgUsd?.toFixed(2) ?? '-'}/кг</strong>
                       </span>
                     </div>
 

@@ -91,7 +91,7 @@ function main() {
     {
       filename: 'bloques.html',
       path: '/bloques',
-      title: 'Ediciones Numeradas por Peso Real — ORO PÚRPURA',
+      title: 'Ediciones Numeradas por Peso Real - ORO PÚRPURA',
       description:
         'Explora y reserva bloques únicos numerados de pasta viva de cacao púrpura de chakras de bosque intacto en Zamora-Chinchipe (700–1,400 m) con sinergia de especias amazónicas para máxima absorción, 0% fermentación y Trato Directo. Envíos en 24–48 h por Servientrega a todo el Ecuador.',
       robots: 'index, follow',
@@ -101,7 +101,7 @@ function main() {
         '@graph': [
           {
             '@type': 'CollectionPage',
-            name: 'Ediciones Numeradas por Peso Real — ORO PÚRPURA',
+            name: 'Ediciones Numeradas por Peso Real - ORO PÚRPURA',
             url: `${SITE_URL}/bloques`,
             description:
               'Catálogo en vivo de micro-lotes de biosfera viva de cacao púrpura ancestral en chakras de Zamora-Chinchipe unido a especias amazónicas, sin fermentar ni tostar.',
@@ -124,7 +124,7 @@ function main() {
     {
       filename: 'trace.html',
       path: '/trace',
-      title: 'Trazabilidad de Lotes en Zamora y Base L2 — ORO PÚRPURA',
+      title: 'Trazabilidad de Lotes en Zamora y Base L2 - ORO PÚRPURA',
       description:
         'Pasaporte público de origen en chakras de bosque intacto de Zamora-Chinchipe (700–1,400 m), familias productoras en Trato Directo, estabilización suave al vacío con tecnología propia, especias amazónicas y trazabilidad verificable en Base L2.',
       robots: 'index, follow',
@@ -134,7 +134,7 @@ function main() {
         '@graph': [
           {
             '@type': 'WebPage',
-            name: 'Trazabilidad de Lotes — ORO PÚRPURA',
+            name: 'Trazabilidad de Lotes - ORO PÚRPURA',
             url: `${SITE_URL}/trace`,
             description:
               'Verificación de origen amazónico de bosque intacto en chakras de Zamora-Chinchipe, Trato Directo, especias amazónicas y registro on-chain de ediciones limitadas.',
@@ -157,7 +157,7 @@ function main() {
     {
       filename: 'ciencia.html',
       path: '/ciencia',
-      title: 'Códice Biohacker & Ciencia del Terroir — ORO PÚRPURA',
+      title: 'Códice Biohacker & Ciencia del Terroir - ORO PÚRPURA',
       description:
         'Bioquímica del cacao púrpura sin fermentar (epicatequina, relación T/C 5.7–6.8, procianidinas DP1–DP7), sinergia de especias amazónicas para máxima absorción, ecología de abejas meliponas, análisis de laboratorio y matriz de pureza de bosque intacto en Zamora-Chinchipe.',
       robots: 'index, follow',
@@ -167,7 +167,7 @@ function main() {
         '@graph': [
           {
             '@type': 'Article',
-            headline: 'La ciencia detrás del cacao púrpura vivo — Códice Biohacker',
+            headline: 'La ciencia detrás del cacao púrpura vivo - Códice Biohacker',
             url: `${SITE_URL}/ciencia`,
             description:
               'Bioquímica del grano sin fermentar ni tostar, sinergia botánica amazónica para máxima absorción, ecología de chakras y abejas meliponas en Zamora-Chinchipe, protocolos QuEChERS GC-MS/MS e ICP-MS.',
@@ -190,14 +190,14 @@ function main() {
     {
       filename: 'admin.html',
       path: '/admin',
-      title: 'Admin Producción — ORO PÚRPURA',
+      title: 'Admin Producción - ORO PÚRPURA',
       description: 'Oficina privada de gestión de inventario, lotes y etiquetas ORO PÚRPURA.',
       robots: 'noindex, nofollow',
       noHreflang: true,
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
-        name: 'Admin Producción — ORO PÚRPURA',
+        name: 'Admin Producción - ORO PÚRPURA',
         url: `${SITE_URL}/admin`,
       },
     },

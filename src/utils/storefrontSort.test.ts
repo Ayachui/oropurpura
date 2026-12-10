@@ -30,7 +30,7 @@ function makeLot(overrides: Partial<InventoryLot> & { lotId: string }): Inventor
   };
 }
 
-describe('storefrontSort — available-only filtering and deterministic sorting', () => {
+describe('storefrontSort - available-only filtering and deterministic sorting', () => {
   it('excludes sold blocks completely from getAvailableBlocks, sortLotAvailableBlocks, and collectAllAvailableBlocks', () => {
     const lotA = makeLot({
       lotId: 'LOTE #05',

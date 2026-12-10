@@ -797,7 +797,7 @@ export function LiveLotShowcase({
                           <img
                             key={`${selectedLot.lotId}-${imageUrl}`}
                             src={imageUrl}
-                            alt={`${lotTitle} — ${category.name[lang]}`}
+                            alt={`${lotTitle} - ${category.name[lang]}`}
                             className="lot-spotlight-img lot-hero-img-reveal"
                           />
                           <span
@@ -913,7 +913,7 @@ export function LiveLotShowcase({
                                   aria-hidden="true"
                                 />
                                 <span>
-                                  <strong>{category.name[lang]}</strong> — {category.explainer[lang]}
+                                  <strong>{category.name[lang]}</strong> - {category.explainer[lang]}
                                 </span>
                               </div>
 

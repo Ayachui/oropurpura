@@ -211,7 +211,7 @@ export function SocialImageStudio({
           >
             {ASPECT_OPTIONS.map((opt) => (
               <option key={opt.id} value={opt.id}>
-                {opt.label} — {opt.platform}
+                {opt.label} - {opt.platform}
               </option>
             ))}
           </select>
@@ -232,7 +232,7 @@ export function SocialImageStudio({
               const cat = resolveLotCategory(lot, config);
               return (
                 <option key={lot.lotId} value={lot.lotId}>
-                  {lot.lotId} — {lot.title.es} ({cat.stars} {cat.name.es})
+                  {lot.lotId} - {lot.title.es} ({cat.stars} {cat.name.es})
                 </option>
               );
             })}

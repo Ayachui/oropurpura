@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ORO PÚRPURA 2.1 — Recipe Lab (Лаборатория рецептов)
+   ORO PÚRPURA 2.1 - Recipe Lab (Лаборатория рецептов)
    Andeo-Amazonian Biobrutalism · Mobile-First Workshop Ergonomics (>= 48px)
    ========================================================================== */
 
@@ -2309,7 +2309,7 @@
 }
 
 /* ==========================================================================
-   MOBILE BOTTOM BAR (< 768px) — Strictly >= 48px touch zones, 0 overflow @ 375px
+   MOBILE BOTTOM BAR (< 768px) - Strictly >= 48px touch zones, 0 overflow @ 375px
    ========================================================================== */
 .lab-bottom-nav {
   display: none;

@@ -51,7 +51,7 @@ export const LOT_CATEGORIES: Record<LotCategoryId, LotCategoryMeta> = {
     },
     explainer: {
       es: 'Cacao púrpura vivo de diario en chakras de bosque intacto en Zamora-Chinchipe (700–1,200 m): Trato Directo, 0% fermentación y polifenoles intactos.',
-      en: 'Everyday living heirloom purple cacao from intact-forest chakras in Zamora-Chinchipe (700–1,200 m) — Direct Trade, 0% fermentation, intact polyphenols.',
+      en: 'Everyday living heirloom purple cacao from intact-forest chakras in Zamora-Chinchipe (700–1,200 m) - Direct Trade, 0% fermentation, intact polyphenols.',
     },
     gradient: 'linear-gradient(125deg, #2D0B4E 0%, #5B21B6 55%, #7C3AED 100%)',
     softBg: 'linear-gradient(135deg, rgba(91, 33, 182, 0.08) 0%, rgba(124, 58, 237, 0.04) 100%)',
@@ -97,7 +97,7 @@ export const LOT_CATEGORIES: Record<LotCategoryId, LotCategoryMeta> = {
     },
     explainer: {
       es: 'Cacao relicto de alta montaña (1,300–1,400 m) moldeado por noches frías sin fungicidas y suelos minerales puros: alta densidad de flavanoles en añadas muy limitadas.',
-      en: 'High-altitude relic cacao (1,300–1,400 m) shaped by cool fungicide-free nights and clean mountain soils — elevated flavanol density, strictly limited vintage.',
+      en: 'High-altitude relic cacao (1,300–1,400 m) shaped by cool fungicide-free nights and clean mountain soils - elevated flavanol density, strictly limited vintage.',
     },
     gradient: 'linear-gradient(125deg, #4C0519 0%, #9F1239 50%, #D97706 100%)',
     softBg: 'linear-gradient(135deg, rgba(159, 18, 57, 0.09) 0%, rgba(217, 119, 6, 0.06) 100%)',
@@ -120,7 +120,7 @@ export const LOT_CATEGORIES: Record<LotCategoryId, LotCategoryMeta> = {
     },
     explainer: {
       es: 'Añadas numeradas ultra-escasas de árboles centenarios de montaña seleccionados grano a grano: el Grand Cru de los Andes Amazónicos.',
-      en: 'Ultra-scarce numbered vintages from individual century-old mountain trees selected bean by bean — Grand Cru of the Amazonian Andes.',
+      en: 'Ultra-scarce numbered vintages from individual century-old mountain trees selected bean by bean - Grand Cru of the Amazonian Andes.',
     },
     gradient: 'linear-gradient(125deg, #1E1B4B 0%, #854D0E 52%, #CA8A04 100%)',
     softBg: 'linear-gradient(135deg, rgba(30, 27, 75, 0.09) 0%, rgba(202, 138, 4, 0.08) 100%)',

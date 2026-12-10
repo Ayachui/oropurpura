@@ -94,7 +94,7 @@ export interface ScienceCodexContent {
 export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
   es: {
     meta: {
-      title: 'Códice Biohacker & Ciencia del Terroir — ORO PÚRPURA',
+      title: 'Códice Biohacker & Ciencia del Terroir - ORO PÚRPURA',
       description:
         'Bioquímica del cacao púrpura sin fermentar (epicatequina, relación teobromina/cafeína T/C 5.7–6.8, procianidinas), ecología de las abejas meliponas, análisis de laboratorio y matriz de pureza de bosque intacto en Zamora-Chinchipe.',
     },
@@ -138,7 +138,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
     biochemistry: {
       eyebrow: 'SECCIÓN 01 • MECANISMOS BIOACTIVOS',
       title: 'Qué moléculas conserva el grano sin fermentar ni tostar',
-      lead: 'La fermentación durante 5–7 días y el tueste (que en procesos industriales alcanza hasta 180 °C) cumplen un propósito valioso en chocolatería: construir el perfil clásico del chocolate. Sin embargo, el calor oxida y epimeriza buena parte de los flavonoles originales. Porque nuestro objetivo es distinto —conservar la bioquímica viva del grano—, aplicamos tecnología propia de estabilización suave al vacío.',
+      lead: 'La fermentación durante 5–7 días y el tueste (que en procesos industriales alcanza hasta 180 °C) cumplen un propósito valioso en chocolatería: construir el perfil clásico del chocolate. Sin embargo, el calor oxida y epimeriza buena parte de los flavonoles originales. Porque nuestro objetivo es distinto - conservar la bioquímica viva del grano - aplicamos tecnología propia de estabilización suave al vacío.',
       plainLabel: 'En tu cuerpo:',
       cards: [
         {
@@ -277,7 +277,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
       ],
       biosphereTag: 'COMPRA COMO CONSERVACIÓN DE LA BIOSFERA',
       biosphereBody:
-        'Al elegir una edición numerada de Zamora-Chinchipe financias directamente la preservación de las chakras, sus ríos limpios, la fauna nativa y una genética de 5,300 años — haciendo económicamente rentable cuidar el bosque vivo en lugar de talarlo para pasto o clones masivos.',
+        'Al elegir una edición numerada de Zamora-Chinchipe financias directamente la preservación de las chakras, sus ríos limpios, la fauna nativa y una genética de 5,300 años - haciendo económicamente rentable cuidar el bosque vivo en lugar de talarlo para pasto o clones masivos.',
     },
     glossary: {
       eyebrow: 'SECCIÓN 04 • DECODIFICADOR DE ETIQUETA Y LABORATORIO',
@@ -346,7 +346,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
   },
   en: {
     meta: {
-      title: 'Biohacker Codex & Terroir Science — ORO PÚRPURA',
+      title: 'Biohacker Codex & Terroir Science - ORO PÚRPURA',
       description:
         'Biochemistry of unfermented living purple cacao (epicatechin, T/C 5.7–6.8 ratio, procyanidins), stingless Melipona bee ecology, batch lab analytics, and intact-forest purity benchmark in Zamora-Chinchipe.',
     },
@@ -355,7 +355,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
       eyebrow: 'BIOCHEMISTRY & ECOLOGY CODEX • ZAMORA-CHINCHIPE (700–1,400 M)',
       title: 'The science behind living purple cacao',
       subtitle:
-        'This optional dossier collects every molecule, lab assay, and montane ecology detail kept brief on our main storefront—written clearly so curious readers and biohackers can verify exactly what is in each cup.',
+        'This optional dossier collects every molecule, lab assay, and montane ecology detail kept brief on our main storefront - written clearly so curious readers and biohackers can verify exactly what is in each cup.',
       backHomeLabel: '← Back to main page',
       shopCta: (count) => `Browse available blocks (${count}) →`,
       jumpNav: [
@@ -390,7 +390,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
     biochemistry: {
       eyebrow: 'SECTION 01 • BIOACTIVE MECHANISMS',
       title: 'What molecules remain intact without fermentation or roasting',
-      lead: 'Conventional 5–7 day fermentation and roasting (reaching up to 180 °C in industrial runs) serve a respected culinary goal: building classic chocolate aromatics. Yet heat inevitably oxidizes and epimerizes native flavanols. Because our purpose is different—preserving the living botanical matrix—we use proprietary gentle vacuum stabilization instead.',
+      lead: 'Conventional 5–7 day fermentation and roasting (reaching up to 180 °C in industrial runs) serve a respected culinary goal: building classic chocolate aromatics. Yet heat inevitably oxidizes and epimerizes native flavanols. Because our purpose is different - preserving the living botanical matrix - we use proprietary gentle vacuum stabilization instead.',
       plainLabel: 'In your body:',
       cards: [
         {
@@ -472,13 +472,13 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
       ],
       meliponaSpotlight: {
         badge: 'LIVING FOREST BIO-INDICATOR • MELIPONINI',
-        title: 'What are stingless Melipona bees—and why do they prove a chakra’s purity?',
+        title: 'What are stingless Melipona bees - and why do they prove a chakra’s purity?',
         whatTheyAreTitle: 'What they actually are',
         whatTheyAreBody:
           'Meliponas (tribe Meliponini) are native stingless Amazonian bees that co-evolved over millions of years with montane rainforests, nesting inside hollow living timber and fruit trunks in traditional polyculture chakras.',
         whyImportantTitle: 'Why they matter to you',
         whyImportantBody:
-          'They serve two vital roles: (1) pollinating the diverse canopy trees and companion plants that sustain forest shade, soil litter, and micro-humidity around cacao trees; and (2) acting as a living sensor that cannot be faked. Unlike rugged commercial bees, meliponas have virtually zero tolerance for insecticides or chemical sprays and vanish immediately if agrochemicals touch a farm—making their presence ongoing proof of an intact chemical-free forest.',
+          'They serve two vital roles: (1) pollinating the diverse canopy trees and companion plants that sustain forest shade, soil litter, and micro-humidity around cacao trees; and (2) acting as a living sensor that cannot be faked. Unlike rugged commercial bees, meliponas have virtually zero tolerance for insecticides or chemical sprays and vanish immediately if agrochemicals touch a farm - making their presence ongoing proof of an intact chemical-free forest.',
       },
     },
     matrix: {
@@ -499,7 +499,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
         {
           criterion: 'Genetics',
           commodity: 'High-yield clones (CCN-51) with flat flavor and biochemistry.',
-          certified: 'Any cultivar—frequently CCN-51 or commercial hybrids.',
+          certified: 'Any cultivar - frequently CCN-51 or commercial hybrids.',
           zamora: 'Endemic Ancestral Nacional (T/C ≈ 5.7–6.8) and relic tree preservation.',
         },
         {
@@ -529,7 +529,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
       ],
       biosphereTag: 'PURCHASE AS BIOSPHERE CONSERVATION',
       biosphereBody:
-        'When you pick a numbered harvest from Zamora-Chinchipe, you acquire more than active flavanols: you directly fund living chakras, clean mountain rivers, native pollinators, and 5,300-year-old genetics—making standing rainforest worth more than pasture or bulk hybrids.',
+        'When you pick a numbered harvest from Zamora-Chinchipe, you acquire more than active flavanols: you directly fund living chakras, clean mountain rivers, native pollinators, and 5,300-year-old genetics - making standing rainforest worth more than pasture or bulk hybrids.',
     },
     glossary: {
       eyebrow: 'SECTION 04 • LAB & LABEL DECODER',
@@ -546,7 +546,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
           term: '80–95 mg GAE/g',
           badge: 'ANTIOXIDANTS',
           definition:
-            'Standard total polyphenol measure expressed in gallic acid equivalents per gram—reflecting true antioxidant density preserved from unroasted raw nibs.',
+            'Standard total polyphenol measure expressed in gallic acid equivalents per gram - reflecting true antioxidant density preserved from unroasted raw nibs.',
         },
         {
           term: 'DP1–DP3 vs. DP4–DP7',
@@ -558,7 +558,7 @@ export const SCIENCE_CODEX_CONTENT: Record<Lang, ScienceCodexContent> = {
           term: 'QuEChERS GC-MS/MS',
           badge: 'ZERO PESTICIDES',
           definition:
-            'Tandem gas chromatography mass spectrometry multi-residue screen sensitive down to parts per billion—confirming "none detected" across agricultural chemicals.',
+            'Tandem gas chromatography mass spectrometry multi-residue screen sensitive down to parts per billion - confirming "none detected" across agricultural chemicals.',
         },
         {
           term: 'ICP-MS (Cd < 0.3 mg/kg)',

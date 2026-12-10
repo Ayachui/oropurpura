@@ -66,7 +66,7 @@ describe('ORO PÚRPURA 2.1 Seed Pool Compliance', () => {
   });
 });
 
-describe('labEngine — Core Mass, Drops, Fat Phase, Nutrition, COGS & B2B', () => {
+describe('labEngine - Core Mass, Drops, Fat Phase, Nutrition, COGS & B2B', () => {
   it('computes Edition Pura (70% nibs) masses, baker %, fat phase, nutrition, and COGS accurately', () => {
     const items = buildTemplateItemsFromNibs('edicion_pura', 2100, DEFAULT_LAB_SETTINGS);
     const draft = makeBaseDraft({
@@ -152,7 +152,7 @@ describe('labEngine — Core Mass, Drops, Fat Phase, Nutrition, COGS & B2B', () 
   });
 });
 
-describe('labEngine — All 10 Dynamic Guardrails & Compliance Block', () => {
+describe('labEngine - All 10 Dynamic Guardrails & Compliance Block', () => {
   it('Rule 1: warns on viscous matrix (>32% dry) and triggers critical Sugar Seizing (>35% dry)', () => {
     const viscous = evaluateLabRecipe(
       makeBaseDraft({

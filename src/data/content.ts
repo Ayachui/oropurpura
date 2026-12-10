@@ -345,7 +345,7 @@ export interface SiteContent {
 export const CONTENT: Record<Lang, SiteContent> = {
   es: {
     meta: {
-      title: 'ORO PÚRPURA — No es chocolate. Es cacao púrpura vivo.',
+      title: 'ORO PÚRPURA - No es chocolate. Es cacao púrpura vivo.',
     },
     common: {
       parentPrefix: 'by',
@@ -403,7 +403,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       eyebrow: 'DOS TECNOLOGÍAS • 6 DIFERENCIAS CLARAS',
       title: '¿Por qué nuestro cacao es púrpura y el chocolate tradicional es marrón?',
       subtitle:
-        'En el árbol, el cacao es púrpura brillante. La fermentación y el tueste —que en la industria alcanza hasta 180 °C— son el oficio necesario para crear el sabor clásico del chocolate. Respetamos ese arte, pero elegimos otra tecnología porque nuestro objetivo es distinto: conservar viva la bioquímica original del grano.',
+        'En el árbol, el cacao es púrpura brillante. La fermentación y el tueste - que en la industria alcanza hasta 180 °C - son el oficio necesario para crear el sabor clásico del chocolate. Respetamos ese arte, pero elegimos otra tecnología porque nuestro objetivo es distinto: conservar viva la bioquímica original del grano.',
       colMetric: 'Criterio',
       colConventional: 'Ruta Chocolatera',
       colOro: 'ORO PÚRPURA',
@@ -419,13 +419,13 @@ export const CONTENT: Record<Lang, SiteContent> = {
       craftBoundary: {
         tag: 'DOS TECNOLOGÍAS • CERO RIVALIDAD',
         title: 'Respetamos profundamente el trabajo de los maestros chocolateros',
-        body: 'El chocolate fino de aroma es un oficio extraordinario: fermentar y tostar con precisión es indispensable para lograr su aroma, brillo y textura clásica. No competimos ni vamos contra el buen chocolate — abordamos la misma materia prima con otra tecnología porque nuestra tarea es distinta: preservar polifenoles vivos y unirlos a especias amazónicas para máxima absorción.',
+        body: 'El chocolate fino de aroma es un oficio extraordinario: fermentar y tostar con precisión es indispensable para lograr su aroma, brillo y textura clásica. No competimos ni vamos contra el buen chocolate - abordamos la misma materia prima con otra tecnología porque nuestra tarea es distinta: preservar polifenoles vivos y unirlos a especias amazónicas para máxima absorción.',
       },
       rows: [
         {
           metric: 'Color del grano',
-          conventional: 'Marrón — transformación natural de la fermentación y el tueste.',
-          oro: 'Púrpura vivo — antocianinas y pigmentos originales intactos.',
+          conventional: 'Marrón - transformación natural de la fermentación y el tueste.',
+          oro: 'Púrpura vivo - antocianinas y pigmentos originales intactos.',
         },
         {
           metric: 'Tecnología de proceso',
@@ -491,7 +491,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
           tag: 'SINERGIA DE ESPECIAS',
           title: 'Botánicos amazónicos activadores',
           description:
-            'Molido junto a especias raras de la selva —ishpingo, vainilla nativa, flor de Jamaica, pimienta negra, ají, guayusa, maca y copaiba— que optimizan la absorción real y redondean cada nota.',
+            'Molido junto a especias raras de la selva - ishpingo, vainilla nativa, flor de Jamaica, pimienta negra, ají, guayusa, maca y copaiba - que optimizan la absorción real y redondean cada nota.',
         },
       ],
       worldsEyebrow: 'TRES MUNDOS EN UN SOLO BLOQUE',
@@ -650,7 +650,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         count > 0
           ? `Hoy tenemos ${count} ${count === 1 ? 'bloque artesanal disponible' : 'bloques artesanales disponibles'} con peso exacto verificado. Arma tu pedido en 1 toque y envíalo directo por WhatsApp sin cuentas ni formularios.`
           : 'Escríbenos por WhatsApp para reservar tu bloque de la próxima cosecha en preparación.',
-      closingBtn: 'Comprar ahora — Ver bloques →',
+      closingBtn: 'Comprar ahora - Ver bloques →',
       closingWaBtn: 'Consultar por WhatsApp',
     },
     showcase: {
@@ -667,7 +667,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       step1Eyebrow: 'PASO 1 · ELIGE LA COSECHA',
       step1Title: '¿Qué cosecha quieres probar?',
       step1Hint:
-        'Cada micro-lote refleja su altitud, sinergia botánica amazónica y tiraje finito — elige una pieza para nutrición funcional, gastronomía o uso ceremonial.',
+        'Cada micro-lote refleja su altitud, sinergia botánica amazónica y tiraje finito - elige una pieza para nutrición funcional, gastronomía o uso ceremonial.',
       tierScaleLabel: 'Guía de categorías por rareza:',
       allCategoriesLabel: 'Todas',
       categoryFilterAria: 'Filtrar por categoría de rareza',
@@ -789,7 +789,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
     logistics: {
       shippingTitle: 'Envíos Servientrega (24–48 h)',
       shippingBody:
-        'A las 24 provincias del Ecuador — costo calculado según tu ciudad y pagado por separado.',
+        'A las 24 provincias del Ecuador - costo calculado según tu ciudad y pagado por separado.',
       paymentsTitle: 'Pagos en Ecuador',
       paymentsSummary:
         'Deuna! (QR) • Transferencia Pichincha / Guayaquil / Produbanco • Tarjetas vía PayPhone.',
@@ -803,7 +803,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           id: 'sabor',
           q: '¿A qué sabe el cacao púrpura vivo sin fermentar ni tostar?',
-          a: 'Tiene un perfil botánico fresco de frutos rojos, ciruela silvestre y notas florales amazónicas, equilibrado por especias raras de la selva y panela orgánica de montaña — sin notas de tueste ni acidez fermentativa. Es un perfil distinto al del chocolate clásico, pensado para tu taza diaria funcional, gastronomía y ceremonias.',
+          a: 'Tiene un perfil botánico fresco de frutos rojos, ciruela silvestre y notas florales amazónicas, equilibrado por especias raras de la selva y panela orgánica de montaña - sin notas de tueste ni acidez fermentativa. Es un perfil distinto al del chocolate clásico, pensado para tu taza diaria funcional, gastronomía y ceremonias.',
         },
         {
           id: 'chocolate-fino',
@@ -947,13 +947,13 @@ export const CONTENT: Record<Lang, SiteContent> = {
     footer: {
       address: 'Zamora, Zamora-Chinchipe, Ecuador',
       ecosystem:
-        'oropurpura.incatrailfoods.com • ORO PÚRPURA — Un proyecto de The Inca Trail Foods / Cacao Zamora',
+        'oropurpura.incatrailfoods.com • ORO PÚRPURA - Un proyecto de The Inca Trail Foods / Cacao Zamora',
       rights: '© 2026 ORO PÚRPURA • ORIGEN 5300',
     },
   },
   en: {
     meta: {
-      title: "ORO PÚRPURA — It's not chocolate. It's living purple cacao.",
+      title: "ORO PÚRPURA - It's not chocolate. It's living purple cacao.",
     },
     common: {
       parentPrefix: 'by',
@@ -1011,7 +1011,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       eyebrow: 'TWO TECHNOLOGIES • 6 CLEAR DIFFERENCES',
       title: 'Why is our cacao purple while traditional chocolate is brown?',
       subtitle:
-        'On the tree, cacao is vibrant purple. Fermentation and roasting—reaching up to 180 °C in industrial runs—are the craft required to build classic chocolate flavor. We respect fine chocolate makers; we simply take a different technological path because our goal is different: keeping the bean’s living biochemistry intact.',
+        'On the tree, cacao is vibrant purple. Fermentation and roasting - reaching up to 180 °C in industrial runs - are the craft required to build classic chocolate flavor. We respect fine chocolate makers; we simply take a different technological path because our goal is different: keeping the bean’s living biochemistry intact.',
       colMetric: 'Parameter',
       colConventional: 'Chocolate Route',
       colOro: 'ORO PÚRPURA',
@@ -1027,13 +1027,13 @@ export const CONTENT: Record<Lang, SiteContent> = {
       craftBoundary: {
         tag: 'TWO TECHNOLOGIES • ZERO RIVALRY',
         title: 'We deeply respect fine bean-to-bar chocolate makers',
-        body: 'Fine-aroma craft chocolate is an extraordinary art: skillful fermentation and roasting are essential to create classic chocolate aroma, snap, and sheen. We are not competing against great chocolate—we simply approach the same noble raw material with another technology because our mission is different: preserving living polyphenols and pairing them with Amazonian spices for maximum absorption.',
+        body: 'Fine-aroma craft chocolate is an extraordinary art: skillful fermentation and roasting are essential to create classic chocolate aroma, snap, and sheen. We are not competing against great chocolate - we simply approach the same noble raw material with another technology because our mission is different: preserving living polyphenols and pairing them with Amazonian spices for maximum absorption.',
       },
       rows: [
         {
           metric: 'Bean color',
-          conventional: 'Brown — a natural transformation built by fermentation and roasting.',
-          oro: 'Vibrant purple — native living anthocyanins preserved intact.',
+          conventional: 'Brown - a natural transformation built by fermentation and roasting.',
+          oro: 'Vibrant purple - native living anthocyanins preserved intact.',
         },
         {
           metric: 'Process tech',
@@ -1078,7 +1078,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
           tag: 'RAW MATERIAL',
           title: 'Relic Nacional Genetics',
           description:
-            'Heirloom trees preserved inside cacao’s 5,300-year genetic birthplace—never diluted with modern bulk commodity clones.',
+            'Heirloom trees preserved inside cacao’s 5,300-year genetic birthplace - never diluted with modern bulk commodity clones.',
         },
         {
           num: '02',
@@ -1099,7 +1099,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
           tag: 'SPICE SYNERGY',
           title: 'Activating Amazonian Botanicals',
           description:
-            'Milled with rare jungle spices—ishpingo, native vanilla, hibiscus, black pepper, ají, guayusa, maca, and copaiba—to shield actives in digestion, maximize uptake, and round out tasting depth.',
+            'Milled with rare jungle spices - ishpingo, native vanilla, hibiscus, black pepper, ají, guayusa, maca, and copaiba - to shield actives in digestion, maximize uptake, and round out tasting depth.',
         },
       ],
       worldsEyebrow: 'ONE LIVING BLOCK, THREE REALMS',
@@ -1258,7 +1258,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         count > 0
           ? `${count} ${count === 1 ? 'artisan block is' : 'artisan blocks are'} available today with verified exact weight. Build your order in 1 tap and send directly to WhatsApp with zero accounts or forms.`
           : 'Message us on WhatsApp to reserve a block from our upcoming harvest.',
-      closingBtn: 'Buy now — View blocks →',
+      closingBtn: 'Buy now - View blocks →',
       closingWaBtn: 'Ask on WhatsApp',
     },
     showcase: {
@@ -1275,7 +1275,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       step1Eyebrow: 'STEP 1 · PICK YOUR HARVEST',
       step1Title: 'Which harvest would you like to try?',
       step1Hint:
-        'Each micro-lot reflects its mountain altitude, Amazonian botanical blend, and finite edition size — choose a piece for functional nutrition, gourmet tasting, or ceremony.',
+        'Each micro-lot reflects its mountain altitude, Amazonian botanical blend, and finite edition size - choose a piece for functional nutrition, gourmet tasting, or ceremony.',
       tierScaleLabel: 'Rarity category guide:',
       allCategoriesLabel: 'All',
       categoryFilterAria: 'Filter by rarity category',
@@ -1344,7 +1344,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       eyebrow: 'ZAMORA-CHINCHIPE (700–1,400 M) • INTACT FOREST',
       title: 'Zamora Chakras: Living-Biosphere Cacao',
       subtitle:
-        'Grown beneath native Amazonian canopy in mountain forest gardens, never in chemical monocultures—so purity comes from a living ecosystem and lab testing rather than bought paper seals.',
+        'Grown beneath native Amazonian canopy in mountain forest gardens, never in chemical monocultures - so purity comes from a living ecosystem and lab testing rather than bought paper seals.',
       pillars: [
         {
           num: '01',
@@ -1362,7 +1362,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
           num: '03',
           tag: 'DIRECT TRADE · VACUUM SEALED AT ORIGIN',
           title: 'Protecting standing forest & sealing aroma in Zamora',
-          body: 'We pay farming families +200–250% above market benchmarks so conserving living chakras beats clearing forest—and hermetically vacuum-seal each block in Zamora to lock in fresh essential oils and bioactives.',
+          body: 'We pay farming families +200–250% above market benchmarks so conserving living chakras beats clearing forest - and hermetically vacuum-seal each block in Zamora to lock in fresh essential oils and bioactives.',
         },
       ],
       zamoraTitle: 'Zamora Origin & Proyecto TZNK',
@@ -1397,7 +1397,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
     logistics: {
       shippingTitle: 'Servientrega Shipping (24–48 h)',
       shippingBody:
-        'Across all 24 provinces of Ecuador — calculated by city and paid separately.',
+        'Across all 24 provinces of Ecuador - calculated by city and paid separately.',
       paymentsTitle: 'Payments in Ecuador',
       paymentsSummary:
         'Deuna! (QR) • Bank Transfer (Pichincha / Guayaquil / Produbanco) • Cards via PayPhone.',
@@ -1411,12 +1411,12 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           id: 'taste',
           q: 'What does unfermented, unroasted living purple cacao taste like?',
-          a: 'It delivers a bright botanical profile of wild plum, berries, and Amazonian florals balanced by rare rainforest spices and organic mountain panela—without roasted cacao notes or fermentative tang. It offers a distinct sensory path from classic chocolate, crafted for functional daily cups, fine cuisine, and ceremonies.',
+          a: 'It delivers a bright botanical profile of wild plum, berries, and Amazonian florals balanced by rare rainforest spices and organic mountain panela - without roasted cacao notes or fermentative tang. It offers a distinct sensory path from classic chocolate, crafted for functional daily cups, fine cuisine, and ceremonies.',
         },
         {
           id: 'fine-chocolate',
           q: 'Does this mean fine craft chocolate is inferior, or are you competing with chocolate makers?',
-          a: 'Not at all. We deeply respect quality bean-to-bar chocolate makers—precise fermentation and roasting are indispensable arts for creating classic chocolate aroma, snap, and sheen. We simply apply a different technology to the same raw bean because our mission is different: keeping its living biochemistry intact and uniting it with Amazonian spices for peak absorption.',
+          a: 'Not at all. We deeply respect quality bean-to-bar chocolate makers - precise fermentation and roasting are indispensable arts for creating classic chocolate aroma, snap, and sheen. We simply apply a different technology to the same raw bean because our mission is different: keeping its living biochemistry intact and uniting it with Amazonian spices for peak absorption.',
         },
         {
           id: 'caffeine',
@@ -1446,7 +1446,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           id: 'value',
           q: 'Why is Zamora-Chinchipe living mountain cacao valued differently from commodity cacao?',
-          a: 'Exchange cacao comes from mass lowland tonnage. Our relic trees grow on 700–1,400 m forest slopes without mechanization: slow ripening, cool fungicide-free nights, and rich active flavanols. Direct Trade (+200–250% above market) keeps standing rainforest intact—and divided into 20 g cups, each serving compares to specialty coffee.',
+          a: 'Exchange cacao comes from mass lowland tonnage. Our relic trees grow on 700–1,400 m forest slopes without mechanization: slow ripening, cool fungicide-free nights, and rich active flavanols. Direct Trade (+200–250% above market) keeps standing rainforest intact - and divided into 20 g cups, each serving compares to specialty coffee.',
         },
         {
           id: 'waitlist',
@@ -1555,7 +1555,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
     footer: {
       address: 'Zamora, Zamora-Chinchipe, Ecuador',
       ecosystem:
-        'oropurpura.incatrailfoods.com • ORO PÚRPURA — A project by The Inca Trail Foods / Cacao Zamora',
+        'oropurpura.incatrailfoods.com • ORO PÚRPURA - A project by The Inca Trail Foods / Cacao Zamora',
       rights: '© 2026 ORO PÚRPURA • ORIGEN 5300',
     },
   },

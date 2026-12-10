@@ -6,11 +6,13 @@ import type { InventoryConfig, InventoryLot } from '../types/inventory';
 import { LOT_CATEGORIES, LOT_CATEGORY_ORDER } from './lotCategories';
 import { buildLotWhatsAppCaption } from './lotSummaryPng';
 import {
+  DEFAULT_WHATSAPP_TEMPLATES,
   formatBlockPrice,
   resolveLotPricePerGram,
   resolveLotPricePerKg,
 } from './whatsapp';
 
+const FORBIDDEN_EM_DASH_REGEX = /\u2014/;
 const FORBIDDEN_PUBLIC_KG_REGEX = /(?<!\bmg)\/kg|\$\s*\/kg|USD\s*\/kg|por kilo|per-kilo|100\/kg/i;
 const FORBIDDEN_HACKNEYED_TERMS_REGEX = /beyond\s+organic|wild-crafted/i;
 const FORBIDDEN_EARLY_JARGON_REGEX = /quechers|gc-ms|icp-ms|gae\/g|dp4|dp6|t\/c|cd\s*<\s*0\.3/i;
@@ -37,7 +39,7 @@ function collectAllPublicStrings(value: unknown, path = 'CONTENT'): Array<{ path
   return [];
 }
 
-describe('publicPresentation — non-commodity Grand Cru positioning & no public $/kg', () => {
+describe('publicPresentation - non-commodity Grand Cru positioning & no public $/kg', () => {
   it('keeps main buyer journey free of $/kg, hackneyed terms, drying temp leaks, fumigation, sugar-free claims, adversarial chocolate wording, and early jargon while validating #sinergia and /ciencia codex', () => {
     for (const lang of ['es', 'en'] as const) {
       const c = CONTENT[lang];
@@ -84,6 +86,11 @@ describe('publicPresentation — non-commodity Grand Cru positioning & no public
           /\u00AD/.test(entry.text),
           false,
           `Unexpected soft hyphen in ${entry.path}: "${entry.text}"`,
+        );
+        assert.equal(
+          FORBIDDEN_EM_DASH_REGEX.test(entry.text),
+          false,
+          `Unexpected em dash in ${entry.path}: "${entry.text}"`,
         );
         assert.equal(
           /\bshuar\b/i.test(entry.text),
@@ -170,6 +177,11 @@ describe('publicPresentation — non-commodity Grand Cru positioning & no public
           `Unexpected public kg pricing reference in ${entry.path}: "${entry.text}"`,
         );
         assert.equal(/\u00AD/.test(entry.text), false);
+        assert.equal(
+          FORBIDDEN_EM_DASH_REGEX.test(entry.text),
+          false,
+          `Unexpected em dash in ${entry.path}: "${entry.text}"`,
+        );
         assert.equal(/\bshuar\b/i.test(entry.text), false);
         assert.equal(FORBIDDEN_HACKNEYED_TERMS_REGEX.test(entry.text), false);
         assert.equal(
@@ -213,10 +225,23 @@ describe('publicPresentation — non-commodity Grand Cru positioning & no public
         assert.equal(FORBIDDEN_PUBLIC_KG_REGEX.test(cat.name[lang]), false);
         assert.equal(/\u00AD/.test(cat.explainer[lang]), false);
         assert.equal(/\u00AD/.test(cat.name[lang]), false);
+        assert.equal(FORBIDDEN_EM_DASH_REGEX.test(cat.explainer[lang]), false);
+        assert.equal(FORBIDDEN_EM_DASH_REGEX.test(cat.name[lang]), false);
         assert.equal(/\bshuar\b/i.test(cat.explainer[lang]), false);
         assert.equal(/\bshuar\b/i.test(cat.name[lang]), false);
         assert.equal(FORBIDDEN_HACKNEYED_TERMS_REGEX.test(cat.explainer[lang]), false);
       }
+    }
+
+    for (const entry of collectAllPublicStrings(
+      DEFAULT_WHATSAPP_TEMPLATES,
+      'DEFAULT_WHATSAPP_TEMPLATES',
+    )) {
+      assert.equal(
+        FORBIDDEN_EM_DASH_REGEX.test(entry.text),
+        false,
+        `Unexpected em dash in ${entry.path}: "${entry.text}"`,
+      );
     }
   });
 
@@ -233,8 +258,8 @@ describe('publicPresentation — non-commodity Grand Cru positioning & no public
       pricePerKgUsd: 200,
       category: 'reserva',
       title: {
-        es: 'Reserva Alta Montaña — Zamora',
-        en: 'High-Altitude Reserve — Zamora',
+        es: 'Reserva Alta Montaña - Zamora',
+        en: 'High-Altitude Reserve - Zamora',
       },
       origin: {
         es: 'Comunidad Shuar Zamora-Chinchipe',
@@ -258,6 +283,7 @@ describe('publicPresentation — non-commodity Grand Cru positioning & no public
 
     const captionEs = buildLotWhatsAppCaption(lot, config, 'es');
     assert.equal(/\/kg|\/g\b/i.test(captionEs), false);
+    assert.equal(FORBIDDEN_EM_DASH_REGEX.test(captionEs), false);
     assert.match(captionEs, /LOTE #07/);
     assert.match(captionEs, /1,362 m s\.n\.m\./);
     assert.match(captionEs, /Cosecha 2026/);
@@ -267,6 +293,7 @@ describe('publicPresentation — non-commodity Grand Cru positioning & no public
 
     const captionEn = buildLotWhatsAppCaption(lot, config, 'en');
     assert.equal(/\/kg|\/g\b/i.test(captionEn), false);
+    assert.equal(FORBIDDEN_EM_DASH_REGEX.test(captionEn), false);
     assert.match(captionEn, /LOTE #07/);
     assert.match(captionEn, /1,362 m s\.n\.m\./);
     assert.match(captionEn, /2026 Vintage/);

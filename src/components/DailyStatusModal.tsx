@@ -144,7 +144,7 @@ export function DailyStatusModal({
         return;
       }
       await navigator.share({
-        title: `ORO PÚRPURA — ${item.pillarLabel}`,
+        title: `ORO PÚRPURA - ${item.pillarLabel}`,
         files: [file],
       });
     } catch {
@@ -270,7 +270,7 @@ export function DailyStatusModal({
                       <div className="daily-status-stage">
                         <img
                           src={item.dataUrl}
-                          alt={`${item.pillarLabel} — ${item.title}`}
+                          alt={`${item.pillarLabel} - ${item.title}`}
                           className="daily-status-img"
                         />
                       </div>

@@ -1,5 +1,5 @@
 :root {
-  /* Surfaces (Andeo-Amazonian Biobrutalism — Anti-Dessert) */
+  /* Surfaces (Andeo-Amazonian Biobrutalism - Anti-Dessert) */
   --bg-porcelain: #F4F2F7;
   --bg-alabaster: #FAF9FC;
   --bg-obsidian: #121016;
@@ -1334,7 +1334,7 @@ h3 {
 }
 
 /* =========================================================
-   SECTION 3: How to Use — Knife Shaving Ritual
+   SECTION 3: How to Use - Knife Shaving Ritual
    ========================================================= */
 .doses-grid {
   display: grid;
@@ -1414,7 +1414,7 @@ h3 {
 }
 
 /* =========================================================
-   SECTION 4: Science — Comparison Table & DP1–DP7 Cascade
+   SECTION 4: Science - Comparison Table & DP1–DP7 Cascade
    ========================================================= */
 .comparison-table-wrap {
   border: 1px solid var(--border-strong);
@@ -2237,7 +2237,7 @@ h3 {
   }
 }
 
-/* Floating Buy Button (Home page only — Andeo-Amazonian Biobrutalism) */
+/* Floating Buy Button (Home page only - Andeo-Amazonian Biobrutalism) */
 .floating-buy-cta {
   position: fixed;
   right: 16px;
@@ -6136,7 +6136,7 @@ h3 {
 }
 
 /* =========================================================
-   Editorial Homepage Redesign (v3 — Photo-Led, High Readability)
+   Editorial Homepage Redesign (v3 - Photo-Led, High Readability)
    ========================================================= */
 .site-header {
   border-bottom: 1px solid rgba(18, 16, 22, 0.14);
@@ -6621,7 +6621,7 @@ h3 {
 }
 
 /* =========================================================
-   SCREEN 2: Visual Proof — Purple vs Brown (#diferencia)
+   SCREEN 2: Visual Proof - Purple vs Brown (#diferencia)
    ========================================================= */
 .diff-editorial-grid {
   display: grid;
@@ -7204,7 +7204,7 @@ h3 {
 }
 
 /* =========================================================
-   SCREEN 4: Benefits — Photo-Anchored Editorial Layout
+   SCREEN 4: Benefits - Photo-Anchored Editorial Layout
    ========================================================= */
 .benefits-editorial-grid {
   display: grid;
@@ -7265,7 +7265,7 @@ h3 {
 }
 
 /* =========================================================
-   SCREEN 5: 30-Second Ritual — Natural-Daylight Photography
+   SCREEN 5: 30-Second Ritual - Natural-Daylight Photography
    ========================================================= */
 .ritual-feature-grid {
   display: grid;

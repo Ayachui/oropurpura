@@ -134,7 +134,7 @@ export function AdminAnalyticsTab({
           <strong className="office-kpi-value mono">
             {summary.costedProjectedMarginPct !== null
               ? `${summary.costedProjectedMarginPct}%`
-              : '—'}
+              : '-'}
           </strong>
           <span className="mono office-kpi-sub">
             {summary.costedProjectedProfitUsd !== null
@@ -203,13 +203,13 @@ export function AdminAnalyticsTab({
               <span>
                 Ticket promedio:{' '}
                 <strong>
-                  {summary.avgSoldBlockUsd !== null ? formatUsd(summary.avgSoldBlockUsd) : '—'}
+                  {summary.avgSoldBlockUsd !== null ? formatUsd(summary.avgSoldBlockUsd) : '-'}
                 </strong>
               </span>
               <span>
                 Peso medio vendido:{' '}
                 <strong>
-                  {summary.avgSoldBlockGrams !== null ? `${summary.avgSoldBlockGrams} g` : '—'}
+                  {summary.avgSoldBlockGrams !== null ? `${summary.avgSoldBlockGrams} g` : '-'}
                 </strong>
               </span>
             </div>
@@ -378,7 +378,7 @@ export function AdminAnalyticsTab({
                     >
                       {item.projectedProfitUsd !== null
                         ? formatUsd(item.projectedProfitUsd)
-                        : '—'}
+                        : '-'}
                     </strong>
                     <span className="mono office-pnl-sub">
                       {item.projectedMarginPct !== null

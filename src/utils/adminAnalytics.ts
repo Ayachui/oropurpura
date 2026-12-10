@@ -282,7 +282,7 @@ export function computeBusinessSummary(
       id: 'best-margin',
       tone: 'emerald',
       title: `Mejor margen proyectado: ${bestMarginLot.lot.lotId} (${bestMarginLot.projectedMarginPct}%)`,
-      detail: `Tarifa $${bestMarginLot.pricePerKgUsd}/kg frente a un costo de ${bestMarginLot.costPerKgUsd !== null ? formatUsd(bestMarginLot.costPerKgUsd) : '—'}/kg (${bestMarginLot.costCovered ? 'costo ya cubierto con ventas' : `faltan ${formatUsd(bestMarginLot.breakEvenRemainingUsd ?? 0)} para cubrir costo`}).`,
+      detail: `Tarifa $${bestMarginLot.pricePerKgUsd}/kg frente a un costo de ${bestMarginLot.costPerKgUsd !== null ? formatUsd(bestMarginLot.costPerKgUsd) : '-'}/kg (${bestMarginLot.costCovered ? 'costo ya cubierto con ventas' : `faltan ${formatUsd(bestMarginLot.breakEvenRemainingUsd ?? 0)} para cubrir costo`}).`,
     });
   }
 

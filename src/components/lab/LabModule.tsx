@@ -53,7 +53,7 @@ interface LabModuleProps {
 function createInitialDraft(settings: LabSettings): LabDraftInput {
   const nibsMassG = 2100;
   return {
-    name: 'Новый лот — Терруар + Ваниль',
+    name: 'Новый лот - Терруар + Ваниль',
     status: 'draft',
     linkedLotId: null,
     almacenBatchId: null,
@@ -218,7 +218,7 @@ export function LabModule({
     const nextItems = buildTemplateItemsFromNibs(templateId, baseNibs, settings);
     const defaultTitle =
       templateId === 'blank_100'
-        ? 'Церемониальный 100% — Чистая крупка'
+        ? 'Церемониальный 100% - Чистая крупка'
         : templateId === 'edicion_pura'
           ? 'Терруар + Ваниль (Edición Pura)'
           : 'Синергия INCA (Edición Alquimia)';

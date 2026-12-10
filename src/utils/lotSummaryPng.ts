@@ -461,7 +461,7 @@ export function buildLotWhatsAppCaption(
 
   if (lang === 'en') {
     const lines = [
-      `🟣 *ORO PÚRPURA — ${lot.lotId}*`,
+      `🟣 *ORO PÚRPURA - ${lot.lotId}*`,
       `*${titleText}*`,
       `${category.stars} ${category.name.en} · Limited edition (${editionTotal} ${editionTotal === 1 ? 'block' : 'blocks'})`,
       `📍 ${originText} · ${lot.altitude} · ${harvestText}`,
@@ -475,7 +475,7 @@ export function buildLotWhatsAppCaption(
       for (const b of availableBlocks) {
         const cups = Math.max(1, Math.round(b.weight_g / 20));
         lines.push(
-          `• *${b.blockId}* — ${b.weight_g} g (~${cups} cups) → *${formatBlockPrice(b.weight_g, pricePerGram)}*`,
+          `• *${b.blockId}* - ${b.weight_g} g (~${cups} cups) → *${formatBlockPrice(b.weight_g, pricePerGram)}*`,
         );
       }
       lines.push('');
@@ -485,7 +485,7 @@ export function buildLotWhatsAppCaption(
   }
 
   const lines = [
-    `🟣 *ORO PÚRPURA — ${lot.lotId}*`,
+    `🟣 *ORO PÚRPURA - ${lot.lotId}*`,
     `*${titleText}*`,
     `${category.stars} ${category.name.es} · Edición limitada (${editionTotal} ${editionTotal === 1 ? 'bloque' : 'bloques'})`,
     `📍 ${originText} · ${lot.altitude} · ${harvestText}`,
@@ -499,7 +499,7 @@ export function buildLotWhatsAppCaption(
     for (const b of availableBlocks) {
       const cups = Math.max(1, Math.round(b.weight_g / 20));
       lines.push(
-        `• *${b.blockId}* — ${b.weight_g} g (~${cups} tazas) → *${formatBlockPrice(b.weight_g, pricePerGram)}*`,
+        `• *${b.blockId}* - ${b.weight_g} g (~${cups} tazas) → *${formatBlockPrice(b.weight_g, pricePerGram)}*`,
       );
     }
     lines.push('');
@@ -947,7 +947,7 @@ export async function renderLotWhatsAppCanvas(
     chipX += cw + 8;
   }
 
-  // Tasting notes (Generous 26px IBM Plex Sans — effortless on phones!)
+  // Tasting notes (Generous 26px IBM Plex Sans - effortless on phones!)
   const tastingTop = highlights.length > 0 ? chipY + chipH + 34 : PANEL_Y + 80;
   ctx.fillStyle = '#121016';
   ctx.font = `500 25.5px ${FONT_BODY}`;
@@ -1155,7 +1155,7 @@ export async function renderLotWhatsAppCanvas(
       ctx.textAlign = 'left';
     });
   } else {
-    // TWO-COLUMN GRID (6+ blocks — large, crisp mobile texts!)
+    // TWO-COLUMN GRID (6+ blocks - large, crisp mobile texts!)
     const colGap = 18;
     const cardW = (INNER_W - colGap) / 2; // 493
 

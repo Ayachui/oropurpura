@@ -148,7 +148,7 @@ export function LabProductionMode({
     });
   };
 
-  // Build Tech Protocol 2.1 steps (Step B — strictly NO Silk tempering, NO 250g molds!)
+  // Build Tech Protocol 2.1 steps (Step B - strictly NO Silk tempering, NO 250g molds!)
   const protocolSteps = useMemo<ProtocolStep[]>(() => {
     const list: ProtocolStep[] = [
       {
@@ -360,7 +360,7 @@ export function LabProductionMode({
           <div className="lab-stack">
             {/* Group 1: Grind */}
             <section className="lab-card">
-              <div className="lab-card-eyebrow mono">ГРУППА 1 — В ДРОБЛЕНИЕ И ПОМОЛ (T ≤ 45 °C)</div>
+              <div className="lab-card-eyebrow mono">ГРУППА 1 - В ДРОБЛЕНИЕ И ПОМОЛ (T ≤ 45 °C)</div>
 
               <button
                 type="button"
@@ -405,7 +405,7 @@ export function LabProductionMode({
             {group2Aroma.length > 0 && (
               <section className="lab-card">
                 <div className="lab-card-eyebrow mono">
-                  ГРУППА 2 — В СУХУЮ АРОМАТИЗАЦИЮ (43–45 °C)
+                  ГРУППА 2 - В СУХУЮ АРОМАТИЗАЦИЮ (43–45 °C)
                 </div>
                 <p className="lab-hint" style={{ marginTop: 0 }}>
                   Сухие специи заранее смолоты на ножевой мельнице до &lt; 80 µm.
@@ -443,7 +443,7 @@ export function LabProductionMode({
             {group3Thermo.length > 0 && (
               <section className="lab-card lab-thermo-card">
                 <div className="lab-card-eyebrow mono">
-                  ГРУППА 3 — ТЕРМОЛАБИЛЬНЫЙ ВВОД (СТРОГО 36.0–37.0 °C)
+                  ГРУППА 3 - ТЕРМОЛАБИЛЬНЫЙ ВВОД (СТРОГО 36.0–37.0 °C)
                 </div>
                 <p className="lab-hint" style={{ marginTop: 0 }}>
                   Ослабьте пружины и остудите массу до 36–37 °C перед закладкой! Точность весов 0.01 г.
@@ -597,7 +597,7 @@ export function LabProductionMode({
                 >
                   {evaluation.hasPrivateLabOnly
                     ? '⛔ Передача в Секцию 01 заблокирована'
-                    : '🏭 Передать в Секцию 01 — Создать лот и внести веса блоков →'}
+                    : '🏭 Передать в Секцию 01 - Создать лот и внести веса блоков →'}
                 </button>
               </div>
             </section>

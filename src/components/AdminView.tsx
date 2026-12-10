@@ -115,7 +115,7 @@ export function AdminView({
   const [lotCostNoteDrafts, setLotCostNoteDrafts] = useState<Record<string, string>>({});
   const [lotCostSavedId, setLotCostSavedId] = useState<string>('');
 
-  // Production tab state (Section 01 — Create Lot)
+  // Production tab state (Section 01 - Create Lot)
   const [incaLots, setIncaLots] = useState<IncaTrailLotLink[]>([]);
   const [lotsSource, setLotsSource] = useState<'loading' | 'api' | 'empty' | 'error'>('loading');
   const [lotsError, setLotsError] = useState<string>('');
@@ -1299,7 +1299,7 @@ export function AdminView({
                           <div>
                             <span>COSTO/KG</span>
                             <strong>
-                              {econ.costPerKgUsd !== null ? formatUsd(econ.costPerKgUsd) : '—'}
+                              {econ.costPerKgUsd !== null ? formatUsd(econ.costPerKgUsd) : '-'}
                             </strong>
                           </div>
                           <div>
@@ -1315,7 +1315,7 @@ export function AdminView({
                             >
                               {econ.projectedMarginPct !== null
                                 ? `${econ.projectedMarginPct}% (${formatUsd(econ.projectedProfitUsd ?? 0)})`
-                                : '—'}
+                                : '-'}
                             </strong>
                           </div>
                         </div>
@@ -1643,7 +1643,7 @@ export function AdminView({
                           : '';
                       return (
                         <option key={lot.sourceBatchId} value={lot.sourceBatchId}>
-                          {lot.sourceBatchId} • NFT #{lot.nftTokenId} — {lot.title}
+                          {lot.sourceBatchId} • NFT #{lot.nftTokenId} - {lot.title}
                           {lot.community ? ` (${lot.community})` : ''}
                           {stockTag}
                         </option>
@@ -1790,7 +1790,7 @@ export function AdminView({
                   id="lot-custom-title"
                   type="text"
                   className="admin-input"
-                  placeholder={selectedIncaLot?.title || 'Ej. Cosecha Napurak — Sinergia INCA'}
+                  placeholder={selectedIncaLot?.title || 'Ej. Cosecha Napurak - Sinergia INCA'}
                   value={customTitle}
                   onChange={(e) => setCustomTitle(e.target.value)}
                 />
@@ -1812,7 +1812,7 @@ export function AdminView({
 
               <div className="admin-field admin-field-full">
                 <label htmlFor="recipe-input" className="mono admin-label">
-                  4. Receta / Fórmula ES (etiqueta limpia — se usa también para la imagen IA)
+                  4. Receta / Fórmula ES (etiqueta limpia - se usa también para la imagen IA)
                 </label>
                 <textarea
                   id="recipe-input"
@@ -1833,7 +1833,7 @@ export function AdminView({
                 <>
                   <div className="admin-field admin-field-full">
                     <label htmlFor="recipe-input-en" className="mono admin-label">
-                      4b. Formula / Ingredients (EN — Clean Label)
+                      4b. Formula / Ingredients (EN - Clean Label)
                     </label>
                     <textarea
                       id="recipe-input-en"
@@ -2260,7 +2260,7 @@ export function AdminView({
 
                 <div className="admin-field">
                   <label htmlFor="cfg-price-g" className="mono admin-label">
-                    Tarifa base por defecto ($ USD por gramo — ej: 0.10 = $100/kg)
+                    Tarifa base por defecto ($ USD por gramo - ej: 0.10 = $100/kg)
                   </label>
                   <input
                     id="cfg-price-g"
@@ -2318,7 +2318,7 @@ export function AdminView({
 
                 <div className="admin-field admin-field-full">
                   <label htmlFor="cfg-tpl-block-es" className="mono admin-label">
-                    Mensaje WhatsApp al reservar bloque (ES) — Variables: {'{blockId}'},{' '}
+                    Mensaje WhatsApp al reservar bloque (ES) - Variables: {'{blockId}'},{' '}
                     {'{weight_g}'}, {'{price}'}, {'{lotId}'}, {'{lotTitle}'}
                   </label>
                   <textarea
@@ -2345,7 +2345,7 @@ export function AdminView({
 
                 <div className="admin-field">
                   <label htmlFor="cfg-tpl-b2b-es" className="mono admin-label">
-                    Mensaje WhatsApp B2B (ES) — {'{b2bDiscount}'}, {'{b2bMin}'}
+                    Mensaje WhatsApp B2B (ES) - {'{b2bDiscount}'}, {'{b2bMin}'}
                   </label>
                   <textarea
                     id="cfg-tpl-b2b-es"

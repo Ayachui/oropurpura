@@ -107,7 +107,7 @@ export function LabRawMaterialTab({
     evaluation.millLoadStatus === 'overload'
       ? `Переполнение чаши (${Math.round(evaluation.totalMassG)} г > ${settings.mill_capacity_g} г)`
       : evaluation.millLoadStatus === 'underload'
-        ? `Малая загрузка (< 500 г) — жерновам сложнее захватить массу`
+        ? `Малая загрузка (< 500 г) - жерновам сложнее захватить массу`
         : `Загрузка мельницы: ${Math.round(evaluation.totalMassG)} / ${settings.mill_capacity_g} г (${evaluation.millLoadPct}%)`;
 
   const handleSelectRarity = (tier: LotCategoryId) => {
@@ -143,7 +143,7 @@ export function LabRawMaterialTab({
             className="lab-input"
             value={draft.name}
             onChange={(e) => onUpdateDraft({ name: e.target.value })}
-            placeholder="Например: Napurak Осень — мягкая пряность"
+            placeholder="Например: Napurak Осень - мягкая пряность"
           />
         </div>
 
@@ -459,7 +459,7 @@ export function LabRawMaterialTab({
       <section className="lab-card">
         <div className="lab-card-eyebrow mono">06 // СЕНСОРНЫЙ ПРОФИЛЬ ЭТОЙ ПАРТИИ КРУПКИ</div>
         <p className="lab-hint" style={{ marginTop: 0, marginBottom: '12px' }}>
-          Оцените пробу крупки от 1 до 5 — калькулятор автоматически скорректирует окна соли,
+          Оцените пробу крупки от 1 до 5 - калькулятор автоматически скорректирует окна соли,
           гибискуса, ванили, гуаюсы и моринги на вкладке «Рецепт».
         </p>
 

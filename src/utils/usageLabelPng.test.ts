@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { formatUsageWhatsAppDisplay, getUsageLabelCopy } from './usageLabelPng';
 
-describe('usageLabelPng — 10x10 customer usage instruction copy & formatting', () => {
+describe('usageLabelPng - 10x10 customer usage instruction copy & formatting', () => {
   it('migrates legacy WhatsApp phone numbers and builds complete Spanish 10x10 copy', () => {
     const copy = getUsageLabelCopy('es', '593982873007');
 

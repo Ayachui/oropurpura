@@ -338,15 +338,15 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = lang;
     if (page === 'storefront') {
-      document.title = `${t.showcase.title} — ORO PÚRPURA`;
+      document.title = `${t.showcase.title} - ORO PÚRPURA`;
     } else if (page === 'science') {
       document.title = SCIENCE_CODEX_CONTENT[lang].meta.title;
     } else if (page === 'admin') {
-      document.title = 'Admin Producción — ORO PÚRPURA';
+      document.title = 'Admin Producción - ORO PÚRPURA';
     } else if (page === 'guide') {
-      document.title = 'Instrucción de Uso 10×10 cm — ORO PÚRPURA';
+      document.title = 'Instrucción de Uso 10×10 cm - ORO PÚRPURA';
     } else if (page === 'trace') {
-      document.title = 'Trazabilidad — ORO PÚRPURA';
+      document.title = 'Trazabilidad - ORO PÚRPURA';
     } else {
       document.title = t.meta.title;
     }
@@ -489,15 +489,15 @@ export function App() {
 
     const pageTitle =
       page === 'storefront'
-        ? `${t.showcase.title} — ORO PÚRPURA`
+        ? `${t.showcase.title} - ORO PÚRPURA`
         : page === 'science'
           ? SCIENCE_CODEX_CONTENT[lang].meta.title
           : page === 'admin'
-            ? 'Admin Producción — ORO PÚRPURA'
+            ? 'Admin Producción - ORO PÚRPURA'
             : page === 'guide'
-              ? 'Instrucción de Uso 10×10 cm — ORO PÚRPURA'
+              ? 'Instrucción de Uso 10×10 cm - ORO PÚRPURA'
               : page === 'trace'
-                ? 'Trazabilidad de Lotes — ORO PÚRPURA'
+                ? 'Trazabilidad de Lotes - ORO PÚRPURA'
                 : t.meta.title;
 
     const pageDescription =
@@ -909,7 +909,7 @@ export function App() {
         {mobileMenuOpen && (
           <div className="mobile-drawer">
             <a href="/bloques" className="mobile-shop-link" onClick={(e) => openStorefront(e)}>
-              {t.nav.buyCta} — {t.nav.blocks} ({totalAvailableBlocks}) →
+              {t.nav.buyCta} - {t.nav.blocks} ({totalAvailableBlocks}) →
             </a>
             {isBuyerPage && hasCartOrder && (
               <button
@@ -1066,7 +1066,7 @@ export function App() {
           />
         ) : (
           <>
-            {/* SCREEN 1: Luminous Editorial Hero — Unobstructed Hero Photography */}
+            {/* SCREEN 1: Luminous Editorial Hero - Unobstructed Hero Photography */}
             <section className="hero-stage">
               <div className="container hero-stage-grid">
                 <figure className="hero-stage-media">
@@ -1141,7 +1141,7 @@ export function App() {
               </div>
             </section>
 
-            {/* SCREEN 2: Visual Proof — Purple Living Bean vs Roasted Brown Bean */}
+            {/* SCREEN 2: Visual Proof - Purple Living Bean vs Roasted Brown Bean */}
             <section id="diferencia" className="section section-alabaster">
               <div className="container">
                 <div className="section-header">
@@ -1235,7 +1235,7 @@ export function App() {
               </div>
             </section>
 
-            {/* SCREEN 2B: Formula Architecture — Raw Material, Terroir, Tech & Spice Synergy */}
+            {/* SCREEN 2B: Formula Architecture - Raw Material, Terroir, Tech & Spice Synergy */}
             <section id="sinergia" className="section section-porcelain">
               <div className="container">
                 <div className="section-header">
@@ -1356,7 +1356,7 @@ export function App() {
                               trackLotSelect(lot.lotId, lot.title[lang], entryPriceUsd);
                               openStorefront(e, lot.lotId);
                             }}
-                            aria-label={`${lot.title[lang]} — ${t.homeLots.chooseLotBtn}`}
+                            aria-label={`${lot.title[lang]} - ${t.homeLots.chooseLotBtn}`}
                           >
                             <img
                               key={`${lot.lotId}-${imageUrl}`}
@@ -1543,7 +1543,7 @@ export function App() {
               </section>
             )}
 
-            {/* SCREEN 4: Medicinal Properties — Photo-Anchored Editorial Layout */}
+            {/* SCREEN 4: Medicinal Properties - Photo-Anchored Editorial Layout */}
             <section id="beneficios" className="section section-porcelain">
               <div className="container">
                 <div className="benefits-editorial-grid">
@@ -1606,7 +1606,7 @@ export function App() {
               </div>
             </section>
 
-            {/* SCREEN 5: 30-Second Ritual — Natural-Daylight Photography + Clear Doses */}
+            {/* SCREEN 5: 30-Second Ritual - Natural-Daylight Photography + Clear Doses */}
             <section id="como-usar" className="section section-alabaster">
               <div className="container">
                 <div className="ritual-feature-grid">
@@ -2023,7 +2023,7 @@ export function App() {
           onClick={(e) => openStorefront(e)}
           aria-hidden={!showFloatingCta}
           tabIndex={showFloatingCta ? 0 : -1}
-          aria-label={`${t.common.floatingBuyLabel} — ${t.common.floatingBlocksCount(totalAvailableBlocks)}`}
+          aria-label={`${t.common.floatingBuyLabel} - ${t.common.floatingBlocksCount(totalAvailableBlocks)}`}
         >
           <span className="floating-buy-dot" aria-hidden="true" />
           <span className="floating-buy-text">{t.common.floatingBuyLabel}</span>

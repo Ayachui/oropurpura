@@ -27,8 +27,8 @@ const SAMPLE_INVENTORY: InventoryData = {
       pricePerKgUsd: 100,
       category: 'clasico',
       title: {
-        es: 'Cosecha Napurak — Sinergia Ancestral INCA',
-        en: 'Napurak Harvest — INCA Ancestral Synergy',
+        es: 'Cosecha Napurak - Sinergia Ancestral INCA',
+        en: 'Napurak Harvest - INCA Ancestral Synergy',
       },
       origin: { es: 'Zamora-Chinchipe', en: 'Zamora-Chinchipe' },
       altitude: '1,150 m s.n.m.',
@@ -48,8 +48,8 @@ const SAMPLE_INVENTORY: InventoryData = {
       pricePerKgUsd: 130,
       category: 'seleccion',
       title: {
-        es: 'Cosecha Los Bayanes — Terruño Puro & Vainilla',
-        en: 'Los Bayanes Harvest — Pure Terroir & Vanilla',
+        es: 'Cosecha Los Bayanes - Terruño Puro & Vainilla',
+        en: 'Los Bayanes Harvest - Pure Terroir & Vanilla',
       },
       origin: { es: 'Zamora-Chinchipe', en: 'Zamora-Chinchipe' },
       altitude: '1,280 m s.n.m.',

@@ -10,8 +10,8 @@ export const LEGACY_RELEASED_LOTS: InventoryLot[] = [
     lotId: 'OP-2026-001',
     active: false,
     title: {
-      es: 'Edición Inaugural — Cacao Púrpura Vivo (Lote OP-2026-001)',
-      en: 'Inaugural Release — Living Purple Cacao (Batch OP-2026-001)',
+      es: 'Edición Inaugural - Cacao Púrpura Vivo (Lote OP-2026-001)',
+      en: 'Inaugural Release - Living Purple Cacao (Batch OP-2026-001)',
     },
     origin: {
       es: 'Finca La Libertad, Zamora-Chinchipe, Ecuador',
@@ -37,7 +37,7 @@ export const LEGACY_RELEASED_LOTS: InventoryLot[] = [
     incaTrailLot: {
       id: 'OP-2026-001',
       sourceBatchId: 'PURP-02_10_2026-2',
-      title: 'Cacao Púrpura Vivo — Lote PURP-02_10_2026-2',
+      title: 'Cacao Púrpura Vivo - Lote PURP-02_10_2026-2',
       farmerName: 'Lauro Ankuach',
       community: 'Finca La Libertad, Zamora-Chinchipe',
       region: 'Zamora-Chinchipe, Ecuador',

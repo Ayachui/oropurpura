@@ -116,7 +116,7 @@ export function LotWhatsAppCardModal({
     try {
       const item = new ClipboardItem({ 'image/png': imageResult.blob });
       await navigator.clipboard.write([item]);
-      showTempNotice('✓ Imagen copiada — pega con Ctrl+V / Cmd+V en WhatsApp Web.');
+      showTempNotice('✓ Imagen copiada - pega con Ctrl+V / Cmd+V en WhatsApp Web.');
     } catch {
       showTempNotice('No se pudo copiar la imagen al portapapeles; usa Descargar PNG.');
     }
@@ -128,7 +128,7 @@ export function LotWhatsAppCardModal({
       const file = new File([imageResult.blob], imageResult.filename, { type: 'image/png' });
       const caption = buildLotWhatsAppCaption(lot, config, lang);
       await navigator.share({
-        title: `ORO PÚRPURA — ${lot.lotId}`,
+        title: `ORO PÚRPURA - ${lot.lotId}`,
         text: caption,
         files: [file],
       });
@@ -164,7 +164,7 @@ export function LotWhatsAppCardModal({
           <div>
             <span className="mono admin-step-tag">TARJETA VERTICAL PARA WHATSAPP</span>
             <h3 className="wa-modal-title">
-              {lot.lotId} — {lot.title[lang] || lot.title.es}
+              {lot.lotId} - {lot.title[lang] || lot.title.es}
             </h3>
           </div>
           <div className="wa-modal-header-right">

@@ -14,9 +14,9 @@ export function resolveActiveWhatsAppPhone(phone?: string): string {
 
 export const DEFAULT_WHATSAPP_TEMPLATES: WhatsAppTemplates = {
   blockEs:
-    '¡Hola ORO PÚRPURA! Quiero reservar el Bloque {blockId} ({weight_g} g — {price}) del {lotId} ({lotTitle}). Mi ciudad para calcular el envío Servientrega es: ',
+    '¡Hola ORO PÚRPURA! Quiero reservar el Bloque {blockId} ({weight_g} g - {price}) del {lotId} ({lotTitle}). Mi ciudad para calcular el envío Servientrega es: ',
   blockEn:
-    'Hello ORO PÚRPURA! I would like to reserve Block {blockId} ({weight_g} g — {price}) from {lotId} ({lotTitle}). My city for Servientrega shipping calculation is: ',
+    'Hello ORO PÚRPURA! I would like to reserve Block {blockId} ({weight_g} g - {price}) from {lotId} ({lotTitle}). My city for Servientrega shipping calculation is: ',
   b2bEs:
     '¡Hola Eugenio / ORO PÚRPURA! Me interesa el programa B2B ({b2bDiscount}% de descuento desde {b2bMin} kg/mes) para mi cafetería, tienda o centro de retiro en: ',
   b2bEn:

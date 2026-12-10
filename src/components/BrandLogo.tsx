@@ -21,7 +21,7 @@ export function BrandLogo({
       <a
         href="#top"
         className="brand-main"
-        aria-label="ORO PÚRPURA — Cacao Funcional · Origen 5300 · Zamora"
+        aria-label="ORO PÚRPURA - Cacao Funcional · Origen 5300 · Zamora"
         onClick={(e) => {
           if (onNavigateHome) {
             e.preventDefault();
