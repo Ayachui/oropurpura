@@ -1154,11 +1154,11 @@ export function App() {
                   <figure className="editorial-figure diff-media-sticky">
                     <div className="editorial-photo-wrap">
                       <img
-                        src="/images/helio-v2/dos-tecnologias-fracture.jpg"
+                        src="/images/helio-v2/glassy-fracture.jpg"
                         alt={t.difference.photoAlt}
                         className="editorial-photo"
-                        width={1080}
-                        height={810}
+                        width={1200}
+                        height={896}
                         loading="lazy"
                         decoding="async"
                       />
