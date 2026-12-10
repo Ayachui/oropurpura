@@ -1693,11 +1693,11 @@ export function App() {
                   <figure className="editorial-figure">
                     <div className="editorial-photo-wrap editorial-photo-diptych-wide">
                       <img
-                        src="/images/helio-v2/zamora-origin.jpg"
+                        src="/images/helio-v2/zamora-pollinator-wide.jpg"
                         alt={t.origin.terroirCaption}
                         className="editorial-photo"
-                        width={1376}
-                        height={768}
+                        width={1080}
+                        height={720}
                         loading="lazy"
                         decoding="async"
                       />
