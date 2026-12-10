@@ -55,14 +55,14 @@ const SAMPLE_LOTS: InventoryLot[] = [
   },
 ];
 
-describe('dailyStatusPng - slides, 6 styles, 20 curated assets, playbooks & live captions', () => {
+describe('dailyStatusPng - slides, 6 styles, 16 curated assets, playbooks & live captions', () => {
   it('provides 8 bilingual slides per pillar (24 total), 6 design styles, 7 playbooks, and 6 social presets with unique IDs', () => {
     assert.equal(PRODUCT_SLIDES.length, 8);
     assert.equal(BENEFIT_SLIDES.length, 8);
     assert.equal(ORIGIN_SLIDES.length, 8);
     assert.equal(STATUS_DESIGN_STYLES.length, 6);
     assert.equal(DAILY_CAMPAIGN_PLAYBOOKS.length, 7);
-    assert.equal(CURATED_STATUS_IMAGES.length, 20);
+    assert.equal(CURATED_STATUS_IMAGES.length, 16);
     assert.equal(SOCIAL_SCENE_PRESETS.length, 6);
 
     const allSlideIds = [...PRODUCT_SLIDES, ...BENEFIT_SLIDES, ...ORIGIN_SLIDES].map((s) => s.id);
@@ -85,9 +85,19 @@ describe('dailyStatusPng - slides, 6 styles, 20 curated assets, playbooks & live
     }
   });
 
-  it('references only existing images on disk under public/ and includes 8 native 9:16 assets without old shavings', () => {
+  it('references only existing images on disk under public/ and includes 8 native 9:16 assets without banned macro bean or bee imagery', () => {
     const verticalCount = CURATED_STATUS_IMAGES.filter((img) => img.aspect === '9:16').length;
     assert.equal(verticalCount, 8);
+
+    const bannedSubstrings = [
+      'knife-shavings',
+      'wa-two-technologies',
+      'wa-melipona',
+      'glassy-fracture',
+      'bg-diferencia',
+      'bg-beneficios',
+      'ruby-lavender-elixir',
+    ];
 
     const allRefs = new Set<string>([
       ...CURATED_STATUS_IMAGES.map((i) => i.src),
@@ -97,14 +107,22 @@ describe('dailyStatusPng - slides, 6 styles, 20 curated assets, playbooks & live
     ]);
 
     for (const relPath of allRefs) {
-      assert.equal(
-        relPath.includes('knife-shavings'),
-        false,
-        `Outdated shavings image should not appear: ${relPath}`,
-      );
+      for (const banned of bannedSubstrings) {
+        assert.equal(
+          relPath.includes(banned),
+          false,
+          `Removed image (${banned}) should not appear: ${relPath}`,
+        );
+      }
       const absPath = resolve(PUBLIC_DIR, relPath.replace(/^\//, ''));
       assert.equal(existsSync(absPath), true, `Missing asset on disk: ${absPath}`);
     }
+
+    const pollinatorSlide = ORIGIN_SLIDES[1];
+    assert.equal(pollinatorSlide.id, 'origin-pollinators');
+    assert.equal(pollinatorSlide.image, '/images/helio-v2/wa-forcipomyia-pollinator-9x16.jpg');
+    assert.match(pollinatorSlide.es.body + pollinatorSlide.es.statusCaption, /Forcipomyia/i);
+    assert.match(pollinatorSlide.en.body + pollinatorSlide.en.statusCaption, /Forcipomyia/i);
   });
 
   it('rotates daily selection cleanly and guarantees 3 distinct styles per default pack', () => {

@@ -299,7 +299,7 @@ export function DailyStatusModal({
         <div className="wa-modal-header">
           <div>
             <span className="mono admin-step-tag">
-              ESTUDIO DIARIO DE WHATSAPP · 6 DISEÑOS · 24 TEMAS · 20 FOTOS (9:16)
+              ESTUDIO DIARIO DE WHATSAPP · 6 DISEÑOS · 24 TEMAS · 16 FOTOS (8 EN 9:16)
             </span>
             <h3 className="wa-modal-title">
               Pack diario de 3 estados: Producto, Beneficios y Zamora-Chinchipe
@@ -492,7 +492,7 @@ export function DailyStatusModal({
                                   prev === item.pillar ? null : item.pillar,
                                 )
                               }
-                              title="Elegir entre 20 fotos o subir una foto propia"
+                              title="Elegir entre 16 fotos curadas o subir una foto propia"
                             >
                               🖼 Foto
                             </button>
@@ -542,11 +542,11 @@ export function DailyStatusModal({
                           </select>
                         </div>
 
-                        {/* Expandable 20-Photo + Lot Photos + File Upload Drawer */}
+                        {/* Expandable 16-Photo + Lot Photos + File Upload Drawer */}
                         {pickerOpen && (
                           <div className="daily-photo-picker">
                             <div className="daily-photo-picker-head">
-                              <span className="mono">SELECCIONA FOTO (20+ CURADAS)</span>
+                              <span className="mono">SELECCIONA FOTO (16+ CURADAS)</span>
                               <label className="daily-upload-btn mono">
                                 📁 Subir foto
                                 <input

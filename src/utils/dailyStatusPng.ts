@@ -181,13 +181,13 @@ export const CURATED_STATUS_IMAGES: CuratedStatusImage[] = [
     },
   },
   {
-    id: 'wa-two-technologies',
-    src: '/images/helio-v2/wa-two-technologies-9x16.jpg',
+    id: 'wa-purple-fracture',
+    src: '/images/helio-v2/wa-purple-fracture-9x16.jpg',
     aspect: '9:16',
     pillars: ['product', 'benefit'],
     label: {
-      es: 'Dos tecnologías: grano vivo púrpura vs. tostado (9:16)',
-      en: 'Two technologies: raw purple vs. roasted bean (9:16)',
+      es: 'Fractura violeta-ciruela + nibs púrpuras sin cáscara (9:16)',
+      en: 'Violet-plum fracture + husk-free purple nibs (9:16)',
     },
   },
   {
@@ -196,18 +196,18 @@ export const CURATED_STATUS_IMAGES: CuratedStatusImage[] = [
     aspect: '9:16',
     pillars: ['origin'],
     label: {
-      es: 'Bosque nublado y mazorcas en Zamora (9:16)',
-      en: 'Zamora cloud forest & pods by river (9:16)',
+      es: 'Cacao Nacional (verde/amarillo) en Zamora (9:16)',
+      en: 'Cacao Nacional (green/golden pods) in Zamora (9:16)',
     },
   },
   {
-    id: 'wa-melipona-biosphere',
-    src: '/images/helio-v2/wa-melipona-biosphere-9x16.jpg',
+    id: 'wa-forcipomyia-pollinator',
+    src: '/images/helio-v2/wa-forcipomyia-pollinator-9x16.jpg',
     aspect: '9:16',
     pillars: ['origin', 'benefit'],
     label: {
-      es: 'Abeja melipona + flor y mazorca púrpura (9:16)',
-      en: 'Stingless Melipona bee + blossom & pod (9:16)',
+      es: 'Mosquita Forcipomyia en flor de Cacao Nacional (9:16)',
+      en: 'Native Forcipomyia midge on Cacao Nacional blossom (9:16)',
     },
   },
   {
@@ -241,16 +241,6 @@ export const CURATED_STATUS_IMAGES: CuratedStatusImage[] = [
     },
   },
   {
-    id: 'glassy-fracture',
-    src: '/images/helio-v2/glassy-fracture.jpg',
-    aspect: '4:3',
-    pillars: ['product', 'benefit'],
-    label: {
-      es: 'Macro fractura púrpura + escarcha de manteca',
-      en: 'Purple fracture macro & butter frost',
-    },
-  },
-  {
     id: 'ritual-chunks-cup',
     src: '/images/helio-v2/ritual-chunks-cup.jpg',
     aspect: '4:3',
@@ -258,16 +248,6 @@ export const CURATED_STATUS_IMAGES: CuratedStatusImage[] = [
     label: {
       es: 'Manos cortando bloque + taza borosilicato',
       en: 'Hands cleaving block + borosilicate glass',
-    },
-  },
-  {
-    id: 'ruby-lavender-elixir',
-    src: '/images/helio-v2/ruby-lavender-elixir.jpg',
-    aspect: '4:3',
-    pillars: ['benefit', 'product'],
-    label: {
-      es: 'Vaso ciruela-lavanda + plato con trozos',
-      en: 'Plum-lavender glass + chunk tasting plate',
     },
   },
   {
@@ -311,26 +291,6 @@ export const CURATED_STATUS_IMAGES: CuratedStatusImage[] = [
     },
   },
   {
-    id: 'bg-diferencia',
-    src: '/images/helio-v2/bg-diferencia.jpg',
-    aspect: '16:9',
-    pillars: ['product'],
-    label: {
-      es: 'Comparativa macro grano vivo vs. grano tostado',
-      en: 'Macro comparison raw vs. roasted bean',
-    },
-  },
-  {
-    id: 'bg-beneficios',
-    src: '/images/helio-v2/bg-beneficios.jpg',
-    aspect: '16:9',
-    pillars: ['benefit'],
-    label: {
-      es: 'Bebida humeante + granos partidos púrpuras',
-      en: 'Steaming drink + split purple cacao beans',
-    },
-  },
-  {
     id: 'bg-b2b',
     src: '/images/helio-v2/bg-b2b.jpg',
     aspect: '16:9',
@@ -346,8 +306,8 @@ export const CURATED_STATUS_IMAGES: CuratedStatusImage[] = [
     aspect: '16:9',
     pillars: ['origin'],
     label: {
-      es: 'Árboles de cacao bajo niebla de Zamora',
-      en: 'Cacao trees under misty Zamora ridges',
+      es: 'Chakra Cacao Nacional (mazorcas verdes y amarillas)',
+      en: 'Zamora Cacao Nacional chakra (green & golden pods)',
     },
   },
 ];
@@ -382,8 +342,8 @@ export const PRODUCT_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'product-two-tech',
     pillar: 'product',
-    image: '/images/helio-v2/wa-two-technologies-9x16.jpg',
-    focalY: 0.24,
+    image: '/images/helio-v2/wa-purple-fracture-9x16.jpg',
+    focalY: 0.45,
     accentHex: '#3B0764',
     accentOnDark: '#FDE68A',
     es: {
@@ -597,8 +557,8 @@ export const BENEFIT_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'benefit-antioxidants',
     pillar: 'benefit',
-    image: '/images/helio-v2/glassy-fracture.jpg',
-    focalY: 0.5,
+    image: '/images/helio-v2/wa-purple-fracture-9x16.jpg',
+    focalY: 0.45,
     accentHex: '#3B0764',
     accentOnDark: '#FDE68A',
     es: {
@@ -657,8 +617,8 @@ export const BENEFIT_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'benefit-circulation',
     pillar: 'benefit',
-    image: '/images/helio-v2/ruby-lavender-elixir.jpg',
-    focalY: 0.5,
+    image: '/images/helio-v2/hero-oro-purpura-full.jpg',
+    focalY: 0.42,
     accentHex: '#065F46',
     accentOnDark: '#6EE7B7',
     es: {
@@ -777,7 +737,7 @@ export const BENEFIT_SLIDES: StatusSlideBlueprint[] = [
   {
     id: 'benefit-ceremonial',
     pillar: 'benefit',
-    image: '/images/helio-v2/bg-beneficios.jpg',
+    image: '/images/helio-v2/ritual-chunks-cup.jpg',
     focalY: 0.45,
     accentHex: '#9A6B16',
     accentOnDark: '#FDE68A',
@@ -836,31 +796,31 @@ export const ORIGIN_SLIDES: StatusSlideBlueprint[] = [
     },
   },
   {
-    id: 'origin-meliponas',
+    id: 'origin-pollinators',
     pillar: 'origin',
-    image: '/images/helio-v2/wa-melipona-biosphere-9x16.jpg',
-    focalY: 0.45,
+    image: '/images/helio-v2/wa-forcipomyia-pollinator-9x16.jpg',
+    focalY: 0.36,
     accentHex: '#065F46',
     accentOnDark: '#FDE68A',
     es: {
       eyebrow: 'PUREZA DE BOSQUE INTACTO',
-      geoTag: 'BIOINDICADOR VIVO · ABEJAS MELIPONAS',
-      headline: 'PUREZA VALIDADA\nPOR LA SELVA.',
-      body: 'Las abejas nativas sin aguijón solo habitan donde no hay agroquímicos. Su vuelo activo en la chakra supera cualquier sello en papel.',
-      footerStamp: '0% AGROQUÍMICOS · BIOSFERA VIVA',
-      ctaText: 'CACAO DE BIOSFERA VIVA · CERO PESTICIDAS',
+      geoTag: 'POLINIZADOR NATIVO · FORCIPOMYIA SPP.',
+      headline: 'POLINIZADO POR\nSELVA LIMPIA.',
+      body: 'Las diminutas mosquitas Forcipomyia (1.5–3 mm) que polinizan cada flor del Cacao Nacional solo habitan hojarasca húmeda 100% libre de químicos.',
+      footerStamp: '0% AGROQUÍMICOS · POLINIZACIÓN NATURAL',
+      ctaText: 'CACAO DE CHAKRA INTACTA · CERO PESTICIDAS',
       statusCaption:
-        '🐝 *ABEJAS MELIPONAS: EL SENSOR VIVO QUE NO SE PUEDE FALSIFICAR*\nNuestras abejas nativas sin aguijón solo sobreviven en chakras libres de químicos. Su presencia confirma la pureza real de cada lote.\n\nResponde *BLOQUES* para probarlo.',
+        '🌿 *FORCIPOMYIA: LA MOSQUITA QUE HACE POSIBLE EL CACAO NACIONAL*\nLas flores del cacao amazónico no las poliniza la abeja común, sino mosquitas silvestres de 1.5–3 mm que solo viven en hojarasca húmeda sin agroquímicos.\n\nResponde *BLOQUES* para reservar cosecha limpia.',
     },
     en: {
       eyebrow: 'INTACT FOREST PURITY',
-      geoTag: 'LIVING BIOINDICATOR · MELIPONA BEES',
-      headline: 'PURITY PROVEN\nBY THE FOREST.',
-      body: 'Native stingless bees only survive where agrochemicals never enter. Their active flight across our chakras outproves any paper seal.',
-      footerStamp: '0% AGROCHEMICALS · LIVING BIOSPHERE',
-      ctaText: 'LIVING-BIOSPHERE CACAO · ZERO PESTICIDES',
+      geoTag: 'NATIVE POLLINATOR · FORCIPOMYIA SPP.',
+      headline: 'POLLINATED BY\nCLEAN FOREST.',
+      body: 'Tiny 1.5–3 mm Forcipomyia midges that pollinate every Cacao Nacional flower only breed in moist, chemical-free rainforest leaf litter.',
+      footerStamp: '0% AGROCHEMICALS · NATURAL POLLINATION',
+      ctaText: 'INTACT CHAKRA CACAO · ZERO PESTICIDES',
       statusCaption:
-        '🐝 *STINGLESS MELIPONA BEES: NATURE\'S UNFORGEABLE SENSOR*\nMelipona bees vanish instantly around pesticides. Their thriving hives inside our Zamora chakras prove true purity.\n\nReply *BLOCKS* to reserve a harvest.',
+        '🌿 *FORCIPOMYIA MIDGES: NATURE\'S REAL CACAO POLLINATORS*\nAmazonian cacao flowers rely not on honeybees, but on tiny 1.5–3 mm forest midges that vanish around agrochemicals.\n\nReply *BLOCKS* to reserve a clean harvest.',
     },
   },
   {
@@ -1066,8 +1026,8 @@ export const DAILY_CAMPAIGN_PLAYBOOKS: DailyCampaignPlaybook[] = [
     id: 'two_technologies',
     label: { es: '⚖️ Dos Tecnologías', en: '⚖️ Two Technologies' },
     description: {
-      es: 'Educa con respeto por qué no es chocolate (180 °C vs. vacío suave), flavanoles activos y abejas meliponas.',
-      en: 'Respectfully explains why it is not chocolate (180 °C vs. gentle vacuum), active flavanols, and Melipona bees.',
+      es: 'Educa con respeto por qué no es chocolate (180 °C vs. vacío suave), flavanoles activos y polinizadoras Forcipomyia.',
+      en: 'Respectfully explains why it is not chocolate (180 °C vs. gentle vacuum), active flavanols, and native Forcipomyia cacao pollinators.',
     },
     selection: { productIndex: 1, benefitIndex: 1, originIndex: 1 },
     styles: {

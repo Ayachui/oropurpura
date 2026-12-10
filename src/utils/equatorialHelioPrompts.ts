@@ -10,7 +10,7 @@ const AUTHENTIC_DRINK =
   'a slender thin-walled clear borosilicate glass filled with a freshly whisked, velvety steaming deep dusty plum-purple and smoky lavender-mauve cacao drink with fine aerated micro-foam and delicate wisps of rising steam catching the sunbeam (authentic muted purple-lilac cacao emulsion, never bright pink or magenta)';
 
 const GUARDRAILS =
-  'Natural editorial film grain, razor-sharp tactile micro-texture, cool architectural mineral highlights, unmistakably cool deep royal violet-plum purple cacao color throughout both paste and nibs, zero brown or chocolate-brown hues on the cacao, zero tan, orange, or terracotta bits and zero husk debris in the nibs, zero bright pink or neon magenta tones, zero glossy tempered candy coatings, zero gold accents or gold foil, zero rustic wooden boards, zero ceramic coffee mugs. Do not render any text.';
+  'Natural editorial film grain, razor-sharp tactile micro-texture, cool architectural mineral highlights, unmistakably cool deep royal violet-plum purple cacao color throughout both paste and nibs, zero brown or chocolate-brown hues on the cacao, zero tan, orange, or terracotta bits and zero husk debris in the nibs, zero whole or split cacao beans, zero bright pink or neon magenta tones, zero glossy tempered candy coatings, zero gold accents or gold foil, zero rustic wooden boards, zero ceramic coffee mugs. Do not render any text.';
 
 export function extractClientVisualBotanicals(formula: string, tastingNotes?: string): string {
   const hay = `${formula} ${tastingNotes ?? ''}`.toLowerCase();

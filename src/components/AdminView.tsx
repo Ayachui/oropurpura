@@ -1389,16 +1389,16 @@ export function AdminView({
             <section className="admin-card office-marketing-hero">
               <div className="office-marketing-hero-copy">
                 <span className="mono admin-step-tag">
-                  ESTADOS DIARIOS DE WHATSAPP · 6 DISEÑOS · 24 TEMAS · 20 FOTOS (9:16)
+                  ESTADOS DIARIOS DE WHATSAPP · 6 DISEÑOS · 24 TEMAS · 16 FOTOS (8 EN 9:16)
                 </span>
                 <h2 className="admin-card-title">
                   Estudio de 3 estados diarios y campañas de alto impacto
                 </h2>
                 <p className="office-marketing-desc">
                   6 diseños arquitectónicos Equatorial Helio-Realism (Porcelana Helio, Obsidiana
-                  Grand Cru, Portada Magazine, Dossier Ciencia, Historia 9:16 y Drop en Vivo), 20
-                  fotos curadas con 8 tomas verticales nativas 9:16, QR directo a la tienda y
-                  textos listos para Estados, Grupos y Difusión sin precios /kg.
+                  Grand Cru, Portada Magazine, Dossier Ciencia, Historia 9:16 y Drop en Vivo), 16
+                  fotos curadas (8 verticales nativas 9:16), QR directo a la tienda y textos listos
+                  para Estados, Grupos y Difusión sin precios /kg.
                 </p>
 
                 <div className="office-marketing-playbooks">
