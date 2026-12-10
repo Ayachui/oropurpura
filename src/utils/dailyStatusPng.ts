@@ -2019,15 +2019,15 @@ function drawQuietMasthead(
   },
 ): void {
   const { crest, lang, snap, inkColor, mutedColor, stampColor, hairlineColor } = opts;
-  const crestSize = 46;
+  const crestSize = 52;
   const crestY = SAFE_TOP;
   if (crest) {
     ctx.drawImage(crest, PAD, crestY, crestSize, crestSize);
   }
-  const wordX = crest ? PAD + crestSize + 16 : PAD;
+  const wordX = crest ? PAD + crestSize + 18 : PAD;
   ctx.fillStyle = inkColor;
-  ctx.font = `800 24px ${STATUS_FONT_DISPLAY}`;
-  drawTrackedText(ctx, 'ORO PÚRPURA', wordX, crestY + 31, 3.0, 'left');
+  ctx.font = `800 32px ${STATUS_FONT_DISPLAY}`;
+  drawTrackedText(ctx, 'ORO PÚRPURA', wordX, crestY + 37, 2.6, 'left');
 
   const stampText =
     snap.totalAvailableBlocks > 0
@@ -2036,12 +2036,12 @@ function drawQuietMasthead(
         : `● ${snap.totalAvailableBlocks} AVAIL. TODAY`
       : 'ORIGEN 5300';
   ctx.fillStyle = snap.totalAvailableBlocks > 0 ? stampColor : mutedColor;
-  ctx.font = `600 18px ${STATUS_FONT_MONO}`;
-  drawTrackedText(ctx, stampText, CANVAS_W - PAD, crestY + 30, 1.5, 'right');
+  ctx.font = `700 24px ${STATUS_FONT_MONO}`;
+  drawTrackedText(ctx, stampText, CANVAS_W - PAD, crestY + 35, 1.0, 'right');
 
   const lineY = crestY + crestSize + 18;
   ctx.strokeStyle = hairlineColor;
-  ctx.lineWidth = 1.2;
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(PAD, lineY);
   ctx.lineTo(CANVAS_W - PAD, lineY);
@@ -2071,29 +2071,29 @@ function drawEditorialFooter(
     qrCanvas,
     lang,
   } = opts;
-  const topY = SAFE_BOTTOM - 108;
+  const topY = SAFE_BOTTOM - 120;
 
   ctx.strokeStyle = hairlineColor;
-  ctx.lineWidth = 1.2;
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(PAD, topY);
   ctx.lineTo(CANVAS_W - PAD, topY);
   ctx.stroke();
 
   ctx.fillStyle = accentColor;
-  ctx.fillRect(PAD, topY - 1, 64, 3.5);
+  ctx.fillRect(PAD, topY - 1, 72, 4);
 
-  const qrSize = qrCanvas ? 84 : 0;
+  const qrSize = qrCanvas ? 90 : 0;
   const textMaxW = qrCanvas ? INNER_W - qrSize - 28 : INNER_W;
 
   ctx.fillStyle = inkColor;
-  fitTrackedSingleLine(ctx, ctaText, textMaxW, '700', 25, 18, STATUS_FONT_DISPLAY, 0.2);
-  drawTrackedText(ctx, ctaText, PAD, topY + 46, 0.2, 'left');
+  fitTrackedSingleLine(ctx, ctaText, textMaxW, '700', 33, 24, STATUS_FONT_DISPLAY, 0.1);
+  drawTrackedText(ctx, ctaText, PAD, topY + 52, 0.1, 'left');
 
   const metaLine = `WA ${phoneDisplay}  ·  oropurpura.incatrailfoods.com/bloques`;
   ctx.fillStyle = mutedColor;
-  fitTrackedSingleLine(ctx, metaLine, textMaxW, '500', 19, 15, STATUS_FONT_MONO, 0.6);
-  drawTrackedText(ctx, metaLine, PAD, topY + 84, 0.6, 'left');
+  fitTrackedSingleLine(ctx, metaLine, textMaxW, '600', 25, 20, STATUS_FONT_MONO, 0.3);
+  drawTrackedText(ctx, metaLine, PAD, topY + 98, 0.3, 'left');
 
   if (qrCanvas) {
     const qx = CANVAS_W - PAD - qrSize;
@@ -2103,9 +2103,9 @@ function drawEditorialFooter(
     ctx.fill();
     ctx.drawImage(qrCanvas, qx, qy, qrSize, qrSize);
     ctx.fillStyle = mutedColor;
-    ctx.font = `600 12px ${STATUS_FONT_MONO}`;
+    ctx.font = `700 14px ${STATUS_FONT_MONO}`;
     ctx.textAlign = 'center';
-    ctx.fillText(lang === 'es' ? 'BLOQUES' : 'BLOCKS', qx + qrSize / 2, qy + qrSize + 18);
+    ctx.fillText(lang === 'es' ? 'BLOQUES' : 'BLOCKS', qx + qrSize / 2, qy + qrSize + 20);
     ctx.textAlign = 'left';
   }
 }
@@ -2262,16 +2262,16 @@ function drawEditorialMessageBlock(
   const textOffsetX = withLeftBar ? 28 : 0;
   const textMaxW = INNER_W - textOffsetX;
 
-  ctx.font = `700 20px ${STATUS_FONT_MONO}`;
+  ctx.font = `700 27px ${STATUS_FONT_MONO}`;
   const eyebrowSize = fitTrackedSingleLine(
     ctx,
     copy.eyebrow,
     textMaxW,
     '700',
+    27,
     20,
-    15,
     STATUS_FONT_MONO,
-    2.1,
+    1.6,
   );
   const eyeCapH = Math.round(eyebrowSize * 0.82);
 
@@ -2285,13 +2285,13 @@ function drawEditorialMessageBlock(
     -0.8,
   );
   const hCapH = Math.round(hSize * 0.78);
-  const hLineH = Math.round(hSize * 1.12);
+  const hLineH = Math.round(hSize * 1.11);
   const hTotalH = hCapH + Math.max(0, hLines.length - 1) * hLineH + Math.round(hSize * 0.16);
 
   ctx.font = `400 ${bodyPx}px ${STATUS_FONT_BODY}`;
-  const bodyLines = wrapLines(ctx, copy.body, textMaxW, 3);
+  const bodyLines = wrapLines(ctx, copy.body, textMaxW, 4);
   const bCapH = Math.round(bodyPx * 0.78);
-  const bodyLineH = Math.round(bodyPx * 1.42);
+  const bodyLineH = Math.round(bodyPx * 1.38);
   const bodyTotalH =
     bCapH + Math.max(0, bodyLines.length - 1) * bodyLineH + Math.round(bodyPx * 0.2);
 
@@ -2301,17 +2301,17 @@ function drawEditorialMessageBlock(
     proofText,
     textMaxW,
     '600',
+    25,
     19,
-    15,
     STATUS_FONT_MONO,
-    1.1,
+    0.8,
   );
   const proofCapH = Math.round(proofSize * 0.82);
 
   const gapEyeToRule = withLeftBar ? 26 : 18;
   const gapRuleToHead = withLeftBar ? 0 : 28;
-  const gapHeadToBody = 28;
-  const gapBodyToProof = 36;
+  const gapHeadToBody = 30;
+  const gapBodyToProof = 34;
 
   const totalBlockH =
     eyeCapH +
@@ -2328,13 +2328,13 @@ function drawEditorialMessageBlock(
   // Eyebrow (baseline at y + eyeCapH)
   ctx.fillStyle = eyebrowColor;
   ctx.font = `700 ${eyebrowSize}px ${STATUS_FONT_MONO}`;
-  drawTrackedText(ctx, copy.eyebrow, PAD + textOffsetX, y + eyeCapH, 2.1, 'left');
+  drawTrackedText(ctx, copy.eyebrow, PAD + textOffsetX, y + eyeCapH, 1.6, 'left');
   y += eyeCapH + gapEyeToRule;
 
   // Short accent rule (only when no vertical left bar)
   if (!withLeftBar) {
     ctx.fillStyle = accentColor;
-    ctx.fillRect(PAD, y, 56, 3.5);
+    ctx.fillRect(PAD, y, 64, 4);
     y += 4 + gapRuleToHead;
   }
 
@@ -2346,7 +2346,7 @@ function drawEditorialMessageBlock(
 
   if (withLeftBar) {
     ctx.fillStyle = accentColor;
-    ctx.fillRect(PAD, headTopY + 4, 5, Math.max(120, bodyLastBase - headTopY - 2));
+    ctx.fillRect(PAD, headTopY + 4, 6, Math.max(120, bodyLastBase - headTopY - 2));
   }
 
   // Headline
@@ -2368,7 +2368,7 @@ function drawEditorialMessageBlock(
     const proofTopY = bodyTopY + bodyTotalH + gapBodyToProof;
     ctx.fillStyle = proofColor;
     ctx.font = `600 ${proofSize}px ${STATUS_FONT_MONO}`;
-    drawTrackedText(ctx, proofText, PAD + textOffsetX, proofTopY + proofCapH, 1.1, 'left');
+    drawTrackedText(ctx, proofText, PAD + textOffsetX, proofTopY + proofCapH, 0.8, 'left');
   }
 }
 
@@ -2401,16 +2401,16 @@ function renderPorcelainPosterLayout(
     hairlineColor: 'rgba(18, 16, 22, 0.14)',
   });
 
-  // Softly feathered full-bleed secondary photo anchoring the lower third (y=1010..1548)
-  drawFeatheredPhotoBand(ctx, photo, 0, 1010, CANVAS_W, 538, focalX, focalY, bg, false);
+  // Softly feathered full-bleed secondary photo anchoring the lower third (y=1030..1534)
+  drawFeatheredPhotoBand(ctx, photo, 0, 1030, CANVAS_W, 504, focalX, focalY, bg, false);
 
   drawEditorialMessageBlock(ctx, {
     copy: slide[lang],
-    stageTop: 300,
-    stageBottom: 990,
-    headlineMaxPx: 82,
-    headlineMinPx: 54,
-    bodyPx: 37,
+    stageTop: 294,
+    stageBottom: 1018,
+    headlineMaxPx: 90,
+    headlineMinPx: 60,
+    bodyPx: 46,
     accentColor: slide.accentHex,
     eyebrowColor: slide.accentHex,
     headlineColor: '#121016',
@@ -2461,15 +2461,15 @@ function renderObsidianManifestoLayout(
   });
 
   // Soft moody secondary photo band integrated into obsidian canvas
-  drawFeatheredPhotoBand(ctx, photo, 0, 1010, CANVAS_W, 538, focalX, focalY, bg, true);
+  drawFeatheredPhotoBand(ctx, photo, 0, 1030, CANVAS_W, 504, focalX, focalY, bg, true);
 
   drawEditorialMessageBlock(ctx, {
     copy: slide[lang],
-    stageTop: 300,
-    stageBottom: 990,
-    headlineMaxPx: 82,
-    headlineMinPx: 54,
-    bodyPx: 37,
+    stageTop: 294,
+    stageBottom: 1018,
+    headlineMaxPx: 90,
+    headlineMinPx: 60,
+    bodyPx: 46,
     accentColor: accent,
     eyebrowColor: accent,
     headlineColor: '#FFFFFF',
@@ -2523,11 +2523,11 @@ function renderAtmosphericStoryLayout(
   ctx.shadowBlur = 18;
   drawEditorialMessageBlock(ctx, {
     copy: slide[lang],
-    stageTop: 330,
-    stageBottom: 1490,
-    headlineMaxPx: 88,
-    headlineMinPx: 56,
-    bodyPx: 39,
+    stageTop: 310,
+    stageBottom: 1510,
+    headlineMaxPx: 96,
+    headlineMinPx: 64,
+    bodyPx: 48,
     accentColor: accent,
     eyebrowColor: accent,
     headlineColor: '#FFFFFF',
@@ -2592,10 +2592,10 @@ function renderEditorialMetricLayout(
     const catColor = cat?.accent || slide.accentHex;
 
     // Gentle secondary photo at bottom above footer
-    drawFeatheredPhotoBand(ctx, photo, 0, 1140, CANVAS_W, 408, focalX, focalY, bg, false);
+    drawFeatheredPhotoBand(ctx, photo, 0, 1146, CANVAS_W, 388, focalX, focalY, bg, false);
 
-    // Compact Editorial Drop Header (y=304..544)
-    let y = 304;
+    // Compact Editorial Drop Header (y=302..560)
+    let y = 302;
     ctx.fillStyle = catColor;
     const eyebrowText = `${lot.lotId}  ·  ${lot.altitude}  ·  ${cat ? cat.name[lang].toUpperCase() : 'ZAMORA'}`;
     const eSize = fitTrackedSingleLine(
@@ -2603,26 +2603,26 @@ function renderEditorialMetricLayout(
       eyebrowText,
       INNER_W,
       '700',
+      25,
       19,
-      15,
       STATUS_FONT_MONO,
-      1.8,
+      1.2,
     );
     const eCapH = Math.round(eSize * 0.8);
-    drawTrackedText(ctx, eyebrowText, PAD, y + eCapH, 1.8, 'left');
-    y += eCapH + 28;
+    drawTrackedText(ctx, eyebrowText, PAD, y + eCapH, 1.2, 'left');
+    y += eCapH + 26;
 
     const { fontSize: hSize, lines: hLines } = fitHeadlineBlock(
       ctx,
       copy.headline,
       INNER_W,
-      62,
-      42,
+      70,
+      48,
       STATUS_FONT_DISPLAY,
       -0.6,
     );
     const hCapH = Math.round(hSize * 0.78);
-    const hLineH = Math.round(hSize * 1.11);
+    const hLineH = Math.round(hSize * 1.1);
     const hTotalH = hCapH + Math.max(0, hLines.length - 1) * hLineH + Math.round(hSize * 0.16);
     ctx.fillStyle = '#121016';
     ctx.font = `800 ${hSize}px ${STATUS_FONT_DISPLAY}`;
@@ -2630,7 +2630,7 @@ function renderEditorialMetricLayout(
     hLines.forEach((line, idx) => {
       drawTrackedText(ctx, line, PAD, headBase0 + idx * hLineH, -0.6, 'left');
     });
-    y += hTotalH + 24;
+    y += hTotalH + 22;
 
     // Quiet Swiss Value Strip (ZERO $/kg!)
     const stripParts = [
@@ -2650,22 +2650,22 @@ function renderEditorialMetricLayout(
       .join('  ·  ');
 
     ctx.strokeStyle = 'rgba(18, 16, 22, 0.16)';
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(PAD, y);
     ctx.lineTo(CANVAS_W - PAD, y);
     ctx.stroke();
 
-    y += 34;
+    y += 38;
     ctx.fillStyle = '#433E4E';
-    fitTrackedSingleLine(ctx, stripParts, INNER_W, '700', 19, 15, STATUS_FONT_MONO, 1.2);
-    drawTrackedText(ctx, stripParts, PAD, y, 1.2, 'left');
+    fitTrackedSingleLine(ctx, stripParts, INNER_W, '700', 25, 19, STATUS_FONT_MONO, 0.8);
+    drawTrackedText(ctx, stripParts, PAD, y, 0.8, 'left');
     y += 28;
 
     // Up to 3 Architectural White Tabular Rows
     const availBlocks = snap.topAvailableBlocks;
     const rowGap = 16;
-    const rowH = Math.min(138, Math.floor((1116 - y - rowGap * 2) / Math.max(1, availBlocks.length)));
+    const rowH = Math.min(144, Math.floor((1134 - y - rowGap * 2) / Math.max(1, availBlocks.length)));
 
     availBlocks.forEach((blk, idx) => {
       const ry = y + idx * (rowH + rowGap);
@@ -2673,32 +2673,32 @@ function renderEditorialMetricLayout(
       ctx.fillStyle = '#FFFFFF';
       ctx.fill();
       ctx.strokeStyle = idx === 0 ? catColor : 'rgba(18, 16, 22, 0.18)';
-      ctx.lineWidth = idx === 0 ? 2.0 : 1.2;
+      ctx.lineWidth = idx === 0 ? 2.2 : 1.3;
       ctx.stroke();
 
       ctx.fillStyle = catColor;
-      ctx.fillRect(PAD, ry, 5, rowH);
+      ctx.fillRect(PAD, ry, 6, rowH);
 
       const midY = ry + Math.round(rowH / 2);
       ctx.fillStyle = '#121016';
-      ctx.font = `700 24px ${STATUS_FONT_MONO}`;
-      ctx.fillText(blk.blockId, PAD + 30, midY + 8);
+      ctx.font = `700 28px ${STATUS_FONT_MONO}`;
+      ctx.fillText(blk.blockId, PAD + 28, midY + 10);
 
-      ctx.font = `800 38px ${STATUS_FONT_DISPLAY}`;
-      ctx.fillText(`${blk.weight_g} g`, PAD + 210, midY + 4);
+      ctx.font = `800 44px ${STATUS_FONT_DISPLAY}`;
+      ctx.fillText(`${blk.weight_g} g`, PAD + 214, midY + 4);
 
       ctx.fillStyle = '#433E4E';
-      ctx.font = `500 22px ${STATUS_FONT_BODY}`;
+      ctx.font = `500 27px ${STATUS_FONT_BODY}`;
       ctx.fillText(
-        `~${blk.cups} ${isEs ? 'tazas de 20 g' : 'cups (20 g)'}${idx === 0 ? (isEs ? '  ·  Inicial' : '  ·  Starter') : ''}`,
-        PAD + 210,
-        midY + 36,
+        `~${blk.cups} ${isEs ? 'tazas de 20 g' : 'cups (20 g)'}${idx === 0 ? (isEs ? ' · Inicial' : ' · Starter') : ''}`,
+        PAD + 214,
+        midY + 38,
       );
 
       ctx.textAlign = 'right';
       ctx.fillStyle = catColor;
-      ctx.font = `800 42px ${STATUS_FONT_DISPLAY}`;
-      ctx.fillText(blk.priceFormatted, CANVAS_W - PAD - 28, midY + 12);
+      ctx.font = `800 48px ${STATUS_FONT_DISPLAY}`;
+      ctx.fillText(blk.priceFormatted, CANVAS_W - PAD - 28, midY + 14);
       ctx.textAlign = 'left';
     });
 
@@ -2716,18 +2716,18 @@ function renderEditorialMetricLayout(
   }
 
   // Standard Monumental Swiss Metric Mode
-  drawFeatheredPhotoBand(ctx, photo, 0, 1130, CANVAS_W, 418, focalX, focalY, bg, false);
+  drawFeatheredPhotoBand(ctx, photo, 0, 1150, CANVAS_W, 384, focalX, focalY, bg, false);
 
-  // Monumental Metric Band (y=316..536)
-  const metricY = 446;
-  const statMaxW = 400;
+  // Monumental Metric Band (y=310..526)
+  const metricY = 448;
+  const statMaxW = 416;
   const statSize = fitTrackedSingleLine(
     ctx,
     copy.heroStat,
     statMaxW,
     '800',
-    118,
-    54,
+    128,
+    58,
     STATUS_FONT_DISPLAY,
     -2.5,
   );
@@ -2736,15 +2736,15 @@ function renderEditorialMetricLayout(
   const actualStatW = Math.min(statMaxW, measureTrackedWidth(ctx, copy.heroStat, -2.5));
   drawTrackedText(ctx, copy.heroStat, PAD, metricY, -2.5, 'left');
 
-  const divX = PAD + Math.max(156, Math.round(actualStatW)) + 44;
+  const divX = PAD + Math.max(156, Math.round(actualStatW)) + 40;
   ctx.strokeStyle = 'rgba(18, 16, 22, 0.18)';
-  ctx.lineWidth = 1.2;
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.moveTo(divX, 342);
-  ctx.lineTo(divX, 466);
+  ctx.moveTo(divX, 336);
+  ctx.lineTo(divX, 470);
   ctx.stroke();
 
-  const labelX = divX + 30;
+  const labelX = divX + 28;
   const labelW = CANVAS_W - PAD - labelX;
   ctx.fillStyle = '#433E4E';
   const kSize = fitTrackedSingleLine(
@@ -2752,48 +2752,48 @@ function renderEditorialMetricLayout(
     copy.eyebrow,
     labelW,
     '700',
+    24,
     18,
-    14,
     STATUS_FONT_MONO,
-    1.8,
+    1.2,
   );
-  drawTrackedText(ctx, copy.eyebrow, labelX, 368, 1.8, 'left');
+  drawTrackedText(ctx, copy.eyebrow, labelX, 362, 1.2, 'left');
 
   ctx.fillStyle = '#121016';
-  ctx.font = `700 28px ${STATUS_FONT_DISPLAY}`;
+  ctx.font = `700 34px ${STATUS_FONT_DISPLAY}`;
   const labelLines = wrapLines(ctx, copy.statLabel, labelW, 2);
   labelLines.forEach((line, idx) => {
-    ctx.fillText(line, labelX, 414 + idx * 36);
+    ctx.fillText(line, labelX, 412 + idx * 42);
   });
 
   // Architectural Rule Below KPI Band
-  const ruleY = 516;
+  const ruleY = 524;
   ctx.strokeStyle = 'rgba(18, 16, 22, 0.16)';
-  ctx.lineWidth = 1.2;
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(PAD, ruleY);
   ctx.lineTo(CANVAS_W - PAD, ruleY);
   ctx.stroke();
 
-  // Headline + concise body optically centered above photo band (y=544..1104)
+  // Headline + concise body optically centered above photo band (y=552..1130)
   const { fontSize: hSize, lines: hLines } = fitHeadlineBlock(
     ctx,
     copy.headline,
     INNER_W,
-    72,
-    48,
+    80,
+    54,
     STATUS_FONT_DISPLAY,
     -0.8,
   );
   const hCapH = Math.round(hSize * 0.78);
-  const hLineH = Math.round(hSize * 1.12);
+  const hLineH = Math.round(hSize * 1.11);
   const hTotalH = hCapH + Math.max(0, hLines.length - 1) * hLineH + Math.round(hSize * 0.16);
 
-  const bodyPx = 35;
+  const bodyPx = 44;
   ctx.font = `400 ${bodyPx}px ${STATUS_FONT_BODY}`;
-  const bodyLines = wrapLines(ctx, copy.body, INNER_W, 3);
+  const bodyLines = wrapLines(ctx, copy.body, INNER_W, 4);
   const bCapH = Math.round(bodyPx * 0.78);
-  const bodyLineH = Math.round(bodyPx * 1.42);
+  const bodyLineH = Math.round(bodyPx * 1.38);
   const bodyTotalH =
     bCapH + Math.max(0, bodyLines.length - 1) * bodyLineH + Math.round(bodyPx * 0.2);
 
@@ -2803,14 +2803,15 @@ function renderEditorialMetricLayout(
     proofText,
     INNER_W,
     '600',
+    24,
     18,
-    14,
     STATUS_FONT_MONO,
-    1.2,
+    0.8,
   );
+  const proofCapH = Math.round(proofSize * 0.82);
 
-  const blockH = hTotalH + 28 + bodyTotalH + (proofText ? 34 + proofSize : 0);
-  let y = 548 + Math.max(12, Math.round((552 - blockH) * 0.42));
+  const blockH = hTotalH + 28 + bodyTotalH + (proofText ? 34 + proofCapH : 0);
+  let y = 552 + Math.max(12, Math.round((574 - blockH) * 0.42));
 
   ctx.fillStyle = '#121016';
   ctx.font = `800 ${hSize}px ${STATUS_FONT_DISPLAY}`;
@@ -2832,7 +2833,7 @@ function renderEditorialMetricLayout(
     y += 34;
     ctx.fillStyle = '#433E4E';
     ctx.font = `600 ${proofSize}px ${STATUS_FONT_MONO}`;
-    drawTrackedText(ctx, proofText, PAD, y + Math.round(proofSize * 0.8), 1.2, 'left');
+    drawTrackedText(ctx, proofText, PAD, y + proofCapH, 0.8, 'left');
   }
 
   void kSize;
