@@ -49,7 +49,7 @@ import {
   sanitizeMetaPixelId,
   sanitizeTikTokPixelId,
 } from '../utils/marketingTracking';
-import { DAILY_CAMPAIGN_PLAYBOOKS, type StatusPillar } from '../utils/dailyStatusPng';
+import type { StatusPillar } from '../utils/dailyStatusPng';
 import { AdminAnalyticsTab, type AdminTabId } from './AdminAnalyticsTab';
 import { DailyStatusModal } from './DailyStatusModal';
 import { LotWhatsAppCardModal } from './LotWhatsAppCardModal';
@@ -210,7 +210,6 @@ export function AdminView({
   const [waBulkBusy, setWaBulkBusy] = useState<boolean>(false);
   const [waPreviewLotId, setWaPreviewLotId] = useState<string>('');
   const [dailyStatusOpen, setDailyStatusOpen] = useState<boolean>(false);
-  const [dailyStatusPlaybookId, setDailyStatusPlaybookId] = useState<string>('auto_daily');
   const [dailyStatusFeaturedLotId, setDailyStatusFeaturedLotId] = useState<string>('');
   const [usageLabelOpen, setUsageLabelOpen] = useState<boolean>(false);
   const [dailyStatusCustomImages, setDailyStatusCustomImages] = useState<
@@ -1046,7 +1045,6 @@ export function AdminView({
             onUpdateLotCost={handleUpdateLotCost}
             onNavigateTab={handleSelectTab}
             onOpenDailyStatuses={() => {
-              setDailyStatusPlaybookId('auto_daily');
               setDailyStatusFeaturedLotId('');
               setDailyStatusOpen(true);
             }}
@@ -1388,52 +1386,23 @@ export function AdminView({
             {/* Daily 3-Status Studio Card */}
             <section className="admin-card office-marketing-hero">
               <div className="office-marketing-hero-copy">
-                <span className="mono admin-step-tag">
-                  ESTADOS DIARIOS DE WHATSAPP · 6 DISEÑOS · 24 TEMAS · 16 FOTOS (8 EN 9:16)
-                </span>
-                <h2 className="admin-card-title">
-                  Estudio de 3 estados diarios y campañas de alto impacto
-                </h2>
+                <span className="mono admin-step-tag">ESTADOS DIARIOS DE WHATSAPP · 9:16</span>
+                <h2 className="admin-card-title">3 estados listos en un clic</h2>
                 <p className="office-marketing-desc">
-                  6 diseños arquitectónicos Equatorial Helio-Realism (Porcelana Helio, Obsidiana
-                  Grand Cru, Portada Magazine, Dossier Ciencia, Historia 9:16 y Drop en Vivo), 16
-                  fotos curadas (8 verticales nativas 9:16), QR directo a la tienda y textos listos
-                  para Estados, Grupos y Difusión sin precios /kg.
+                  Aleatoriza 3 estados distintos (Producto, Beneficio y Zamora) con mensajes breves
+                  para clientes nuevos y actuales, jerarquía tipográfica editorial e imágenes
+                  validadas sin errores fácticos.
                 </p>
-
-                <div className="office-marketing-playbooks">
-                  <span className="mono office-marketing-playbooks-k">
-                    LANZAR CAMPAÑA DIRECTA (1 CLIC):
-                  </span>
-                  <div className="daily-playbook-pills">
-                    {DAILY_CAMPAIGN_PLAYBOOKS.map((pb) => (
-                      <button
-                        key={pb.id}
-                        type="button"
-                        className="daily-playbook-btn mono"
-                        onClick={() => {
-                          setDailyStatusPlaybookId(pb.id);
-                          setDailyStatusFeaturedLotId('');
-                          setDailyStatusOpen(true);
-                        }}
-                        title={pb.description.es}
-                      >
-                        {pb.label.es}
-                      </button>
-                    ))}
-                  </div>
-                </div>
               </div>
               <button
                 type="button"
                 className="btn-daily-status mono"
                 onClick={() => {
-                  setDailyStatusPlaybookId('auto_daily');
                   setDailyStatusFeaturedLotId('');
                   setDailyStatusOpen(true);
                 }}
               >
-                ✨ Abrir estudio de 3 estados diarios →
+                🎲 Generar 3 estados diarios →
               </button>
             </section>
 
@@ -1545,10 +1514,9 @@ export function AdminView({
                           className="btn-regen-img mono"
                           onClick={() => {
                             setDailyStatusFeaturedLotId(lot.lotId);
-                            setDailyStatusPlaybookId('live_drop');
                             setDailyStatusOpen(true);
                           }}
-                          title={`Abrir Drop Diario en vivo con ${lot.lotId}`}
+                          title={`Abrir estados diarios con ${lot.lotId}`}
                         >
                           ✨ Estado Diario
                         </button>
@@ -2674,7 +2642,6 @@ export function AdminView({
           config={inventory.config}
           lots={inventory.lots}
           initialCustomImages={dailyStatusCustomImages}
-          initialPlaybookId={dailyStatusPlaybookId}
           initialFeaturedLotId={dailyStatusFeaturedLotId || undefined}
           onClose={() => setDailyStatusOpen(false)}
         />

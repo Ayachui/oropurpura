@@ -7,9 +7,9 @@ import { LOT_CATEGORIES, LOT_CATEGORY_ORDER } from './lotCategories';
 import { buildLotWhatsAppCaption } from './lotSummaryPng';
 import {
   BENEFIT_SLIDES,
-  DAILY_CAMPAIGN_PLAYBOOKS,
   ORIGIN_SLIDES,
   PRODUCT_SLIDES,
+  STATUS_DESIGN_STYLES,
   buildDailyPackWhatsAppCopy,
   buildSlideWhatsAppCaption,
 } from './dailyStatusPng';
@@ -253,7 +253,7 @@ describe('publicPresentation - non-commodity Grand Cru positioning & no public $
     }
   });
 
-  it('keeps all 24 daily WhatsApp status slides, 7 playbooks, and broadcast captions aligned with public brand rules', () => {
+  it('keeps all 24 daily WhatsApp status slides, 4 editorial styles, and broadcast captions aligned with public brand rules', () => {
     const config: InventoryConfig = {
       whatsappPhone: '593989857135',
       pricePerGramUsd: 0.1,
@@ -288,7 +288,7 @@ describe('publicPresentation - non-commodity Grand Cru positioning & no public $
       ...collectAllPublicStrings(PRODUCT_SLIDES, 'PRODUCT_SLIDES'),
       ...collectAllPublicStrings(BENEFIT_SLIDES, 'BENEFIT_SLIDES'),
       ...collectAllPublicStrings(ORIGIN_SLIDES, 'ORIGIN_SLIDES'),
-      ...collectAllPublicStrings(DAILY_CAMPAIGN_PLAYBOOKS, 'DAILY_CAMPAIGN_PLAYBOOKS'),
+      ...collectAllPublicStrings(STATUS_DESIGN_STYLES, 'STATUS_DESIGN_STYLES'),
     ];
 
     for (const slide of [...PRODUCT_SLIDES, ...BENEFIT_SLIDES, ...ORIGIN_SLIDES]) {
@@ -300,11 +300,17 @@ describe('publicPresentation - non-commodity Grand Cru positioning & no public $
       }
     }
 
-    for (const pb of DAILY_CAMPAIGN_PLAYBOOKS) {
+    for (let idx = 0; idx < 8; idx += 1) {
       for (const lang of ['es', 'en'] as const) {
         statusStrings.push({
-          path: `broadcast.${pb.id}.${lang}`,
-          text: buildDailyPackWhatsAppCopy(pb.selection, config, [lot], lang, lot.lotId),
+          path: `broadcast.pack_${idx}.${lang}`,
+          text: buildDailyPackWhatsAppCopy(
+            { productIndex: idx, benefitIndex: idx, originIndex: idx },
+            config,
+            [lot],
+            lang,
+            lot.lotId,
+          ),
         });
       }
     }

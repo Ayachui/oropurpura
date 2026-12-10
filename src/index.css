@@ -4969,7 +4969,15 @@ h3 {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.daily-card-meta-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .daily-card-head-btns {
@@ -4983,6 +4991,31 @@ h3 {
   font-weight: 700;
   color: var(--purple-raw);
   text-transform: uppercase;
+}
+
+.daily-audience-pill {
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 2px;
+  border: 1px solid var(--border-subtle);
+  background: #FFFFFF;
+  color: var(--ink-muted);
+}
+
+.daily-audience-pill.is-prospect {
+  border-color: rgba(59, 7, 100, 0.28);
+  color: var(--purple-raw);
+}
+
+.daily-audience-pill.is-client {
+  border-color: rgba(6, 95, 70, 0.28);
+  color: var(--guayusa-emerald);
+}
+
+.daily-audience-pill.is-both {
+  border-color: rgba(154, 107, 22, 0.34);
+  color: var(--andean-ochre);
 }
 
 .daily-status-swap {
