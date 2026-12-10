@@ -408,12 +408,12 @@ export const CONTENT: Record<Lang, SiteContent> = {
       colConventional: 'Ruta Chocolatera',
       colOro: 'ORO PÚRPURA',
       photoAlt:
-        'Comparación macro sobre piedra andina clara bajo luz solar matutina y cáusticas violeta: grano de cacao púrpura vivo sin fermentar, grano marrón transformado por fermentación y tueste chocolatero y cuña densa de pasta Oro Púrpura con nibs triturados.',
-      photoLegendLeft: 'Grano vivo · Púrpura',
-      photoLegendMid: 'Grano tostado · Marrón',
-      photoLegendRight: 'Pasta Oro Púrpura',
+        'Cuña escultórica de pasta viva Oro Púrpura partida a mano sobre piedra andina bajo luz solar y cáustica prismática, mostrando micro-porosidad de vacío, escarcha natural de manteca virgen y nibs púrpuras puros sin cascarilla.',
+      photoLegendLeft: 'Pasta viva · Púrpura',
+      photoLegendMid: 'Tueste clásico · Marrón',
+      photoLegendRight: 'Nibs sin cascarilla',
       photoCaption:
-        'A la izquierda, antocianinas y polifenoles intactos en el grano vivo; al centro, el grano marrón transformado por fermentación y tueste chocolatero; a la derecha, nuestra pasta viva.',
+        'Color púrpura natural intacto por estabilización suave al vacío sin fermentación ni tueste, junto a escarcha de manteca virgen y nibs puros pelados.',
       ctaPrompt: '¿Quieres probar la diferencia real en tu taza?',
       ctaBtn: 'Ver bloques disponibles →',
       craftBoundary: {
@@ -1016,12 +1016,12 @@ export const CONTENT: Record<Lang, SiteContent> = {
       colConventional: 'Chocolate Route',
       colOro: 'ORO PÚRPURA',
       photoAlt:
-        'Macro comparison on honed pale Andean stone in morning sunlight with violet-mauve caustics: unfermented living purple cacao bean, roasted brown chocolate-route bean, and dense Oro Púrpura paste wedge with crushed nibs.',
-      photoLegendLeft: 'Living bean · Purple',
-      photoLegendMid: 'Roasted bean · Brown',
-      photoLegendRight: 'Oro Púrpura paste',
+        'Sculptural hand-cleaved Oro Púrpura living cacao paste wedge on pale Andean stone under morning sunlight and prism caustics, showing gentle-vacuum micro-porosity, virgin cocoa-butter frost, and pure hull-free purple nibs.',
+      photoLegendLeft: 'Living paste · Purple',
+      photoLegendMid: 'Classic roast · Brown',
+      photoLegendRight: 'Hull-free purple nibs',
       photoCaption:
-        'Left: intact anthocyanins and polyphenols in a raw living bean. Center: the brown bean transformed by fermentation and chocolate roasting. Right: our living unroasted paste.',
+        'Natural violet pigment preserved via gentle vacuum stabilization with 0% fermentation and 0% roasting, alongside virgin cocoa-butter frost and pure peeled nibs.',
       ctaPrompt: 'Ready to taste the difference in your cup?',
       ctaBtn: 'Browse available blocks →',
       craftBoundary: {
