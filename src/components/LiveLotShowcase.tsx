@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { SiteContent } from '../data/content';
 import type { InventoryConfig, InventoryLot, Lang, LotCategoryId } from '../types/inventory';
+import { makeCartBlockKey, type ResolvedCartSummary } from '../utils/cart';
 import {
   LOT_CATEGORIES,
   LOT_CATEGORY_ORDER,
@@ -22,10 +23,13 @@ import {
 } from '../utils/storefrontSort';
 import {
   buildBlockWhatsAppMessage,
+  buildCartWhatsAppMessage,
   buildWaitlistWhatsAppMessage,
   formatBlockPrice,
+  formatUsdPrice,
   resolveLotPricePerGram,
 } from '../utils/whatsapp';
+import { CartOrderContent } from './CartOrderContent';
 import { WhatsAppAction } from './WhatsAppAction';
 
 interface LiveLotShowcaseProps {
@@ -36,6 +40,18 @@ interface LiveLotShowcaseProps {
   initialLotId?: string | null;
   onBackToHome: () => void;
   onOpenScience?: (e?: React.MouseEvent) => void;
+  cart: ResolvedCartSummary;
+  cartCity: string;
+  onCartCityChange: (city: string) => void;
+  cartWaMessage: string | null;
+  generalWaMessage: string;
+  reconciledRemovedCount: number;
+  onDismissReconciled: () => void;
+  onToggleCartBlock: (lotId: string, blockId: string) => void;
+  onAddCartBlock: (lotId: string, blockId: string) => void;
+  onRemoveCartBlock: (lotId: string, blockId: string) => void;
+  onClearCart: () => void;
+  onOpenCartDrawer?: () => void;
 }
 
 function resolveHarvestDate(date: InventoryLot['harvestDate'], lang: Lang): string {
@@ -51,6 +67,18 @@ export function LiveLotShowcase({
   initialLotId,
   onBackToHome,
   onOpenScience,
+  cart,
+  cartCity,
+  onCartCityChange,
+  cartWaMessage,
+  generalWaMessage,
+  reconciledRemovedCount,
+  onDismissReconciled,
+  onToggleCartBlock,
+  onAddCartBlock,
+  onRemoveCartBlock,
+  onClearCart,
+  onOpenCartDrawer,
 }: LiveLotShowcaseProps) {
   const activeLots = lots.filter((lot) => lot.active);
 
@@ -62,6 +90,13 @@ export function LiveLotShowcase({
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   const railRef = useRef<HTMLDivElement | null>(null);
+
+  const cartItemKeys = new Set(cart.items.map((item) => item.key));
+  const lotInCartCounts = new Map<string, number>();
+  for (const item of cart.items) {
+    const key = item.lotId.trim().toUpperCase();
+    lotInCartCounts.set(key, (lotInCartCounts.get(key) ?? 0) + 1);
+  }
 
   const totalAvailable = activeLots.reduce(
     (sum, lot) => sum + getAvailableBlocks(lot).length,
@@ -141,7 +176,9 @@ export function LiveLotShowcase({
     const priceFormatted = formatBlockPrice(block.weight_g, pricePerGramUsd);
     const cupPriceFormatted = formatBlockPrice(20, pricePerGramUsd);
     const cupsEstimate = Math.max(1, Math.round(block.weight_g / 20));
-    const waMessage = buildBlockWhatsAppMessage({
+    const inCart = cartItemKeys.has(makeCartBlockKey(lot.lotId, block.blockId));
+
+    const singleWaMessage = buildBlockWhatsAppMessage({
       lang,
       lotId: lot.lotId,
       lotTitle,
@@ -151,10 +188,75 @@ export function LiveLotShowcase({
       templates: config.whatsappTemplates,
     });
 
+    let waLabel = t.cart.quickBuySingleCta;
+    let waMessage = singleWaMessage;
+    let waVariant: 'primary' | 'secondary' = 'secondary';
+    let onBeforeWaOpen: (() => void) | undefined;
+    let waTracking: {
+      kind: 'block' | 'cart';
+      source: string;
+      lotId: string;
+      blockId: string;
+      valueUsd: number;
+    } = {
+      kind: 'block',
+      source: 'storefront_block',
+      lotId: lot.lotId,
+      blockId: block.blockId,
+      valueUsd: blockPriceUsd,
+    };
+
+    if (inCart && cart.itemCount > 0) {
+      waLabel = t.cart.orderFullCartCta(cart.totalFormatted);
+      waMessage = cartWaMessage ?? singleWaMessage;
+      waVariant = 'primary';
+      waTracking = {
+        kind: 'cart',
+        source: 'storefront_block_cart',
+        lotId: cart.lotIds.join(', '),
+        blockId: cart.blockIds.join(', '),
+        valueUsd: cart.totalUsd,
+      };
+    } else if (!inCart && cart.itemCount > 0) {
+      const combinedItems = [
+        ...cart.items,
+        {
+          lotId: lot.lotId,
+          lotTitle,
+          blockId: block.blockId,
+          weight_g: block.weight_g,
+          priceUsd: blockPriceUsd,
+          priceFormatted,
+        },
+      ];
+      const combinedTotalUsd = Math.round((cart.totalUsd + blockPriceUsd) * 100) / 100;
+      const combinedTotalFormatted = formatUsdPrice(combinedTotalUsd);
+      const combinedLotIds = Array.from(new Set([...cart.lotIds, lot.lotId]));
+      const combinedBlockIds = [...cart.blockIds, block.blockId];
+
+      waLabel = t.cart.addAndOrderAllCta(combinedTotalFormatted);
+      waMessage = buildCartWhatsAppMessage({
+        lang,
+        items: combinedItems,
+        city: cartCity,
+      });
+      waVariant = 'secondary';
+      onBeforeWaOpen = () => onAddCartBlock(lot.lotId, block.blockId);
+      waTracking = {
+        kind: 'cart',
+        source: 'storefront_block_add_and_order',
+        lotId: combinedLotIds.join(', '),
+        blockId: combinedBlockIds.join(', '),
+        valueUsd: combinedTotalUsd,
+      };
+    }
+
     return (
       <article
         key={`${lot.lotId}-${block.blockId}`}
-        className={`block-card block-available ${isStarter ? 'block-starter' : ''}`}
+        className={`block-card block-available ${isStarter ? 'block-starter' : ''} ${
+          inCart ? 'block-in-cart' : ''
+        }`}
       >
         <div
           className="block-category-accent"
@@ -190,7 +292,8 @@ export function LiveLotShowcase({
             {t.showcase.blockPrefix} {block.blockId}
           </span>
           <div className="block-top-badges">
-            {isStarter && (
+            {inCart && <span className="in-bag-pill mono">{t.cart.inCartPill}</span>}
+            {!inCart && isStarter && (
               <span
                 className="starter-pill mono"
                 style={{
@@ -228,24 +331,29 @@ export function LiveLotShowcase({
           </div>
         </div>
 
-        <div className="block-card-footer">
+        <div className="block-card-footer block-card-actions-stack">
+          <button
+            type="button"
+            className={`btn-cart-toggle ${inCart ? 'is-in-cart' : ''}`}
+            aria-pressed={inCart}
+            onClick={() => onToggleCartBlock(lot.lotId, block.blockId)}
+          >
+            {inCart ? t.cart.inCartCta : t.cart.addToCartCta}
+          </button>
+
           <WhatsAppAction
             phone={config.whatsappPhone}
-            label={t.showcase.reserveCta}
+            label={waLabel}
             message={waMessage}
             copyLabel={t.common.copyText}
             copiedLabel={t.common.copied}
-            variant="primary"
+            variant={waVariant}
             fullWidth
             compactCopy
+            compact
+            onBeforeOpen={onBeforeWaOpen}
             appendUtm={config.marketing?.appendUtmToWhatsApp !== false}
-            tracking={{
-              kind: 'block',
-              source: 'storefront_block',
-              lotId: lot.lotId,
-              blockId: block.blockId,
-              valueUsd: blockPriceUsd,
-            }}
+            tracking={waTracking}
           />
         </div>
       </article>
@@ -272,15 +380,29 @@ export function LiveLotShowcase({
           >
             {t.common.backToHome}
           </button>
-          <span className="storefront-live-pill mono">
-            <span
-              className={totalAvailable > 0 ? 'status-dot-emerald' : 'status-dot-muted'}
-              aria-hidden="true"
-            />
-            {t.ticker.availablePrefix} {totalAvailable}{' '}
-            {totalAvailable === 1 ? t.ticker.blockSingular : t.ticker.blockPlural}
-            {activeLots.length > 0 && ` · ${t.showcase.harvestCountLabel(activeLots.length)}`}
-          </span>
+
+          <div className="storefront-bar-right">
+            {cart.itemCount > 0 && onOpenCartDrawer && (
+              <button
+                type="button"
+                className="storefront-mobile-cart-btn mono"
+                onClick={onOpenCartDrawer}
+              >
+                <span>{t.cart.itemCountBadge(cart.itemCount)}</span>
+                <span aria-hidden="true">·</span>
+                <span>{cart.totalFormatted}</span>
+              </button>
+            )}
+            <span className="storefront-live-pill mono">
+              <span
+                className={totalAvailable > 0 ? 'status-dot-emerald' : 'status-dot-muted'}
+                aria-hidden="true"
+              />
+              {t.ticker.availablePrefix} {totalAvailable}{' '}
+              {totalAvailable === 1 ? t.ticker.blockSingular : t.ticker.blockPlural}
+              {activeLots.length > 0 && ` · ${t.showcase.harvestCountLabel(activeLots.length)}`}
+            </span>
+          </div>
         </div>
 
         {/* Concise Storefront Header */}
@@ -319,7 +441,8 @@ export function LiveLotShowcase({
             </div>
           </div>
         ) : (
-          <>
+          <div className="storefront-layout-grid">
+            <div className="storefront-main-col">
             {totalAvailable === 0 && (
               <div className="waitlist-card" style={{ marginBottom: '22px' }}>
                 <div className="waitlist-copy">
@@ -485,6 +608,7 @@ export function LiveLotShowcase({
                   const imageUrl = resolveLotImageUrl(lot, config);
                   const isSingleSelected = effectiveSelectedId === lot.lotId;
                   const isSoldOut = availBlocks.length === 0;
+                  const inCartCount = lotInCartCounts.get(lot.lotId.trim().toUpperCase()) ?? 0;
 
                   return (
                     <button
@@ -540,6 +664,12 @@ export function LiveLotShowcase({
                                 }`}
                           </span>
                         </span>
+
+                        {inCartCount > 0 && (
+                          <span className="lot-tile-cart-badge mono">
+                            {t.cart.lotInCartBadge(inCartCount)}
+                          </span>
+                        )}
                       </div>
 
                       <div className="lot-tile-body">
@@ -921,36 +1051,64 @@ export function LiveLotShowcase({
                 })()
               )}
             </div>
-          </>
-        )}
 
-        {/* Simple 3-step summary bar */}
-        <ol className="order-steps-bar" aria-label="Cómo reservar" style={{ marginTop: '34px' }}>
-          {t.showcase.steps.map((step) => (
-            <li key={step} className="order-step-item mono">
-              {step}
-            </li>
-          ))}
-        </ol>
+            {/* Simple 3-step summary bar */}
+            <ol className="order-steps-bar" aria-label={lang === 'es' ? 'Cómo comprar' : 'How to order'} style={{ marginTop: '30px' }}>
+              {t.showcase.steps.map((step) => (
+                <li key={step} className="order-step-item mono">
+                  {step}
+                </li>
+              ))}
+            </ol>
 
-        {totalAvailable > 0 && totalAvailable <= 12 && (
-          <div className="waitlist-strip">
-            <div className="waitlist-copy">
-              <p className="eyebrow">{t.waitlist.eyebrow}</p>
-              <p className="waitlist-body">{t.waitlist.lowStockNotice}</p>
+            {totalAvailable > 0 && totalAvailable <= 12 && (
+              <div className="waitlist-strip">
+                <div className="waitlist-copy">
+                  <p className="eyebrow">{t.waitlist.eyebrow}</p>
+                  <p className="waitlist-body">{t.waitlist.lowStockNotice}</p>
+                </div>
+                <div className="waitlist-actions">
+                  <WhatsAppAction
+                    phone={config.whatsappPhone}
+                    label={t.waitlist.ctaLabel}
+                    message={buildWaitlistWhatsAppMessage({ lang })}
+                    copyLabel={t.common.copyText}
+                    copiedLabel={t.common.copied}
+                    variant="secondary"
+                    appendUtm={config.marketing?.appendUtmToWhatsApp !== false}
+                    tracking={{ kind: 'waitlist', source: 'storefront_strip' }}
+                  />
+                </div>
+              </div>
+            )}
             </div>
-            <div className="waitlist-actions">
-              <WhatsAppAction
-                phone={config.whatsappPhone}
-                label={t.waitlist.ctaLabel}
-                message={buildWaitlistWhatsAppMessage({ lang })}
-                copyLabel={t.common.copyText}
-                copiedLabel={t.common.copied}
-                variant="secondary"
+
+            <aside className="storefront-order-rail" aria-label={t.cart.drawerTitle}>
+              <CartOrderContent
+                lang={lang}
+                t={t}
+                cart={cart}
+                city={cartCity}
+                onCityChange={onCartCityChange}
+                whatsappPhone={config.whatsappPhone}
                 appendUtm={config.marketing?.appendUtmToWhatsApp !== false}
-                tracking={{ kind: 'waitlist', source: 'storefront_strip' }}
+                whatsappMessage={cartWaMessage ?? generalWaMessage}
+                generalWaMessage={generalWaMessage}
+                reconciledRemovedCount={reconciledRemovedCount}
+                onDismissReconciled={onDismissReconciled}
+                onRemoveBlock={onRemoveCartBlock}
+                onClearCart={onClearCart}
+                onSelectLot={(lotId) => {
+                  const found = activeLots.find((l) => l.lotId === lotId);
+                  if (found) {
+                    setCategoryFilter('ALL');
+                    handleSelectLot(found);
+                  }
+                }}
+                trackingSource="storefront_rail"
+                variant="rail"
               />
-            </div>
+            </aside>
           </div>
         )}
 

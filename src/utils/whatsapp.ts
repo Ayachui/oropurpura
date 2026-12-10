@@ -44,9 +44,14 @@ export function resolveLotPricePerGram(
   return resolveLotPricePerKg(lot, config) / 1000;
 }
 
+export function formatUsdPrice(amount: number): string {
+  const safe = Number.isFinite(amount) ? amount : 0;
+  const rounded = Math.round(safe * 100) / 100;
+  return `$${rounded.toFixed(2)}`;
+}
+
 export function formatBlockPrice(weightGrams: number, pricePerGram = 0.1): string {
-  const price = Math.round(weightGrams * pricePerGram * 100) / 100;
-  return `$${price.toFixed(2)}`;
+  return formatUsdPrice(weightGrams * pricePerGram);
 }
 
 export function buildWhatsAppUrl(phone: string, message: string): string {
@@ -63,6 +68,21 @@ export interface BlockWhatsAppParams {
   weight_g: number;
   priceFormatted: string;
   templates?: Partial<WhatsAppTemplates>;
+}
+
+export interface CartWhatsAppItem {
+  lotId: string;
+  lotTitle: string;
+  blockId: string;
+  weight_g: number;
+  priceUsd: number;
+  priceFormatted: string;
+}
+
+export interface CartWhatsAppParams {
+  lang: Lang;
+  items: CartWhatsAppItem[];
+  city?: string;
 }
 
 export function buildBlockWhatsAppMessage(params: Omit<BlockWhatsAppParams, 'phone'>): string {
@@ -102,6 +122,90 @@ export function buildGeneralWhatsAppMessage(
   return lang === 'es'
     ? templates?.generalEs?.trim() || DEFAULT_WHATSAPP_TEMPLATES.generalEs
     : templates?.generalEn?.trim() || DEFAULT_WHATSAPP_TEMPLATES.generalEn;
+}
+
+export function buildCartWhatsAppMessage(params: CartWhatsAppParams): string {
+  const { lang, items, city } = params;
+  if (items.length === 0) {
+    return buildGeneralWhatsAppMessage(lang);
+  }
+
+  const lotGroups = new Map<string, { lotId: string; lotTitle: string; rows: CartWhatsAppItem[] }>();
+  for (const item of items) {
+    const existing = lotGroups.get(item.lotId);
+    if (existing) {
+      existing.rows.push(item);
+    } else {
+      lotGroups.set(item.lotId, {
+        lotId: item.lotId,
+        lotTitle: item.lotTitle,
+        rows: [item],
+      });
+    }
+  }
+
+  const totalWeightGrams = items.reduce((sum, item) => sum + item.weight_g, 0);
+  const totalUsd = items.reduce((sum, item) => sum + item.priceUsd, 0);
+  const totalFormatted = formatUsdPrice(totalUsd);
+  const weightFormatted = totalWeightGrams.toLocaleString('en-US');
+  const lotIds = Array.from(lotGroups.keys());
+  const blockWord = lang === 'es' ? 'Bloque' : 'Block';
+  const countWord =
+    lang === 'es'
+      ? items.length === 1
+        ? '1 bloque'
+        : `${items.length} bloques`
+      : items.length === 1
+        ? '1 block'
+        : `${items.length} blocks`;
+
+  const lines: string[] = [
+    lang === 'es'
+      ? '¡Hola ORO PÚRPURA! Quiero confirmar mi pedido de cacao púrpura vivo:'
+      : 'Hello ORO PÚRPURA! I would like to confirm my living purple cacao order:',
+    '',
+  ];
+
+  for (const group of lotGroups.values()) {
+    lines.push(`• ${group.lotId} (${group.lotTitle})`);
+    for (const item of group.rows) {
+      lines.push(`  - ${blockWord} ${item.blockId} · ${item.weight_g} g · ${item.priceFormatted}`);
+    }
+  }
+
+  lines.push('');
+  lines.push(
+    lang === 'es'
+      ? `${lotIds.length === 1 ? 'Lote' : 'Lotes'}: ${lotIds.join(', ')}`
+      : `${lotIds.length === 1 ? 'Lot' : 'Lots'}: ${lotIds.join(', ')}`,
+  );
+  lines.push(
+    lang === 'es'
+      ? `Resumen: ${countWord} · ${weightFormatted} g total`
+      : `Summary: ${countWord} · ${weightFormatted} g total`,
+  );
+  lines.push(
+    lang === 'es'
+      ? `Total del pedido: *${totalFormatted} USD* (+ envío Servientrega)`
+      : `Order total: *${totalFormatted} USD* (+ Servientrega shipping)`,
+  );
+
+  const trimmedCity = city?.trim();
+  if (trimmedCity) {
+    lines.push(
+      lang === 'es'
+        ? `Ciudad para envío Servientrega: ${trimmedCity}`
+        : `Shipping city (Servientrega): ${trimmedCity}`,
+    );
+  } else {
+    lines.push(
+      lang === 'es'
+        ? 'Mi ciudad para calcular el envío Servientrega es: '
+        : 'My city for Servientrega shipping calculation is: ',
+    );
+  }
+
+  return lines.join('\n');
 }
 
 export function buildWaitlistWhatsAppMessage(params: {

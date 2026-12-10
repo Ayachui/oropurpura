@@ -16,8 +16,10 @@ interface WhatsAppActionProps {
   variant?: 'primary' | 'secondary' | 'dark';
   fullWidth?: boolean;
   compactCopy?: boolean;
+  compact?: boolean;
   tracking?: Omit<WhatsAppLeadTrackingParams, 'copied'>;
   appendUtm?: boolean;
+  onBeforeOpen?: () => void;
 }
 
 export function WhatsAppAction({
@@ -29,8 +31,10 @@ export function WhatsAppAction({
   variant = 'primary',
   fullWidth = false,
   compactCopy = false,
+  compact = false,
   tracking,
   appendUtm = true,
+  onBeforeOpen,
 }: WhatsAppActionProps) {
   const [copied, setCopied] = useState(false);
 
@@ -41,6 +45,7 @@ export function WhatsAppAction({
   );
 
   const handleCopy = async () => {
+    onBeforeOpen?.();
     const ok = await copyOrderText(enrichedMessage);
     if (ok) {
       setCopied(true);
@@ -55,7 +60,7 @@ export function WhatsAppAction({
     <div
       className={`wa-action-group ${fullWidth ? 'wa-full' : ''} ${
         compactCopy ? 'wa-compact-copy' : ''
-      }`}
+      } ${compact ? 'wa-compact-row' : ''}`}
     >
       <a
         href={buildWhatsAppUrl(phone, enrichedMessage)}
@@ -63,6 +68,7 @@ export function WhatsAppAction({
         rel="noopener noreferrer"
         className={`btn btn-${variant}`}
         onClick={() => {
+          onBeforeOpen?.();
           if (tracking) {
             trackWhatsAppLead({ ...tracking, copied: false });
           }

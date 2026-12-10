@@ -1,4 +1,6 @@
-import type { InventoryLot } from '../types/inventory';
+import { CONTENT } from '../data/content';
+import type { InventoryLot, Lang } from '../types/inventory';
+import { trackWhatsAppLead } from '../utils/marketingTracking';
 import { formatBlockPrice, resolveLotPricePerGram } from '../utils/whatsapp';
 
 interface TraceabilityViewProps {
@@ -7,6 +9,15 @@ interface TraceabilityViewProps {
   lotParam: string | null;
   blockParam: string | null;
   onBackToShop: () => void;
+  lang?: Lang;
+  isBlockInCart?: (lotId: string, blockId: string) => boolean;
+  onToggleCartBlock?: (lotId: string, blockId: string) => void;
+  cartCount?: number;
+  cartTotalFormatted?: string;
+  cartWhatsAppHref?: string;
+  cartLotIds?: string[];
+  cartBlockIds?: string[];
+  cartTotalUsd?: number;
 }
 
 export function TraceabilityView({
@@ -15,6 +26,15 @@ export function TraceabilityView({
   lotParam,
   blockParam,
   onBackToShop,
+  lang = 'es',
+  isBlockInCart,
+  onToggleCartBlock,
+  cartCount = 0,
+  cartTotalFormatted = '$0.00',
+  cartWhatsAppHref,
+  cartLotIds = [],
+  cartBlockIds = [],
+  cartTotalUsd = 0,
 }: TraceabilityViewProps) {
   const matchedLot =
     (lotParam
@@ -51,6 +71,14 @@ export function TraceabilityView({
   const inca = matchedLot.incaTrailLot;
   const incaTraceUrl = inca?.traceUrl || 'https://www.incatrailfoods.com/products';
   const lotPricePerGram = resolveLotPricePerGram(matchedLot, { pricePerGramUsd });
+  const cartCopy = CONTENT[lang].cart;
+  const blockAvailable = Boolean(
+    matchedLot.active && matchedBlock && matchedBlock.status === 'disponible',
+  );
+  const inCart =
+    blockAvailable && matchedBlock && isBlockInCart
+      ? isBlockInCart(matchedLot.lotId, matchedBlock.blockId)
+      : false;
 
   return (
     <section className="section trace-page">
@@ -168,11 +196,43 @@ export function TraceabilityView({
           </div>
 
           <div className="trace-cta-bar">
+            {blockAvailable && matchedBlock && onToggleCartBlock && (
+              <button
+                type="button"
+                className={`btn ${inCart ? 'btn-cart-toggle is-in-cart' : 'btn-primary'}`}
+                aria-pressed={inCart}
+                onClick={() => onToggleCartBlock(matchedLot.lotId, matchedBlock.blockId)}
+              >
+                {inCart ? cartCopy.traceInCartBtn : cartCopy.traceAddBlockBtn}
+              </button>
+            )}
+            {cartCount > 0 && cartWhatsAppHref && (
+              <a
+                href={cartWhatsAppHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+                onClick={() =>
+                  trackWhatsAppLead({
+                    kind: 'cart',
+                    source: 'trace_page_cart',
+                    lotId: cartLotIds.join(', '),
+                    blockId: cartBlockIds.join(', '),
+                    valueUsd: cartTotalUsd,
+                  })
+                }
+              >
+                <span className="wa-dot" aria-hidden="true" />
+                <span>{cartCopy.traceBuyCartBtn(cartTotalFormatted)}</span>
+              </a>
+            )}
             <a
               href={incaTraceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-primary"
+              className={
+                blockAvailable && onToggleCartBlock ? 'btn btn-secondary' : 'btn btn-primary'
+              }
             >
               Ver trazabilidad detallada en Inca Trail Foods ↗
             </a>

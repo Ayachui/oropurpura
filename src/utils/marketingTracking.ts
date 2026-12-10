@@ -24,7 +24,7 @@ export interface ResolvedMarketingConfig {
   appendUtmToWhatsApp: boolean;
 }
 
-export type WhatsAppLeadKind = 'block' | 'b2b' | 'general' | 'waitlist';
+export type WhatsAppLeadKind = 'block' | 'cart' | 'b2b' | 'general' | 'waitlist';
 
 export interface WhatsAppLeadTrackingParams {
   kind: WhatsAppLeadKind;
@@ -467,6 +467,51 @@ export function trackLotSelect(lotId: string, lotTitle: string, entryPriceUsd: n
   }
 }
 
+export function trackAddToCart(
+  lotId: string,
+  blockId: string,
+  lotTitle: string,
+  priceUsd: number,
+): void {
+  if (typeof window === 'undefined') return;
+  const w = window as MarketingWindow;
+  const itemLabel = `${lotId} · ${blockId} (${lotTitle})`;
+
+  if (activeMarketingConfig.ga4MeasurementId && w.gtag) {
+    w.gtag('event', 'add_to_cart', {
+      currency: 'USD',
+      value: priceUsd,
+      items: [
+        {
+          item_id: `${lotId}:${blockId}`,
+          item_name: itemLabel,
+          item_category: lotId,
+          price: priceUsd,
+          quantity: 1,
+        },
+      ],
+    });
+  }
+  if (activeMarketingConfig.metaPixelId && w.fbq) {
+    w.fbq('track', 'AddToCart', {
+      content_ids: [`${lotId}:${blockId}`],
+      content_name: itemLabel,
+      content_type: 'product',
+      currency: 'USD',
+      value: priceUsd,
+    });
+  }
+  if (activeMarketingConfig.tiktokPixelId && w.ttq?.track) {
+    w.ttq.track('AddToCart', {
+      content_id: `${lotId}:${blockId}`,
+      content_name: itemLabel,
+      content_type: 'product',
+      currency: 'USD',
+      value: priceUsd,
+    });
+  }
+}
+
 export function trackWhatsAppLead(params: WhatsAppLeadTrackingParams): void {
   if (typeof window === 'undefined') return;
   const w = window as MarketingWindow;
@@ -484,11 +529,13 @@ export function trackWhatsAppLead(params: WhatsAppLeadTrackingParams): void {
     utm_campaign: attr?.utmCampaign,
   };
 
+  const isOrderLead = params.kind === 'block' || params.kind === 'cart' || params.kind === 'b2b';
+
   if (activeMarketingConfig.ga4MeasurementId && w.gtag) {
     w.gtag('event', 'generate_lead', payload);
   }
   if (activeMarketingConfig.metaPixelId && w.fbq) {
-    w.fbq('track', params.kind === 'block' || params.kind === 'b2b' ? 'Lead' : 'Contact', {
+    w.fbq('track', isOrderLead ? 'Lead' : 'Contact', {
       content_name: params.lotId ? `${params.lotId}${params.blockId ? ` · ${params.blockId}` : ''}` : params.source,
       content_category: params.kind,
       currency: 'USD',
@@ -496,7 +543,7 @@ export function trackWhatsAppLead(params: WhatsAppLeadTrackingParams): void {
     });
   }
   if (activeMarketingConfig.tiktokPixelId && w.ttq?.track) {
-    w.ttq.track(params.kind === 'block' || params.kind === 'b2b' ? 'SubmitForm' : 'Contact', {
+    w.ttq.track(isOrderLead ? 'SubmitForm' : 'Contact', {
       content_id: params.blockId || params.lotId || params.source,
       content_type: 'product',
       currency: 'USD',

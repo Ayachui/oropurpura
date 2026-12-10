@@ -1,6 +1,11 @@
 import type { Lang } from '../types/inventory';
+import { CONTENT } from '../data/content';
 import { SCIENCE_CODEX_CONTENT } from '../data/scienceCodexContent';
-import { trackWhatsAppLead } from '../utils/marketingTracking';
+import {
+  appendAttributionToMessage,
+  readStoredAttribution,
+  trackWhatsAppLead,
+} from '../utils/marketingTracking';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 interface ScienceCodexViewProps {
@@ -9,6 +14,13 @@ interface ScienceCodexViewProps {
   whatsappPhone: string;
   onBackToHome: () => void;
   onOpenStorefront: () => void;
+  cartCount?: number;
+  cartTotalFormatted?: string;
+  cartWaMessage?: string | null;
+  cartLotIds?: string[];
+  cartBlockIds?: string[];
+  cartTotalUsd?: number;
+  appendUtm?: boolean;
 }
 
 export function ScienceCodexView({
@@ -17,9 +29,26 @@ export function ScienceCodexView({
   whatsappPhone,
   onBackToHome,
   onOpenStorefront,
+  cartCount = 0,
+  cartTotalFormatted = '$0.00',
+  cartWaMessage = null,
+  cartLotIds = [],
+  cartBlockIds = [],
+  cartTotalUsd = 0,
+  appendUtm = true,
 }: ScienceCodexViewProps) {
   const c = SCIENCE_CODEX_CONTENT[lang];
   const matrix = c.matrix;
+  const hasCart = cartCount > 0 && Boolean(cartWaMessage);
+  const rawClosingWaMessage = hasCart && cartWaMessage ? cartWaMessage : c.closing.waPrefillMessage;
+  const closingWaMessage = appendAttributionToMessage(
+    rawClosingWaMessage,
+    readStoredAttribution(),
+    appendUtm,
+  );
+  const closingWaLabel = hasCart
+    ? CONTENT[lang].cart.whatsappWithCartLabel(cartTotalFormatted)
+    : c.closing.secondaryWaCta;
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
@@ -162,30 +191,32 @@ export function ScienceCodexView({
               <p className="beyond-panel-lead">{matrix.lead}</p>
             </div>
 
-            <table className="beyond-matrix">
-              <thead>
-                <tr>
-                  <th scope="col">{matrix.colCriterion}</th>
-                  <th scope="col">{matrix.colCommodity}</th>
-                  <th scope="col">{matrix.colCertified}</th>
-                  <th scope="col" className="beyond-col-oro">
-                    {matrix.colZamora}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {matrix.rows.map((row) => (
-                  <tr key={row.criterion}>
-                    <td data-label={matrix.colCriterion}>{row.criterion}</td>
-                    <td data-label={matrix.colCommodity}>{row.commodity}</td>
-                    <td data-label={matrix.colCertified}>{row.certified}</td>
-                    <td data-label={matrix.colZamora} className="beyond-col-oro">
-                      {row.zamora}
-                    </td>
+            <div className="beyond-matrix-scroll">
+              <table className="beyond-matrix">
+                <thead>
+                  <tr>
+                    <th scope="col">{matrix.colCriterion}</th>
+                    <th scope="col">{matrix.colCommodity}</th>
+                    <th scope="col">{matrix.colCertified}</th>
+                    <th scope="col" className="beyond-col-oro">
+                      {matrix.colZamora}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {matrix.rows.map((row) => (
+                    <tr key={row.criterion}>
+                      <td data-label={matrix.colCriterion}>{row.criterion}</td>
+                      <td data-label={matrix.colCommodity}>{row.commodity}</td>
+                      <td data-label={matrix.colCertified}>{row.certified}</td>
+                      <td data-label={matrix.colZamora} className="beyond-col-oro">
+                        {row.zamora}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
             <div className="beyond-biosphere-note">
               <p className="beyond-biosphere-tag">{matrix.biosphereTag}</p>
@@ -231,14 +262,26 @@ export function ScienceCodexView({
                 {availableBlocksCount > 0 ? c.hero.shopCta(availableBlocksCount) : c.closing.primaryCta}
               </button>
               <a
-                href={buildWhatsAppUrl(whatsappPhone, c.closing.waPrefillMessage)}
+                href={buildWhatsAppUrl(whatsappPhone, closingWaMessage)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-secondary btn-lg"
-                onClick={() => trackWhatsAppLead({ kind: 'general', source: 'science_codex' })}
+                onClick={() =>
+                  trackWhatsAppLead(
+                    hasCart
+                      ? {
+                          kind: 'cart',
+                          source: 'science_codex',
+                          lotId: cartLotIds.join(', '),
+                          blockId: cartBlockIds.join(', '),
+                          valueUsd: cartTotalUsd,
+                        }
+                      : { kind: 'general', source: 'science_codex' },
+                  )
+                }
               >
                 <span className="wa-dot" aria-hidden="true" />
-                <span>{c.closing.secondaryWaCta}</span>
+                <span>{closingWaLabel}</span>
               </a>
             </div>
           </div>

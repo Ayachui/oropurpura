@@ -290,6 +290,51 @@ export interface SiteContent {
     drawerCta: string;
     footerLink: string;
   };
+  cart: {
+    headerLabel: string;
+    headerAriaLabel: (count: number, total: string) => string;
+    railEyebrow: string;
+    drawerTitle: string;
+    itemCountBadge: (count: number) => string;
+    emptyTitle: string;
+    emptyBody: string;
+    emptyExploreBtn: string;
+    emptyConsultationLabel: string;
+    clearBtn: string;
+    removeBlockAria: (blockId: string, lotId: string) => string;
+    lotsIncludedLabel: string;
+    totalWeightLabel: string;
+    totalCupsLabel: (cups: number) => string;
+    cityLabel: string;
+    cityPlaceholder: string;
+    totalLabel: string;
+    shippingExtraNote: string;
+    checkoutWhatsappBtn: (total: string) => string;
+    whatsappWithCartLabel: (total: string) => string;
+    headerWhatsappOrderLabel: (total: string) => string;
+    addToCartCta: string;
+    inCartCta: string;
+    inCartPill: string;
+    lotInCartBadge: (count: number) => string;
+    quickBuySingleCta: string;
+    orderFullCartCta: (total: string) => string;
+    addAndOrderAllCta: (total: string) => string;
+    dockLotsSummary: (lotIds: string[]) => string;
+    dockMetaSummary: (count: number, totalGrams: number) => string;
+    dockReviewBtn: string;
+    dockWhatsappBtn: string;
+    homeQuickPickTitle: string;
+    homeQuickPickHint: string;
+    homeMoreBlocksLink: (extraCount: number) => string;
+    homeSelectedFromLot: (count: number) => string;
+    toastAdded: (blockId: string, total: string) => string;
+    toastRemoved: (blockId: string) => string;
+    reconciledRemovedBanner: (count: number) => string;
+    dismissNoticeAria: string;
+    traceAddBlockBtn: string;
+    traceInCartBtn: string;
+    traceBuyCartBtn: (total: string) => string;
+  };
   footer: {
     address: string;
     ecosystem: string;
@@ -592,7 +637,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       afterRitualEyebrow: 'EDICIONES LIMITADAS DE ZAMORA • TIRAJE NUMERADO',
       afterRitualTitle: '¿Listo para probar tu primer bloque vivo?',
       afterRitualSub:
-        'Explora los bloques disponibles de la cosecha actual y reserva tu pieza numerada en 1 clic por WhatsApp.',
+        'Explora los bloques disponibles de la cosecha actual, agrega uno o varios a tu pedido y confirma por WhatsApp.',
       afterRitualBtn: 'Comprar mi bloque →',
       afterOriginEyebrow: 'ENVÍOS SERVIENTREGA (24–48 H) A LAS 24 PROVINCIAS',
       afterOriginTitle: 'Reserva tu bloque único de esta añada',
@@ -603,7 +648,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       closingTitle: 'Elige tu bloque y recíbelo en 24\u2060–\u206048\u00A0h',
       closingSub: (count) =>
         count > 0
-          ? `Hoy tenemos ${count} ${count === 1 ? 'bloque artesanal disponible' : 'bloques artesanales disponibles'} con peso exacto verificado. Reserva directo sin carrito complicado.`
+          ? `Hoy tenemos ${count} ${count === 1 ? 'bloque artesanal disponible' : 'bloques artesanales disponibles'} con peso exacto verificado. Arma tu pedido en 1 toque y envíalo directo por WhatsApp sin cuentas ni formularios.`
           : 'Escríbenos por WhatsApp para reservar tu bloque de la próxima cosecha en preparación.',
       closingBtn: 'Comprar ahora — Ver bloques →',
       closingWaBtn: 'Consultar por WhatsApp',
@@ -665,9 +710,9 @@ export const CONTENT: Record<Lang, SiteContent> = {
       step2Eyebrow: 'PASO 2 · ELIGE EL TAMAÑO DE TU BLOQUE',
       step2Title: 'Bloques artesanales de esta cosecha',
       steps: [
-        '1. Elige tu cosecha arriba',
-        '2. Escoge un bloque disponible según su peso',
-        '3. Reserva por WhatsApp y recibe por Servientrega',
+        '1. Elige tus cosechas y agrega uno o varios bloques al pedido',
+        '2. Revisa los números de lote, gramaje y suma total en vivo',
+        '3. Compra por WhatsApp con el resumen completo listo para Servientrega',
       ],
       starterBadge: 'IDEAL PARA EMPEZAR',
       lotStatusBadge: 'MICRO-LOTE ARTESANAL',
@@ -836,6 +881,68 @@ export const CONTENT: Record<Lang, SiteContent> = {
       drawerText: '¿Quieres ver el desglose molecular y el glosario de términos?',
       drawerCta: 'Abrir Códice Biohacker (/ciencia) →',
       footerLink: 'Códice Biohacker (/ciencia)',
+    },
+    cart: {
+      headerLabel: 'Pedido',
+      headerAriaLabel: (count, total) =>
+        count > 0
+          ? `Abrir pedido actual: ${count} ${count === 1 ? 'bloque' : 'bloques'}, total ${total} USD`
+          : 'Abrir resumen de pedido (vacío)',
+      railEyebrow: 'TU SELECCIÓN EN VIVO',
+      drawerTitle: 'Tu Pedido ORO PÚRPURA',
+      itemCountBadge: (count) =>
+        count === 1 ? '1 bloque' : `${count} bloques`,
+      emptyTitle: 'Aún no has sumado bloques',
+      emptyBody:
+        'Agrega uno o varios bloques numerados (incluso de diferentes cosechas) y enviaremos el resumen exacto con lotes y total a WhatsApp.',
+      emptyExploreBtn: 'Explorar bloques disponibles →',
+      emptyConsultationLabel: '¿Dudas antes de elegir? Consultar por WhatsApp',
+      clearBtn: 'Vaciar',
+      removeBlockAria: (blockId, lotId) => `Quitar bloque ${blockId} de ${lotId}`,
+      lotsIncludedLabel: 'Lotes incluidos',
+      totalWeightLabel: 'Peso neto total',
+      totalCupsLabel: (cups) => `≈ ${cups} tazas de 20 g`,
+      cityLabel: 'Ciudad de envío (opcional)',
+      cityPlaceholder: 'Ej. Quito, Guayaquil, Cuenca…',
+      totalLabel: 'Total estimado',
+      shippingExtraNote: '+ envío Servientrega calculado en WhatsApp',
+      checkoutWhatsappBtn: (total) => `Comprar en WhatsApp · ${total} →`,
+      whatsappWithCartLabel: (total) => `Comprar pedido en WhatsApp (${total}) →`,
+      headerWhatsappOrderLabel: (total) => `WhatsApp · ${total}`,
+      addToCartCta: '+ Agregar al pedido',
+      inCartCta: '✓ En tu pedido · Quitar',
+      inCartPill: 'EN TU PEDIDO',
+      lotInCartBadge: (count) =>
+        count === 1 ? '✓ 1 en pedido' : `✓ ${count} en pedido`,
+      quickBuySingleCta: 'Solo este bloque →',
+      orderFullCartCta: (total) => `WhatsApp pedido (${total}) →`,
+      addAndOrderAllCta: (total) => `Sumar y pedir (${total}) →`,
+      dockLotsSummary: (lotIds) =>
+        lotIds.length === 1
+          ? lotIds[0]
+          : lotIds.length <= 2
+            ? lotIds.join(' + ')
+            : `${lotIds.slice(0, 2).join(', ')} +${lotIds.length - 2}`,
+      dockMetaSummary: (count, totalGrams) =>
+        `${count} ${count === 1 ? 'bloque' : 'bloques'} · ${totalGrams} g`,
+      dockReviewBtn: 'Ver pedido',
+      dockWhatsappBtn: 'WhatsApp →',
+      homeQuickPickTitle: 'Agrega un bloque directo a tu pedido:',
+      homeQuickPickHint: 'Toca un bloque para sumarlo o quitarlo',
+      homeMoreBlocksLink: (extraCount) =>
+        extraCount > 0 ? `+${extraCount} más en vitrina →` : 'Ver detalle del lote →',
+      homeSelectedFromLot: (count) =>
+        count === 1 ? '1 bloque de este lote en tu pedido' : `${count} bloques de este lote en tu pedido`,
+      toastAdded: (blockId, total) => `Bloque ${blockId} agregado · Total ${total}`,
+      toastRemoved: (blockId) => `Bloque ${blockId} quitado del pedido`,
+      reconciledRemovedBanner: (count) =>
+        count === 1
+          ? '1 bloque de tu selección previa se vendió recientemente y fue retirado automáticamente.'
+          : `${count} bloques de tu selección previa se vendieron recientemente y fueron retirados automáticamente.`,
+      dismissNoticeAria: 'Cerrar aviso',
+      traceAddBlockBtn: '+ Agregar este bloque al pedido',
+      traceInCartBtn: '✓ Bloque en tu pedido · Quitar',
+      traceBuyCartBtn: (total) => `Comprar pedido en WhatsApp (${total}) →`,
     },
     footer: {
       address: 'Zamora, Zamora-Chinchipe, Ecuador',
@@ -1138,7 +1245,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       afterRitualEyebrow: 'LIMITED ZAMORA EDITIONS • NUMBERED RUNS',
       afterRitualTitle: 'Ready to try your first living block?',
       afterRitualSub:
-        'Browse available numbered blocks from the current harvest and reserve yours in 1 click on WhatsApp.',
+        'Browse available numbered blocks from the current harvest, add one or more to your order, and confirm via WhatsApp.',
       afterRitualBtn: 'Buy my block →',
       afterOriginEyebrow: 'SERVIENTREGA SHIPPING (24–48 H) ACROSS ALL 24 PROVINCES',
       afterOriginTitle: 'Reserve your unique block from this vintage',
@@ -1149,7 +1256,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       closingTitle: 'Pick your block & receive it in 24\u2060–\u206048\u00A0h',
       closingSub: (count) =>
         count > 0
-          ? `${count} ${count === 1 ? 'artisan block is' : 'artisan blocks are'} available today with verified exact weight. Reserve directly without a clunky checkout.`
+          ? `${count} ${count === 1 ? 'artisan block is' : 'artisan blocks are'} available today with verified exact weight. Build your order in 1 tap and send directly to WhatsApp with zero accounts or forms.`
           : 'Message us on WhatsApp to reserve a block from our upcoming harvest.',
       closingBtn: 'Buy now — View blocks →',
       closingWaBtn: 'Ask on WhatsApp',
@@ -1211,9 +1318,9 @@ export const CONTENT: Record<Lang, SiteContent> = {
       step2Eyebrow: 'STEP 2 · PICK YOUR BLOCK WEIGHT',
       step2Title: 'Artisan blocks from this harvest',
       steps: [
-        '1. Pick a harvest above',
-        '2. Choose an available block by weight',
-        '3. Reserve via WhatsApp for Servientrega delivery',
+        '1. Pick harvests & add one or more numbered blocks to your order',
+        '2. Review lot numbers, net weight & live total sum',
+        '3. Send to WhatsApp with full order summary ready for Servientrega',
       ],
       starterBadge: 'GREAT FIRST BLOCK',
       lotStatusBadge: 'ARTISAN MICRO-LOT',
@@ -1382,6 +1489,68 @@ export const CONTENT: Record<Lang, SiteContent> = {
       drawerText: 'Want the molecular breakdown & glossary of lab acronyms?',
       drawerCta: 'Open Biohacker Codex (/ciencia) →',
       footerLink: 'Biohacker Codex (/ciencia)',
+    },
+    cart: {
+      headerLabel: 'Order',
+      headerAriaLabel: (count, total) =>
+        count > 0
+          ? `Open current order: ${count} ${count === 1 ? 'block' : 'blocks'}, total ${total} USD`
+          : 'Open order summary (empty)',
+      railEyebrow: 'LIVE SELECTION',
+      drawerTitle: 'Your ORO PÚRPURA Order',
+      itemCountBadge: (count) =>
+        count === 1 ? '1 block' : `${count} blocks`,
+      emptyTitle: 'Your order is still empty',
+      emptyBody:
+        'Add one or more numbered blocks (even across different harvests) and we will send the exact lot list and total sum straight to WhatsApp.',
+      emptyExploreBtn: 'Browse available blocks →',
+      emptyConsultationLabel: 'Questions first? Ask via WhatsApp',
+      clearBtn: 'Clear',
+      removeBlockAria: (blockId, lotId) => `Remove block ${blockId} from ${lotId}`,
+      lotsIncludedLabel: 'Included lots',
+      totalWeightLabel: 'Total net weight',
+      totalCupsLabel: (cups) => `≈ ${cups} cups (20 g)`,
+      cityLabel: 'Delivery city (optional)',
+      cityPlaceholder: 'e.g. Quito, Guayaquil, Cuenca…',
+      totalLabel: 'Estimated total',
+      shippingExtraNote: '+ Servientrega shipping calculated on WhatsApp',
+      checkoutWhatsappBtn: (total) => `Buy on WhatsApp · ${total} →`,
+      whatsappWithCartLabel: (total) => `Send order to WhatsApp (${total}) →`,
+      headerWhatsappOrderLabel: (total) => `WhatsApp · ${total}`,
+      addToCartCta: '+ Add to order',
+      inCartCta: '✓ In order · Remove',
+      inCartPill: 'IN YOUR ORDER',
+      lotInCartBadge: (count) =>
+        count === 1 ? '✓ 1 in order' : `✓ ${count} in order`,
+      quickBuySingleCta: 'This block only →',
+      orderFullCartCta: (total) => `WhatsApp order (${total}) →`,
+      addAndOrderAllCta: (total) => `Add & order (${total}) →`,
+      dockLotsSummary: (lotIds) =>
+        lotIds.length === 1
+          ? lotIds[0]
+          : lotIds.length <= 2
+            ? lotIds.join(' + ')
+            : `${lotIds.slice(0, 2).join(', ')} +${lotIds.length - 2}`,
+      dockMetaSummary: (count, totalGrams) =>
+        `${count} ${count === 1 ? 'block' : 'blocks'} · ${totalGrams} g`,
+      dockReviewBtn: 'Review',
+      dockWhatsappBtn: 'WhatsApp →',
+      homeQuickPickTitle: 'Quick-add a block directly to your order:',
+      homeQuickPickHint: 'Tap any block to add or remove',
+      homeMoreBlocksLink: (extraCount) =>
+        extraCount > 0 ? `+${extraCount} more in storefront →` : 'View lot details →',
+      homeSelectedFromLot: (count) =>
+        count === 1 ? '1 block from this lot in your order' : `${count} blocks from this lot in your order`,
+      toastAdded: (blockId, total) => `Block ${blockId} added · Total ${total}`,
+      toastRemoved: (blockId) => `Block ${blockId} removed from order`,
+      reconciledRemovedBanner: (count) =>
+        count === 1
+          ? '1 block from your previous selection was recently sold and automatically removed.'
+          : `${count} blocks from your previous selection were recently sold and automatically removed.`,
+      dismissNoticeAria: 'Dismiss notice',
+      traceAddBlockBtn: '+ Add this block to order',
+      traceInCartBtn: '✓ In your order · Remove',
+      traceBuyCartBtn: (total) => `Buy order on WhatsApp (${total}) →`,
     },
     footer: {
       address: 'Zamora, Zamora-Chinchipe, Ecuador',

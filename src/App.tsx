@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AdminView } from './components/AdminView';
 import { BrandLogo } from './components/BrandLogo';
+import { CartDrawer } from './components/CartDrawer';
+import { FloatingCartDock } from './components/FloatingCartDock';
 import { LiveLotShowcase } from './components/LiveLotShowcase';
 import { ScienceCodexView } from './components/ScienceCodexView';
 import { TraceabilityView } from './components/TraceabilityView';
@@ -11,6 +13,18 @@ import rawInventory from './data/inventory.json';
 import { LEGACY_RELEASED_LOTS } from './data/legacyBatches';
 import { SCIENCE_CODEX_CONTENT } from './data/scienceCodexContent';
 import type { InventoryData, Lang } from './types/inventory';
+import {
+  CART_STORAGE_KEY,
+  addCartRef,
+  hasCartRef,
+  makeCartBlockKey,
+  readStoredCart,
+  removeCartRef,
+  resolveCartSummary,
+  toggleCartRef,
+  writeStoredCart,
+  type PersistedCartState,
+} from './utils/cart';
 import {
   fetchCloudInventory,
   saveCloudInventory,
@@ -28,6 +42,7 @@ import {
   captureAttributionFromUrl,
   initMarketingPixels,
   readStoredAttribution,
+  trackAddToCart,
   trackLotSelect,
   trackPageView,
   trackViewStorefront,
@@ -36,6 +51,7 @@ import {
 import { sortStorefrontLots } from './utils/storefrontSort';
 import {
   buildB2BWhatsAppMessage,
+  buildCartWhatsAppMessage,
   buildGeneralWhatsAppMessage,
   buildWaitlistWhatsAppMessage,
   buildWhatsAppUrl,
@@ -145,9 +161,40 @@ export function App() {
     Promise.resolve({ ok: true }),
   );
   const [storefrontInitialLotId, setStorefrontInitialLotId] = useState<string | null>(null);
+  const [storefrontSelectNonce, setStorefrontSelectNonce] = useState(0);
   const [traceParams, setTraceParams] = useState<{ lote: string | null; bloque: string | null }>(
     extractTraceParams,
   );
+  const [cartState, setCartState] = useState<PersistedCartState>(readStoredCart);
+  const cartStateRef = useRef<PersistedCartState>(cartState);
+  useEffect(() => {
+    cartStateRef.current = cartState;
+  }, [cartState]);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+  const [cartToast, setCartToast] = useState<string | null>(null);
+  const [reconciledRemovedCount, setReconciledRemovedCount] = useState(0);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showCartToast = useCallback((message: string) => {
+    if (toastTimerRef.current !== null && typeof window !== 'undefined') {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setCartToast(message);
+    if (typeof window !== 'undefined') {
+      toastTimerRef.current = window.setTimeout(() => {
+        setCartToast(null);
+        toastTimerRef.current = null;
+      }, 2400);
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null && typeof window !== 'undefined') {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const t = CONTENT[lang];
 
@@ -241,6 +288,12 @@ export function App() {
       }
     };
     const onStorage = (e: StorageEvent) => {
+      if (e.key === CART_STORAGE_KEY) {
+        const nextCart = readStoredCart();
+        cartStateRef.current = nextCart;
+        setCartState(nextCart);
+        return;
+      }
       if (e.key !== ADMIN_STORAGE_KEY || !e.newValue) return;
       try {
         const parsed = JSON.parse(e.newValue) as InventoryData;
@@ -363,6 +416,7 @@ export function App() {
   const navigateTo = (nextPage: PageView, anchorId?: string) => {
     setPage(nextPage);
     setMobileMenuOpen(false);
+    setCartDrawerOpen(false);
     const targetPath =
       nextPage === 'storefront'
         ? '/bloques'
@@ -497,6 +551,103 @@ export function App() {
     }
   }, [page, lang, t.meta.title, t.showcase.title, inventory.config.marketing, activeLots.length, totalAvailableBlocks]);
 
+  const cartSummary = resolveCartSummary(cartState.items, inventory, lang);
+
+  useEffect(() => {
+    if (cloudSyncState === 'loading' || cartSummary.removedRefs.length === 0) return;
+    const removedKeys = new Set(
+      cartSummary.removedRefs.map((ref) => makeCartBlockKey(ref.lotId, ref.blockId)),
+    );
+    const prev = cartStateRef.current;
+    const filtered = prev.items.filter(
+      (item) => !removedKeys.has(makeCartBlockKey(item.lotId, item.blockId)),
+    );
+    if (filtered.length === prev.items.length) return;
+    const next = { ...prev, items: filtered };
+    cartStateRef.current = next;
+    setCartState(next);
+    writeStoredCart(next);
+    setReconciledRemovedCount((count) => count + (prev.items.length - filtered.length));
+  }, [cloudSyncState, cartSummary.removedRefs]);
+
+  const handleToggleCartBlock = useCallback(
+    (lotId: string, blockId: string) => {
+      const prev = cartStateRef.current;
+      const { next, added } = toggleCartRef(prev.items, lotId, blockId);
+      const nextState: PersistedCartState = { ...prev, items: next };
+      cartStateRef.current = nextState;
+      setCartState(nextState);
+      writeStoredCart(nextState);
+
+      const nextSummary = resolveCartSummary(next, inventoryRef.current, lang);
+      if (added) {
+        const addedKey = makeCartBlockKey(lotId, blockId);
+        const addedItem = nextSummary.items.find((item) => item.key === addedKey);
+        if (addedItem) {
+          trackAddToCart(addedItem.lotId, addedItem.blockId, addedItem.lotTitle, addedItem.priceUsd);
+        }
+        showCartToast(t.cart.toastAdded(blockId, nextSummary.totalFormatted));
+      } else {
+        showCartToast(t.cart.toastRemoved(blockId));
+      }
+    },
+    [lang, showCartToast, t.cart],
+  );
+
+  const handleAddCartBlock = useCallback(
+    (lotId: string, blockId: string) => {
+      const prev = cartStateRef.current;
+      if (hasCartRef(prev.items, lotId, blockId)) return;
+      const next = addCartRef(prev.items, lotId, blockId);
+      const nextState: PersistedCartState = { ...prev, items: next };
+      cartStateRef.current = nextState;
+      setCartState(nextState);
+      writeStoredCart(nextState);
+
+      const nextSummary = resolveCartSummary(next, inventoryRef.current, lang);
+      const addedKey = makeCartBlockKey(lotId, blockId);
+      const addedItem = nextSummary.items.find((item) => item.key === addedKey);
+      if (addedItem) {
+        trackAddToCart(addedItem.lotId, addedItem.blockId, addedItem.lotTitle, addedItem.priceUsd);
+      }
+      showCartToast(t.cart.toastAdded(blockId, nextSummary.totalFormatted));
+    },
+    [lang, showCartToast, t.cart],
+  );
+
+  const handleRemoveCartBlock = useCallback(
+    (lotId: string, blockId: string) => {
+      const prev = cartStateRef.current;
+      const next = removeCartRef(prev.items, lotId, blockId);
+      if (next === prev.items) return;
+      const nextState: PersistedCartState = { ...prev, items: next };
+      cartStateRef.current = nextState;
+      setCartState(nextState);
+      writeStoredCart(nextState);
+      showCartToast(t.cart.toastRemoved(blockId));
+    },
+    [showCartToast, t.cart],
+  );
+
+  const handleClearCart = useCallback(() => {
+    const prev = cartStateRef.current;
+    if (prev.items.length === 0) return;
+    const nextState: PersistedCartState = { ...prev, items: [] };
+    cartStateRef.current = nextState;
+    setCartState(nextState);
+    writeStoredCart(nextState);
+  }, []);
+
+  const handleCartCityChange = useCallback((city: string) => {
+    const prev = cartStateRef.current;
+    const sanitized = city.slice(0, 80);
+    if (prev.city === sanitized) return;
+    const nextState: PersistedCartState = { ...prev, city: sanitized };
+    cartStateRef.current = nextState;
+    setCartState(nextState);
+    writeStoredCart(nextState);
+  }, []);
+
   const b2bDiscount = inventory.config.b2bDiscountPercent ?? 40;
   const generalWaMessage = buildGeneralWhatsAppMessage(
     lang,
@@ -509,11 +660,37 @@ export function App() {
     inventory.config.whatsappTemplates,
   );
   const appendUtmEnabled = inventory.config.marketing?.appendUtmToWhatsApp !== false;
-  const trackedGeneralWaMessage = appendAttributionToMessage(
-    generalWaMessage,
+  const hasCartOrder = cartSummary.itemCount > 0;
+  const cartWaMessage = hasCartOrder
+    ? buildCartWhatsAppMessage({
+        lang,
+        items: cartSummary.items,
+        city: cartState.city,
+      })
+    : null;
+  const effectiveWaMessage = cartWaMessage ?? generalWaMessage;
+  const trackedEffectiveWaMessage = appendAttributionToMessage(
+    effectiveWaMessage,
     readStoredAttribution(),
     appendUtmEnabled,
   );
+  const effectiveWaHref = buildWhatsAppUrl(
+    inventory.config.whatsappPhone,
+    trackedEffectiveWaMessage,
+  );
+  const buildWaTracking = (source: string) =>
+    hasCartOrder
+      ? {
+          kind: 'cart' as const,
+          source,
+          lotId: cartSummary.lotIds.join(', '),
+          blockId: cartSummary.blockIds.join(', '),
+          valueUsd: cartSummary.totalUsd,
+        }
+      : {
+          kind: 'general' as const,
+          source,
+        };
   const waitlistGeneralMessage = buildWaitlistWhatsAppMessage({ lang });
   const trackedWaitlistGeneralMessage = appendAttributionToMessage(
     waitlistGeneralMessage,
@@ -540,6 +717,9 @@ export function App() {
   const openStorefront = (e?: React.MouseEvent, lotId?: string) => {
     if (e) e.preventDefault();
     setStorefrontInitialLotId(lotId ?? null);
+    if (lotId) {
+      setStorefrontSelectNonce((prev) => prev + 1);
+    }
     navigateTo('storefront');
   };
 
@@ -548,8 +728,17 @@ export function App() {
     navigateTo('science');
   };
 
+  const isBuyerPage = page !== 'admin' && page !== 'guide';
+  const rootClasses = [
+    `page-${page}`,
+    page === 'home' && !hasCartOrder ? 'has-floating-cta' : '',
+    isBuyerPage && hasCartOrder ? 'has-cart-dock' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <div id="top" className={page === 'home' ? 'has-floating-cta' : ''}>
+    <div id="top" className={rootClasses}>
       {/* Sticky Header */}
       <header className="site-header">
         <div className="container header-inner">
@@ -600,7 +789,7 @@ export function App() {
             </a>
           </nav>
 
-          <div className="header-controls">
+          <div className={`header-controls ${hasCartOrder ? 'has-cart-items' : ''}`}>
             <div className="lang-switch" role="group" aria-label="Language">
               <button
                 type="button"
@@ -633,7 +822,7 @@ export function App() {
             {page !== 'storefront' && (
               <a
                 href="/bloques"
-                className="header-buy-cta"
+                className={`header-buy-cta ${hasCartOrder ? 'hide-on-xs-with-cart' : ''}`}
                 onClick={(e) => openStorefront(e)}
               >
                 <span className="header-buy-dot" aria-hidden="true" />
@@ -644,17 +833,54 @@ export function App() {
               </a>
             )}
 
+            {isBuyerPage && (
+              <button
+                type="button"
+                className={`header-cart-btn ${hasCartOrder ? 'has-items' : ''}`}
+                onClick={() => setCartDrawerOpen(true)}
+                aria-label={t.cart.headerAriaLabel(
+                  cartSummary.itemCount,
+                  cartSummary.totalFormatted,
+                )}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M6 8h12l-1 12H7L6 8z"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M9 8V6a3 3 0 0 1 6 0v2"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                {hasCartOrder ? (
+                  <>
+                    <span className="header-cart-count mono">{cartSummary.itemCount}</span>
+                    <span className="header-cart-total mono">{cartSummary.totalFormatted}</span>
+                  </>
+                ) : (
+                  <span className="header-cart-label">{t.cart.headerLabel}</span>
+                )}
+              </button>
+            )}
+
             <a
-              href={buildWhatsAppUrl(inventory.config.whatsappPhone, trackedGeneralWaMessage)}
+              href={effectiveWaHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="header-wa-outline"
-              onClick={() =>
-                trackWhatsAppLead({ kind: 'general', source: 'header_wa_btn' })
-              }
+              className={`header-wa-outline ${hasCartOrder ? 'has-cart-order' : ''}`}
+              onClick={() => trackWhatsAppLead(buildWaTracking('header_wa_btn'))}
             >
               <span className="wa-dot" aria-hidden="true" />
-              <span>{t.nav.whatsappDirect}</span>
+              <span>
+                {hasCartOrder
+                  ? t.cart.headerWhatsappOrderLabel(cartSummary.totalFormatted)
+                  : t.nav.whatsappDirect}
+              </span>
             </a>
 
             <button
@@ -685,6 +911,22 @@ export function App() {
             <a href="/bloques" className="mobile-shop-link" onClick={(e) => openStorefront(e)}>
               {t.nav.buyCta} — {t.nav.blocks} ({totalAvailableBlocks}) →
             </a>
+            {isBuyerPage && hasCartOrder && (
+              <button
+                type="button"
+                className="mobile-cart-link"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setCartDrawerOpen(true);
+                }}
+              >
+                <span>
+                  {t.cart.drawerTitle} ({t.cart.itemCountBadge(cartSummary.itemCount)} ·{' '}
+                  {cartSummary.totalFormatted})
+                </span>
+                <span aria-hidden="true">→</span>
+              </button>
+            )}
             <a href="/#diferencia" onClick={(e) => handleAnchorClick(e, 'diferencia')}>
               {t.nav.difference}
             </a>
@@ -723,12 +965,16 @@ export function App() {
             <div className="mobile-drawer-cta">
               <WhatsAppAction
                 phone={inventory.config.whatsappPhone}
-                label={t.nav.whatsappDirect}
-                message={generalWaMessage}
+                label={
+                  hasCartOrder
+                    ? t.cart.whatsappWithCartLabel(cartSummary.totalFormatted)
+                    : t.nav.whatsappDirect
+                }
+                message={effectiveWaMessage}
                 copyLabel={t.common.copyText}
                 copiedLabel={t.common.copied}
                 appendUtm={appendUtmEnabled}
-                tracking={{ kind: 'general', source: 'mobile_drawer' }}
+                tracking={buildWaTracking('mobile_drawer')}
                 fullWidth
               />
             </div>
@@ -763,6 +1009,15 @@ export function App() {
             lotParam={traceParams.lote}
             blockParam={traceParams.bloque}
             onBackToShop={() => navigateTo('storefront')}
+            lang={lang}
+            isBlockInCart={(lotId, blockId) => hasCartRef(cartSummary.items, lotId, blockId)}
+            onToggleCartBlock={handleToggleCartBlock}
+            cartCount={cartSummary.itemCount}
+            cartTotalFormatted={cartSummary.totalFormatted}
+            cartWhatsAppHref={hasCartOrder ? effectiveWaHref : undefined}
+            cartLotIds={cartSummary.lotIds}
+            cartBlockIds={cartSummary.blockIds}
+            cartTotalUsd={cartSummary.totalUsd}
           />
         ) : page === 'guide' ? (
           <UsageGuideLabelModal
@@ -778,10 +1033,17 @@ export function App() {
             whatsappPhone={inventory.config.whatsappPhone}
             onBackToHome={() => navigateTo('home')}
             onOpenStorefront={() => openStorefront()}
+            cartCount={cartSummary.itemCount}
+            cartTotalFormatted={cartSummary.totalFormatted}
+            cartWaMessage={cartWaMessage}
+            cartLotIds={cartSummary.lotIds}
+            cartBlockIds={cartSummary.blockIds}
+            cartTotalUsd={cartSummary.totalUsd}
+            appendUtm={appendUtmEnabled}
           />
         ) : page === 'storefront' ? (
           <LiveLotShowcase
-            key={storefrontInitialLotId ?? 'default'}
+            key={`${storefrontInitialLotId ?? 'default'}-${storefrontSelectNonce}`}
             lang={lang}
             t={t}
             config={inventory.config}
@@ -789,6 +1051,18 @@ export function App() {
             initialLotId={storefrontInitialLotId}
             onBackToHome={() => navigateTo('home')}
             onOpenScience={(e) => openScience(e)}
+            cart={cartSummary}
+            cartCity={cartState.city}
+            onCartCityChange={handleCartCityChange}
+            cartWaMessage={cartWaMessage}
+            generalWaMessage={generalWaMessage}
+            reconciledRemovedCount={reconciledRemovedCount}
+            onDismissReconciled={() => setReconciledRemovedCount(0)}
+            onToggleCartBlock={handleToggleCartBlock}
+            onAddCartBlock={handleAddCartBlock}
+            onRemoveCartBlock={handleRemoveCartBlock}
+            onClearCart={handleClearCart}
+            onOpenCartDrawer={() => setCartDrawerOpen(true)}
           />
         ) : (
           <>
@@ -1067,6 +1341,11 @@ export function App() {
                           : Math.round(100 * lotPricePerGram * 100) / 100;
                       const cupPrice = formatBlockPrice(20, lotPricePerGram);
                       const highlights = extractIngredientHighlights(lot.formula[lang], lang, 3);
+                      const quickBlocks = availBlocks.slice(0, 4);
+                      const extraBlocksCount = Math.max(0, availBlocks.length - quickBlocks.length);
+                      const selectedInLotCount = availBlocks.filter((b) =>
+                        hasCartRef(cartSummary.items, lot.lotId, b.blockId),
+                      ).length;
 
                       return (
                         <article key={lot.lotId} className="home-lot-card">
@@ -1089,6 +1368,11 @@ export function App() {
                             <span className="home-lot-badge mono">
                               {lot.lotId} · {harvestStr}
                             </span>
+                            {selectedInLotCount > 0 && (
+                              <span className="home-lot-cart-badge mono">
+                                {t.cart.lotInCartBadge(selectedInLotCount)}
+                              </span>
+                            )}
                           </a>
 
                           <div className="home-lot-body">
@@ -1113,6 +1397,71 @@ export function App() {
                                     {tag}
                                   </span>
                                 ))}
+                              </div>
+                            )}
+
+                            {quickBlocks.length > 0 && (
+                              <div className="home-lot-blocks-picker">
+                                <div className="home-lot-picker-head">
+                                  <span className="home-lot-picker-title">
+                                    {t.cart.homeQuickPickTitle}
+                                  </span>
+                                  <span
+                                    className={`home-lot-picker-hint mono ${
+                                      selectedInLotCount > 0 ? 'has-selected' : ''
+                                    }`}
+                                  >
+                                    {selectedInLotCount > 0
+                                      ? t.cart.homeSelectedFromLot(selectedInLotCount)
+                                      : t.cart.homeQuickPickHint}
+                                  </span>
+                                </div>
+
+                                <div className="home-lot-block-chips">
+                                  {quickBlocks.map((block) => {
+                                    const inCart = hasCartRef(
+                                      cartSummary.items,
+                                      lot.lotId,
+                                      block.blockId,
+                                    );
+                                    const blockPriceFormatted = formatBlockPrice(
+                                      block.weight_g,
+                                      lotPricePerGram,
+                                    );
+                                    return (
+                                      <button
+                                        key={block.blockId}
+                                        type="button"
+                                        className={`home-block-chip ${inCart ? 'is-in-cart' : ''}`}
+                                        aria-pressed={inCart}
+                                        onClick={() =>
+                                          handleToggleCartBlock(lot.lotId, block.blockId)
+                                        }
+                                      >
+                                        <span className="home-block-chip-top mono">
+                                          <span>{block.blockId}</span>
+                                          <span aria-hidden="true">{inCart ? '✓' : '+'}</span>
+                                        </span>
+                                        <span className="home-block-chip-bottom mono">
+                                          {block.weight_g} g · {blockPriceFormatted}
+                                        </span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+
+                                {extraBlocksCount > 0 && (
+                                  <a
+                                    href="/bloques"
+                                    className="home-more-blocks-link mono"
+                                    onClick={(e) => {
+                                      trackLotSelect(lot.lotId, lot.title[lang], entryPriceUsd);
+                                      openStorefront(e, lot.lotId);
+                                    }}
+                                  >
+                                    {t.cart.homeMoreBlocksLink(extraBlocksCount)}
+                                  </a>
+                                )}
                               </div>
                             )}
 
@@ -1645,19 +1994,18 @@ export function App() {
                       </a>
                     )}
                     <a
-                      href={buildWhatsAppUrl(
-                        inventory.config.whatsappPhone,
-                        trackedGeneralWaMessage,
-                      )}
+                      href={effectiveWaHref}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn btn-secondary btn-lg"
-                      onClick={() =>
-                        trackWhatsAppLead({ kind: 'general', source: 'closing_band' })
-                      }
+                      onClick={() => trackWhatsAppLead(buildWaTracking('closing_band'))}
                     >
                       <span className="wa-dot" aria-hidden="true" />
-                      <span>{t.homeCtas.closingWaBtn}</span>
+                      <span>
+                        {hasCartOrder
+                          ? t.cart.whatsappWithCartLabel(cartSummary.totalFormatted)
+                          : t.homeCtas.closingWaBtn}
+                      </span>
                     </a>
                   </div>
                 </div>
@@ -1667,8 +2015,8 @@ export function App() {
         )}
       </main>
 
-      {/* Floating Buy CTA Button (Home page only, revealed after scrolling past hero) */}
-      {page === 'home' && (
+      {/* Floating Buy CTA Button (Home page only when cart is empty, revealed after scrolling past hero) */}
+      {page === 'home' && !hasCartOrder && (
         <a
           href="/bloques"
           className={`floating-buy-cta ${showFloatingCta ? 'is-visible' : 'is-hidden'}`}
@@ -1686,6 +2034,40 @@ export function App() {
             →
           </span>
         </a>
+      )}
+
+      {isBuyerPage && (
+        <FloatingCartDock
+          t={t}
+          cart={cartSummary}
+          whatsappPhone={inventory.config.whatsappPhone}
+          whatsappMessage={effectiveWaMessage}
+          appendUtm={appendUtmEnabled}
+          toastMessage={cartToast}
+          onOpenDrawer={() => setCartDrawerOpen(true)}
+        />
+      )}
+
+      {isBuyerPage && (
+        <CartDrawer
+          isOpen={cartDrawerOpen}
+          onClose={() => setCartDrawerOpen(false)}
+          lang={lang}
+          t={t}
+          cart={cartSummary}
+          city={cartState.city}
+          onCityChange={handleCartCityChange}
+          whatsappPhone={inventory.config.whatsappPhone}
+          appendUtm={appendUtmEnabled}
+          whatsappMessage={effectiveWaMessage}
+          generalWaMessage={generalWaMessage}
+          reconciledRemovedCount={reconciledRemovedCount}
+          onDismissReconciled={() => setReconciledRemovedCount(0)}
+          onRemoveBlock={handleRemoveCartBlock}
+          onClearCart={handleClearCart}
+          onGoToShop={page !== 'storefront' ? () => openStorefront() : undefined}
+          onSelectLot={(lotId) => openStorefront(undefined, lotId)}
+        />
       )}
 
       {/* Footer */}
@@ -1714,15 +2096,14 @@ export function App() {
                 {t.nav.faq}
               </a>
               <a
-                href={buildWhatsAppUrl(
-                  inventory.config.whatsappPhone,
-                  trackedGeneralWaMessage,
-                )}
+                href={effectiveWaHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => trackWhatsAppLead({ kind: 'general', source: 'footer' })}
+                onClick={() => trackWhatsAppLead(buildWaTracking('footer'))}
               >
-                WhatsApp Business
+                {hasCartOrder
+                  ? `WhatsApp Business (${cartSummary.totalFormatted})`
+                  : 'WhatsApp Business'}
               </a>
               <a href="https://facebook.com/eugenio.ec" target="_blank" rel="noopener noreferrer">
                 Facebook (@eugenio.ec)
