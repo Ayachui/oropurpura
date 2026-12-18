@@ -2756,7 +2756,8 @@ h3 {
 }
 
 .btn-toggle-status,
-.btn-print-label {
+.btn-print-label,
+.btn-preview-label {
   min-height: 36px;
   padding: 6px 11px;
   font-size: 0.74rem;
@@ -2766,9 +2767,20 @@ h3 {
   color: var(--ink-primary);
 }
 
-.btn-toggle-status:hover {
+.btn-toggle-status:hover,
+.btn-preview-label:hover {
   background: var(--bg-obsidian);
   color: var(--ink-on-dark);
+}
+
+.btn-preview-label {
+  border-color: var(--purple-raw);
+  color: var(--purple-raw);
+}
+
+.btn-preview-label:hover {
+  background: var(--purple-raw);
+  color: #FFFFFF;
 }
 
 .btn-print-label {
@@ -2897,14 +2909,14 @@ h3 {
   gap: 12px;
 }
 
-/* 10x10 cm Printable Label Modal & Print Rules */
+/* 10x10 cm Printable Label Modal & Eco-CMYK Shared Frame */
 .label-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 100;
   background: rgba(18, 16, 22, 0.74);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   padding: 18px;
   overflow-y: auto;
@@ -2912,7 +2924,7 @@ h3 {
 
 .label-modal-card {
   width: 100%;
-  max-width: 560px;
+  max-width: 680px;
   background: var(--bg-alabaster);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sharp);
@@ -2927,7 +2939,7 @@ h3 {
   gap: 12px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--border-subtle);
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .label-modal-actions {
@@ -2935,99 +2947,407 @@ h3 {
   gap: 8px;
 }
 
+/* Live CMYK Ink Telemetry & Print Guide Panel */
+.sticker-ink-panel {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sharp);
+}
+
+.sticker-ink-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.sticker-ink-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sticker-ink-k {
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.sticker-ink-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sticker-ink-tac {
+  font-size: 0.9rem;
+  color: #322E3B;
+}
+
+.sticker-ink-pill {
+  padding: 2px 7px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  border: 1px solid var(--border-medium);
+  color: var(--ink-muted);
+  background: #FFFFFF;
+}
+
+.sticker-ink-pill.is-balanced {
+  border-color: #0F7A5C;
+  color: #0F7A5C;
+}
+
+.sticker-cmyk-bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(56px, 74px));
+  gap: 8px;
+}
+
+.sticker-cmyk-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sticker-cmyk-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #322E3B;
+}
+
+.sticker-cmyk-track {
+  height: 5px;
+  background: #E5E7EB;
+  overflow: hidden;
+}
+
+.sticker-cmyk-fill {
+  height: 100%;
+  transition: width 0.2s ease;
+}
+
+.sticker-ink-guide {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.sticker-ink-guide-summary {
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--purple-raw);
+}
+
+.sticker-ink-format {
+  font-size: 0.64rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.sticker-ink-tips {
+  margin: 7px 0 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.72rem;
+  line-height: 1.38;
+  color: var(--ink-muted);
+}
+
+/* Shared Inset Hairline Frame + Corner Ticks + Tri-Stripe inside 10x10 cm stickers */
+.sticker-frame {
+  position: absolute;
+  inset: 1.8mm;
+  border: 0.35mm solid #C88A0E;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sticker-corner {
+  position: absolute;
+  width: 1.8mm;
+  height: 1.8mm;
+}
+
+.sticker-corner.is-tl {
+  top: -0.35mm;
+  left: -0.35mm;
+  border-top: 0.6mm solid #7B24B0;
+  border-left: 0.6mm solid #7B24B0;
+}
+
+.sticker-corner.is-tr {
+  top: -0.35mm;
+  right: -0.35mm;
+  border-top: 0.6mm solid #0F7A5C;
+  border-right: 0.6mm solid #0F7A5C;
+}
+
+.sticker-corner.is-bl {
+  bottom: -0.35mm;
+  left: -0.35mm;
+  border-bottom: 0.6mm solid #0F7A5C;
+  border-left: 0.6mm solid #0F7A5C;
+}
+
+.sticker-corner.is-br {
+  bottom: -0.35mm;
+  right: -0.35mm;
+  border-bottom: 0.6mm solid #7B24B0;
+  border-right: 0.6mm solid #7B24B0;
+}
+
+.sticker-tri-stripe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0.65mm;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .label-10x10-stage {
   display: flex;
   justify-content: center;
-  padding: 12px;
+  padding: 14px;
   background: var(--bg-porcelain);
   border: 1px dashed var(--border-medium);
+  overflow: hidden;
+}
+
+.label-scale-wrap {
+  width: 100mm;
+  height: 100mm;
+  flex-shrink: 0;
+}
+
+@media (max-width: 460px) {
+  .label-scale-wrap {
+    width: 78mm;
+    height: 78mm;
+  }
+
+  .label-10x10 {
+    transform: scale(0.78);
+    transform-origin: top left;
+  }
 }
 
 .label-10x10 {
+  position: relative;
   width: 100mm;
   height: 100mm;
-  background: #FAF9FC;
-  color: #121016;
-  border: 1.5px solid #121016;
-  padding: 4.5mm;
+  background: #FFFFFF;
+  color: #322E3B;
+  padding: 4.2mm 4.3mm 3.7mm;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 1.2mm;
   box-sizing: border-box;
+  overflow: hidden;
+  font-family: var(--font-sans);
 }
 
 .label-top-band {
+  position: relative;
+  z-index: 2;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  border-bottom: 1.5px solid #121016;
-  padding-bottom: 2.5mm;
+  gap: 2mm;
+  border-bottom: 0.35mm solid #C88A0E;
+  padding-bottom: 1.6mm;
+}
+
+.label-brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1.6mm;
+  min-width: 0;
+}
+
+.label-crest {
+  width: 5mm;
+  height: 5mm;
+  flex-shrink: 0;
 }
 
 .label-brand {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 13pt;
-  letter-spacing: 0.06em;
-  color: #3B0764;
-  line-height: 1.05;
+  font-size: 11pt;
+  letter-spacing: 0.04em;
+  color: #7B24B0;
+  line-height: 1.02;
 }
 
 .label-subbrand {
-  font-size: 6.2pt;
-  letter-spacing: 0.08em;
-  margin-top: 1mm;
+  font-size: 4.7pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #0F7A5C;
+  margin-top: 0.5mm;
 }
 
 .label-lot-box {
   text-align: right;
-  font-size: 7.5pt;
+  background: #FFFFFF;
+  border: 0.35mm solid #C88A0E;
+  padding: 0.9mm 1.8mm;
+  flex-shrink: 0;
+}
+
+.label-lot-id {
+  font-size: 6.4pt;
   font-weight: 700;
-  background: #121016;
-  color: #F4F2F7;
-  padding: 1.5mm 2.5mm;
+  color: #322E3B;
+  line-height: 1.1;
+}
+
+.label-block-seq {
+  font-size: 5.8pt;
+  font-weight: 700;
+  color: #7B24B0;
+  line-height: 1.15;
+}
+
+.label-cat-band {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+  padding-bottom: 1.3mm;
+  border-bottom: 0.25mm solid #0F7A5C;
+}
+
+.label-cat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5mm;
+}
+
+.label-cat-pill {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 5.1pt;
+  letter-spacing: 0.03em;
+  padding: 0.55mm 1.6mm;
+  background: #FFFFFF;
+  border: 0.35mm solid currentColor;
+  white-space: nowrap;
+}
+
+.label-alt-ed {
+  font-size: 4.8pt;
+  font-weight: 600;
+  color: #0F7A5C;
+  text-align: right;
+}
+
+.label-lot-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 7.4pt;
+  line-height: 1.12;
+  color: #322E3B;
 }
 
 .label-mid-grid {
+  position: relative;
+  z-index: 2;
   display: grid;
-  grid-template-columns: 1.25fr 0.75fr;
-  gap: 3mm;
+  grid-template-columns: 1fr 24mm;
+  gap: 2.6mm;
   align-items: center;
-  padding: 2.5mm 0;
-  border-bottom: 1px solid rgba(18, 16, 22, 0.25);
+  padding: 0.6mm 0 1.2mm;
+  border-bottom: 0.25mm solid #C88A0E;
 }
 
 .label-field-label {
-  font-size: 6pt;
-  letter-spacing: 0.06em;
-  color: #524D5C;
+  font-size: 5pt;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #9C6406;
 }
 
 .label-weight-val {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 25pt;
-  line-height: 1;
-  color: #121016;
-  margin: 1mm 0;
+  font-size: 27pt;
+  line-height: 0.96;
+  color: #322E3B;
+  margin: 0.6mm 0;
 }
 
 .label-weight-val span {
   font-size: 14pt;
-  color: #3B0764;
+  color: #C88A0E;
+}
+
+.label-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.8mm;
+  margin-bottom: 1mm;
 }
 
 .label-price-val {
-  font-size: 10.5pt;
+  font-family: var(--font-display);
+  font-size: 9.8pt;
+  font-weight: 800;
+  color: #7B24B0;
+}
+
+.label-servings-inline {
+  font-size: 5.5pt;
   font-weight: 700;
-  color: #3B0764;
+  color: #0F7A5C;
+}
+
+.label-edition-inline {
+  font-size: 5.2pt;
+  font-weight: 600;
+  color: #9C6406;
+}
+
+.label-process-box {
+  border-left: 0.9mm solid #0F7A5C;
+  padding-left: 1.5mm;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25mm;
 }
 
 .label-process-tag {
-  font-size: 6pt;
-  margin-top: 1.5mm;
-  color: #065F46;
+  font-size: 5pt;
+  color: #0F7A5C;
   font-weight: 700;
+  line-height: 1.15;
+}
+
+.label-process-sub {
+  font-size: 4.9pt;
+  color: #625C6E;
+  font-weight: 500;
+  line-height: 1.15;
 }
 
 .label-qr-col {
@@ -3037,39 +3357,150 @@ h3 {
   text-align: center;
 }
 
-.label-qr-img {
-  width: 24mm;
-  height: 24mm;
+.label-qr-img,
+.label-qr-placeholder {
+  width: 22mm;
+  height: 22mm;
   display: block;
-  border: 1px solid #121016;
+  border: 0.35mm solid #0E634C;
+  background: #FFFFFF;
+}
+
+.label-qr-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 5pt;
 }
 
 .label-qr-caption {
-  font-size: 5.5pt;
-  margin-top: 1mm;
-  letter-spacing: 0.04em;
+  font-size: 4.9pt;
+  font-weight: 700;
+  color: #7B24B0;
+  margin-top: 0.8mm;
+  letter-spacing: 0.03em;
+}
+
+.label-qr-sub {
+  font-size: 4.3pt;
+  font-weight: 600;
+  color: #9C6406;
 }
 
 .label-formula-box {
-  padding: 2mm 0;
-  border-bottom: 1px solid rgba(18, 16, 22, 0.25);
+  position: relative;
+  z-index: 2;
+  padding: 0.4mm 0 1.2mm;
+  border-bottom: 0.25mm solid #0F7A5C;
+}
+
+.label-ingredients-kicker {
+  font-size: 5pt;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #7B24B0;
 }
 
 .label-formula-text {
-  font-size: 7pt;
-  line-height: 1.3;
-  margin-top: 1mm;
+  font-size: 6pt;
+  font-weight: 500;
+  line-height: 1.24;
+  color: #322E3B;
+  margin-top: 0.6mm;
+}
+
+.label-notes-text {
+  font-size: 5.2pt;
+  line-height: 1.22;
+  color: #625C6E;
+  margin-top: 0.8mm;
+}
+
+.label-notes-k {
+  font-weight: 700;
+  color: #9C6406;
 }
 
 .label-footer-grid {
-  font-size: 6pt;
-  line-height: 1.35;
-  padding-top: 1.5mm;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65mm;
+  font-size: 5pt;
+  line-height: 1.22;
+}
+
+.label-foot-row {
+  overflow-wrap: break-word;
 }
 
 .label-foot-k {
   font-weight: 700;
-  color: #3B0764;
+}
+
+.label-foot-k.is-emerald {
+  color: #0F7A5C;
+}
+
+.label-foot-k.is-gold {
+  color: #9C6406;
+}
+
+.label-foot-k.is-purple {
+  color: #7B24B0;
+}
+
+.label-foot-v {
+  color: #322E3B;
+}
+
+.label-foot-v.is-muted {
+  color: #625C6E;
+}
+
+/* Monochrome Thermal Mode for Block Label */
+.label-10x10.is-thermal {
+  color: #000000;
+}
+
+.label-10x10.is-thermal .sticker-frame,
+.label-10x10.is-thermal .sticker-corner,
+.label-10x10.is-thermal .label-top-band,
+.label-10x10.is-thermal .label-cat-band,
+.label-10x10.is-thermal .label-mid-grid,
+.label-10x10.is-thermal .label-formula-box,
+.label-10x10.is-thermal .label-lot-box,
+.label-10x10.is-thermal .label-cat-pill,
+.label-10x10.is-thermal .label-process-box,
+.label-10x10.is-thermal .label-qr-img {
+  border-color: #000000 !important;
+}
+
+.label-10x10.is-thermal .label-brand,
+.label-10x10.is-thermal .label-subbrand,
+.label-10x10.is-thermal .label-lot-id,
+.label-10x10.is-thermal .label-block-seq,
+.label-10x10.is-thermal .label-cat-pill,
+.label-10x10.is-thermal .label-alt-ed,
+.label-10x10.is-thermal .label-lot-title,
+.label-10x10.is-thermal .label-field-label,
+.label-10x10.is-thermal .label-weight-val,
+.label-10x10.is-thermal .label-weight-val span,
+.label-10x10.is-thermal .label-price-val,
+.label-10x10.is-thermal .label-servings-inline,
+.label-10x10.is-thermal .label-edition-inline,
+.label-10x10.is-thermal .label-process-tag,
+.label-10x10.is-thermal .label-process-sub,
+.label-10x10.is-thermal .label-qr-caption,
+.label-10x10.is-thermal .label-qr-sub,
+.label-10x10.is-thermal .label-ingredients-kicker,
+.label-10x10.is-thermal .label-formula-text,
+.label-10x10.is-thermal .label-notes-text,
+.label-10x10.is-thermal .label-notes-k,
+.label-10x10.is-thermal .label-foot-k,
+.label-10x10.is-thermal .label-foot-v {
+  color: #000000 !important;
 }
 
 /* 10x10 cm Container Usage Instruction Sticker & Thermal Mode */
@@ -3146,7 +3577,7 @@ h3 {
 }
 
 .usage-label-helper {
-  margin: 0 0 16px;
+  margin: 0 0 12px;
   font-size: 0.7rem;
   color: var(--ink-muted);
 }
@@ -3195,87 +3626,95 @@ h3 {
   position: relative;
   width: 100mm;
   height: 100mm;
-  background: #FAF9FC;
-  color: #121016;
-  border: 1.5px solid #121016;
-  padding: 3.6mm 3.8mm 3mm;
+  background: #FFFFFF;
+  color: #322E3B;
+  padding: 4.1mm 4.2mm 3.5mm;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1mm;
+  gap: 0.9mm;
   box-sizing: border-box;
   overflow: hidden;
   font-family: var(--font-sans);
 }
 
-.ul-top-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1.2mm;
-  background: #3B0764;
-}
-
 .ul-header {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 2mm;
   padding-bottom: 1.2mm;
-  border-bottom: 1.5px solid #121016;
+  border-bottom: 0.35mm solid #C88A0E;
+}
+
+.ul-brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1.5mm;
+  min-width: 0;
+}
+
+.ul-crest {
+  width: 4.4mm;
+  height: 4.4mm;
+  flex-shrink: 0;
 }
 
 .ul-brand {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 12pt;
+  font-size: 11pt;
   line-height: 1;
   letter-spacing: 0.04em;
-  color: #3B0764;
+  color: #7B24B0;
 }
 
 .ul-subtitle {
-  margin-top: 0.5mm;
+  margin-top: 0.45mm;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 6.2pt;
-  letter-spacing: 0.04em;
-  color: #121016;
+  font-size: 5.5pt;
+  letter-spacing: 0.03em;
+  color: #322E3B;
 }
 
 .ul-badge {
-  background: #121016;
-  color: #FFFFFF;
-  padding: 1mm 2mm;
+  background: #FFFFFF;
+  border: 0.35mm solid #C88A0E;
+  padding: 0.85mm 1.8mm;
   text-align: right;
   flex-shrink: 0;
 }
 
 .ul-badge-top {
-  font-size: 7.2pt;
-  font-weight: 700;
+  font-size: 6.4pt;
+  font-weight: 800;
   line-height: 1.05;
+  color: #9C6406;
 }
 
 .ul-badge-bottom {
-  font-size: 5.2pt;
+  font-size: 4.7pt;
   font-weight: 700;
-  color: #E9D5FF;
-  margin-top: 0.35mm;
+  color: #7B24B0;
+  margin-top: 0.3mm;
 }
 
 .ul-section {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 0.8mm;
+  gap: 0.7mm;
 }
 
 .ul-kicker {
-  font-size: 5.2pt;
+  font-size: 5pt;
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: #524D5C;
+  color: #625C6E;
 }
 
 .ul-steps-list {
@@ -3284,26 +3723,37 @@ h3 {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 1mm;
+  gap: 0.9mm;
 }
 
 .ul-step-row {
   display: flex;
   align-items: flex-start;
-  gap: 1.8mm;
+  gap: 1.7mm;
 }
 
 .ul-step-num {
-  width: 5.3mm;
-  height: 5.3mm;
+  width: 5.1mm;
+  height: 5.1mm;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #121016;
-  color: #FFFFFF;
-  font-size: 6.8pt;
-  font-weight: 700;
+  background: #FFFFFF;
+  border: 0.35mm solid #7B24B0;
+  color: #7B24B0;
+  font-size: 6.4pt;
+  font-weight: 800;
+}
+
+.ul-step-row.is-emerald .ul-step-num {
+  border-color: #0F7A5C;
+  color: #0F7A5C;
+}
+
+.ul-step-row.is-ochre .ul-step-num {
+  border-color: #C88A0E;
+  color: #9C6406;
 }
 
 .ul-step-copy {
@@ -3314,37 +3764,47 @@ h3 {
 .ul-step-title {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 6.3pt;
+  font-size: 6pt;
   line-height: 1.08;
-  color: #3B0764;
+  color: #7B24B0;
+}
+
+.ul-step-row.is-emerald .ul-step-title {
+  color: #0F7A5C;
+}
+
+.ul-step-row.is-ochre .ul-step-title {
+  color: #9C6406;
 }
 
 .ul-step-body {
-  font-size: 5.9pt;
+  font-size: 5.7pt;
   line-height: 1.18;
-  color: #121016;
+  color: #322E3B;
 }
 
 .ul-warning-strip {
-  padding: 1mm 1.8mm 1mm 2.3mm;
-  background: #EFEBF7;
-  border: 1px solid #3B0764;
-  border-left: 3px solid #3B0764;
+  position: relative;
+  z-index: 2;
+  padding: 0.9mm 1.7mm 0.9mm 2.2mm;
+  background: #FFFFFF;
+  border: 0.3mm solid #C88A0E;
+  border-left: 1.1mm solid #C88A0E;
 }
 
 .ul-warning-title {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 6pt;
+  font-size: 5.8pt;
   line-height: 1.12;
-  color: #3B0764;
+  color: #9C6406;
 }
 
 .ul-warning-body {
-  font-size: 5.6pt;
+  font-size: 5.4pt;
   font-weight: 600;
   line-height: 1.16;
-  color: #121016;
+  color: #322E3B;
 }
 
 .ul-doses-grid {
@@ -3355,46 +3815,46 @@ h3 {
 
 .ul-dose-card {
   background: #FFFFFF;
-  border: 1px solid #121016;
-  border-top-width: 2.5px;
-  padding: 1.1mm 1.3mm;
+  border: 0.3mm solid #7B24B0;
+  border-top-width: 0.9mm;
+  padding: 1mm 1.25mm;
   display: flex;
   flex-direction: column;
-  gap: 0.35mm;
+  gap: 0.3mm;
 }
 
 .ul-dose-card.is-purple {
-  border-top-color: #3B0764;
+  border-color: #7B24B0;
 }
 
 .ul-dose-card.is-emerald {
-  border-top-color: #065F46;
+  border-color: #0F7A5C;
 }
 
 .ul-dose-card.is-ochre {
-  border-top-color: #9A6B16;
+  border-color: #C88A0E;
 }
 
 .ul-dose-title {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 5pt;
+  font-size: 4.9pt;
   line-height: 1.08;
-  color: #3B0764;
+  color: #7B24B0;
 }
 
 .ul-dose-card.is-emerald .ul-dose-title {
-  color: #065F46;
+  color: #0F7A5C;
 }
 
 .ul-dose-card.is-ochre .ul-dose-title {
-  color: #9A6B16;
+  color: #9C6406;
 }
 
 .ul-dose-amount-row {
   display: flex;
   align-items: baseline;
-  gap: 0.6mm;
+  gap: 0.55mm;
   flex-wrap: nowrap;
   white-space: nowrap;
 }
@@ -3402,50 +3862,62 @@ h3 {
 .ul-dose-amount {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 8.2pt;
+  font-size: 8pt;
   line-height: 1;
-  color: #121016;
+  color: #322E3B;
 }
 
 .ul-dose-measure {
-  font-size: 4.8pt;
+  font-size: 4.6pt;
   font-weight: 700;
-  color: #524D5C;
+  color: #625C6E;
 }
 
 .ul-dose-liquid {
-  font-size: 4.9pt;
+  font-size: 4.8pt;
   font-weight: 700;
-  color: #3B0764;
+  color: #7B24B0;
+}
+
+.ul-dose-card.is-emerald .ul-dose-liquid {
+  color: #0F7A5C;
+}
+
+.ul-dose-card.is-ochre .ul-dose-liquid {
+  color: #9C6406;
 }
 
 .ul-dose-effect {
-  font-size: 5pt;
+  font-size: 4.9pt;
   line-height: 1.15;
-  color: #121016;
+  color: #322E3B;
 }
 
 .ul-storage-box {
-  padding: 1mm 1.6mm;
+  position: relative;
+  z-index: 2;
+  padding: 0.9mm 1.5mm;
   background: #FFFFFF;
-  border: 1px solid rgba(18, 16, 22, 0.28);
-  font-size: 5.4pt;
+  border: 0.3mm solid #C88A0E;
+  font-size: 5.2pt;
   line-height: 1.18;
-  color: #121016;
+  color: #322E3B;
 }
 
 .ul-storage-k {
   font-weight: 700;
-  color: #3B0764;
+  color: #9C6406;
 }
 
 .ul-footer {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 2mm;
-  padding-top: 1.2mm;
-  border-top: 1.2px solid #121016;
+  padding-top: 1.1mm;
+  border-top: 0.35mm solid #0F7A5C;
 }
 
 .ul-footer-copy {
@@ -3453,32 +3925,32 @@ h3 {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 0.35mm;
+  gap: 0.3mm;
 }
 
 .ul-process-tag {
-  font-size: 4.9pt;
+  font-size: 4.8pt;
   font-weight: 700;
-  color: #065F46;
+  color: #0F7A5C;
 }
 
 .ul-reorder-prompt {
-  font-size: 5.4pt;
+  font-size: 5.2pt;
   font-weight: 600;
   line-height: 1.16;
-  color: #121016;
+  color: #322E3B;
 }
 
 .ul-wa-line {
-  font-size: 7.4pt;
-  font-weight: 700;
-  color: #3B0764;
+  font-size: 7.2pt;
+  font-weight: 800;
+  color: #7B24B0;
   line-height: 1.08;
 }
 
 .ul-site-line {
-  font-size: 5.1pt;
-  color: #524D5C;
+  font-size: 4.9pt;
+  color: #625C6E;
 }
 
 .ul-qr-col {
@@ -3493,7 +3965,8 @@ h3 {
   width: 12mm;
   height: 12mm;
   display: block;
-  border: 1px solid #121016;
+  border: 0.3mm solid #0E634C;
+  background: #FFFFFF;
 }
 
 .ul-qr-placeholder {
@@ -3504,30 +3977,38 @@ h3 {
 }
 
 .ul-qr-caption {
-  margin-top: 0.5mm;
-  font-size: 4.6pt;
+  margin-top: 0.45mm;
+  font-size: 4.5pt;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #121016;
+  color: #9C6406;
 }
 
 /* Pure High-Contrast Monochrome Thermal Printer Mode */
 .usage-label-10x10.is-thermal {
   background: #FFFFFF;
   color: #000000;
-  border-color: #000000;
 }
 
-.usage-label-10x10.is-thermal .ul-top-bar,
+.usage-label-10x10.is-thermal .sticker-frame,
+.usage-label-10x10.is-thermal .sticker-corner,
+.usage-label-10x10.is-thermal .ul-header,
+.usage-label-10x10.is-thermal .ul-footer,
 .usage-label-10x10.is-thermal .ul-badge,
-.usage-label-10x10.is-thermal .ul-step-num {
-  background: #000000;
-  color: #FFFFFF;
+.usage-label-10x10.is-thermal .ul-step-num,
+.usage-label-10x10.is-thermal .ul-warning-strip,
+.usage-label-10x10.is-thermal .ul-dose-card,
+.usage-label-10x10.is-thermal .ul-storage-box,
+.usage-label-10x10.is-thermal .ul-qr-img {
+  border-color: #000000 !important;
 }
 
 .usage-label-10x10.is-thermal .ul-brand,
 .usage-label-10x10.is-thermal .ul-subtitle,
+.usage-label-10x10.is-thermal .ul-badge-top,
+.usage-label-10x10.is-thermal .ul-badge-bottom,
 .usage-label-10x10.is-thermal .ul-kicker,
+.usage-label-10x10.is-thermal .ul-step-num,
 .usage-label-10x10.is-thermal .ul-step-title,
 .usage-label-10x10.is-thermal .ul-step-body,
 .usage-label-10x10.is-thermal .ul-warning-title,
@@ -3543,27 +4024,8 @@ h3 {
 .usage-label-10x10.is-thermal .ul-reorder-prompt,
 .usage-label-10x10.is-thermal .ul-wa-line,
 .usage-label-10x10.is-thermal .ul-site-line,
-.usage-label-10x10.is-thermal .ul-qr-caption,
-.usage-label-10x10.is-thermal .ul-badge-bottom {
-  color: #000000;
-}
-
-.usage-label-10x10.is-thermal .ul-badge-bottom {
-  color: #FFFFFF;
-}
-
-.usage-label-10x10.is-thermal .ul-header,
-.usage-label-10x10.is-thermal .ul-footer,
-.usage-label-10x10.is-thermal .ul-dose-card,
-.usage-label-10x10.is-thermal .ul-storage-box,
-.usage-label-10x10.is-thermal .ul-qr-img {
-  border-color: #000000;
-}
-
-.usage-label-10x10.is-thermal .ul-warning-strip {
-  background: #FFFFFF;
-  border-color: #000000;
-  border-left-color: #000000;
+.usage-label-10x10.is-thermal .ul-qr-caption {
+  color: #000000 !important;
 }
 
 /* =========================================================
@@ -7874,10 +8336,24 @@ h3 {
     margin: 0;
   }
 
+  html,
+  body {
+    width: 100mm !important;
+    height: 100mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+  }
+
   body * {
     visibility: hidden !important;
   }
 
+  .no-print {
+    display: none !important;
+  }
+
+  .label-scale-wrap,
   .usage-label-scale-wrap {
     width: 100mm !important;
     height: 100mm !important;
@@ -7899,6 +8375,7 @@ h3 {
     transform: none !important;
     border: none !important;
     margin: 0 !important;
+    background: #FFFFFF !important;
   }
 }
 

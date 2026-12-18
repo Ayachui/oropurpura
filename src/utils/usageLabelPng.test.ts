@@ -8,10 +8,15 @@ describe('usageLabelPng - 10x10 customer usage instruction copy & formatting', (
 
     assert.equal(copy.whatsappDisplay, '+593 98 985 7135');
     assert.equal(copy.qrUrl, 'https://oropurpura.incatrailfoods.com/bloques');
+    assert.equal(copy.subtitle, 'CÓMO PREPARAR TU CACAO VIVO');
     assert.equal(copy.steps.length, 3);
     assert.deepEqual(
       copy.steps.map((s) => s.num),
       ['01', '02', '03'],
+    );
+    assert.deepEqual(
+      copy.steps.map((s) => s.accentKey),
+      ['purple', 'emerald', 'ochre'],
     );
     assert.equal(copy.doses.length, 3);
     assert.deepEqual(
@@ -19,6 +24,8 @@ describe('usageLabelPng - 10x10 customer usage instruction copy & formatting', (
       ['20 g', '40 g', '5–10 g'],
     );
     assert.match(copy.warningTitle, /72–75 °C/);
+    assert.match(copy.processTag, /SINERGIA AMAZÓNICA/);
+    assert.equal(/virutas|\u2014|\/kg/i.test(JSON.stringify(copy)), false);
     assert.ok(copy.storageBody.length > 20);
   });
 
@@ -28,8 +35,14 @@ describe('usageLabelPng - 10x10 customer usage instruction copy & formatting', (
     assert.equal(copy.whatsappDisplay, '+593 98 985 7135');
     assert.equal(copy.subtitle, 'HOW TO BREW LIVING CACAO');
     assert.equal(copy.steps.length, 3);
+    assert.deepEqual(
+      copy.steps.map((s) => s.accentKey),
+      ['purple', 'emerald', 'ochre'],
+    );
     assert.equal(copy.doses.length, 3);
     assert.match(copy.warningTitle, /DO NOT BOIL.*72–75 °C/);
+    assert.match(copy.processTag, /AMAZONIAN SYNERGY/);
+    assert.equal(/shavings|\u2014|\/kg/i.test(JSON.stringify(copy)), false);
   });
 
   it('formats custom 12-digit Ecuador WhatsApp numbers cleanly', () => {

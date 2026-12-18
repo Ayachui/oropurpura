@@ -52,6 +52,7 @@ import {
 import type { StatusPillar } from '../utils/dailyStatusPng';
 import { AdminAnalyticsTab, type AdminTabId } from './AdminAnalyticsTab';
 import { DailyStatusModal } from './DailyStatusModal';
+import { LabelPrintModal } from './LabelPrintModal';
 import { LotWhatsAppCardModal } from './LotWhatsAppCardModal';
 import { SocialImageStudio } from './SocialImageStudio';
 import { UsageGuideLabelModal } from './UsageGuideLabelModal';
@@ -212,6 +213,10 @@ export function AdminView({
   const [dailyStatusOpen, setDailyStatusOpen] = useState<boolean>(false);
   const [dailyStatusFeaturedLotId, setDailyStatusFeaturedLotId] = useState<string>('');
   const [usageLabelOpen, setUsageLabelOpen] = useState<boolean>(false);
+  const [labelPreviewTarget, setLabelPreviewTarget] = useState<{
+    lotId: string;
+    blockId: string;
+  } | null>(null);
   const [dailyStatusCustomImages, setDailyStatusCustomImages] = useState<
     Partial<Record<StatusPillar, string>>
   >({});
@@ -313,6 +318,14 @@ export function AdminView({
   const previewLot = waPreviewLotId
     ? inventory.lots.find((l) => l.lotId === waPreviewLotId) ?? null
     : null;
+
+  const labelPreviewLot = labelPreviewTarget
+    ? inventory.lots.find((l) => l.lotId === labelPreviewTarget.lotId) ?? null
+    : null;
+  const labelPreviewBlock =
+    labelPreviewLot && labelPreviewTarget
+      ? labelPreviewLot.blocks.find((b) => b.blockId === labelPreviewTarget.blockId) ?? null
+      : null;
 
   useEffect(() => {
     let cancelled = false;
@@ -1065,7 +1078,10 @@ export function AdminView({
                 <button
                   type="button"
                   className="btn-print-label mono"
-                  onClick={() => setUsageLabelOpen(true)}
+                  onClick={() => {
+                    setLabelPreviewTarget(null);
+                    setUsageLabelOpen(true);
+                  }}
                 >
                   📋 Instrucción 10×10
                 </button>
@@ -1356,6 +1372,19 @@ export function AdminView({
                                   onClick={() => handleToggleBlockStatus(lot.lotId, block.blockId)}
                                 >
                                   {isAvail ? 'Marcar vendido' : 'Marcar disponible'}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn-preview-label mono"
+                                  onClick={() => {
+                                    setUsageLabelOpen(false);
+                                    setLabelPreviewTarget({
+                                      lotId: lot.lotId,
+                                      blockId: block.blockId,
+                                    });
+                                  }}
+                                >
+                                  🖨️ Ver / Imprimir
                                 </button>
                                 <button
                                   type="button"
@@ -2651,6 +2680,15 @@ export function AdminView({
         <UsageGuideLabelModal
           whatsappPhone={inventory.config.whatsappPhone}
           onClose={() => setUsageLabelOpen(false)}
+        />
+      )}
+
+      {labelPreviewLot && labelPreviewBlock && (
+        <LabelPrintModal
+          lot={labelPreviewLot}
+          block={labelPreviewBlock}
+          config={inventory.config}
+          onClose={() => setLabelPreviewTarget(null)}
         />
       )}
     </section>

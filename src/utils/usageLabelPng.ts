@@ -1,13 +1,22 @@
 import QRCode from 'qrcode';
 import type { Lang } from '../types/inventory';
+import {
+  STICKER_FONT_BODY,
+  STICKER_FONT_DISPLAY,
+  STICKER_FONT_MONO,
+  getStickerPalette,
+  loadStickerCrestImage,
+  type StickerPrintTheme,
+} from './labelInkPalette';
 import { resolveActiveWhatsAppPhone } from './whatsapp';
 
-export type UsageLabelTheme = 'brand' | 'thermal';
+export type UsageLabelTheme = StickerPrintTheme;
 
 export interface UsageLabelStep {
   num: string;
   title: string;
   body: string;
+  accentKey: 'purple' | 'emerald' | 'ochre';
 }
 
 export interface UsageLabelDose {
@@ -40,10 +49,6 @@ export interface UsageLabelCopy {
   whatsappDisplay: string;
 }
 
-const FONT_DISPLAY = '"Montserrat", "IBM Plex Sans", -apple-system, sans-serif';
-const FONT_BODY = '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif';
-const FONT_MONO = '"IBM Plex Mono", ui-monospace, monospace';
-
 export function formatUsageWhatsAppDisplay(rawPhone?: string): string {
   const digits = resolveActiveWhatsAppPhone(rawPhone);
   if (digits.startsWith('593') && digits.length === 12) {
@@ -68,21 +73,24 @@ export function getUsageLabelCopy(lang: Lang, whatsappPhone?: string): UsageLabe
         {
           num: '01',
           title: 'BREAK CHUNKS',
-          body: 'Chop the block with a kitchen knife into small chunks or shavings.',
+          body: 'Cleave the block with a kitchen knife into rough chunks and crumbles.',
+          accentKey: 'purple',
         },
         {
           num: '02',
           title: 'MEASURE BY SPOON',
-          body: 'Add 2 tablespoons (≈ 20 g) directly into your cup or blender.',
+          body: 'Scoop 2 tablespoons (≈ 20 g) directly into your cup or blender.',
+          accentKey: 'emerald',
         },
         {
           num: '03',
-          title: 'WHISK 30 SEC (72–75 °C)',
-          body: 'Pour 180 ml hot water (below boiling) and froth until creamy.',
+          title: 'WHISK 20–30 SEC (72–75 °C)',
+          body: 'Pour 180 ml hot water (below boiling) and froth until velvety.',
+          accentKey: 'ochre',
         },
       ],
       warningTitle: '⚠ DO NOT BOIL WATER (72–75 °C)',
-      warningBody: 'Over 80 °C degrades living antioxidants.',
+      warningBody: 'Over 80 °C degrades living polyphenols and Amazonian botanicals.',
       dosesKicker: 'RECOMMENDED DOSES',
       doses: [
         {
@@ -112,9 +120,9 @@ export function getUsageLabelCopy(lang: Lang, whatsappPhone?: string): UsageLabe
       ],
       storageLabel: 'STORAGE:',
       storageBody:
-        'Keep sealed in a cool, dry place (< 24 °C), away from sunlight. In warm climates, chill 20 min before chopping.',
-      processTag: '0% FERMENTATION · 0% ROASTING · PEELED NIBS',
-      reorderPrompt: 'Running low? Scan to order your next harvest block:',
+        'Keep sealed in a cool, dry place (< 24 °C), away from sunlight. In warm climates, chill 20 min before breaking.',
+      processTag: '0% FERMENTATION · 0% ROASTING · AMAZONIAN SYNERGY',
+      reorderPrompt: 'Running low? Scan to order your next Zamora harvest:',
       qrCaption: 'ORDER BLOCK',
       qrUrl,
       siteDisplay,
@@ -132,21 +140,24 @@ export function getUsageLabelCopy(lang: Lang, whatsappPhone?: string): UsageLabe
       {
         num: '01',
         title: 'PARTE TROZOS',
-        body: 'Corta el bloque con cuchillo en trozos pequeños o virutas.',
+        body: 'Corta el bloque con cuchillo en trozos irregulares y migas.',
+        accentKey: 'purple',
       },
       {
         num: '02',
         title: 'MIDE A CUCHARADAS',
         body: 'Coloca 2 cdas. soperas (≈ 20 g) en tu taza o licuadora.',
+        accentKey: 'emerald',
       },
       {
         num: '03',
-        title: 'BATE 30 SEG (72–75 °C)',
+        title: 'BATE 20–30 SEG (72–75 °C)',
         body: 'Añade 180 ml de agua caliente sin hervir y bate hasta espumar.',
+        accentKey: 'ochre',
       },
     ],
     warningTitle: '⚠ NO HERVIR EL AGUA (72–75 °C)',
-    warningBody: 'Más de 80 °C destruye sus antioxidantes vivos.',
+    warningBody: 'Más de 80 °C degrada sus polifenoles vivos y aceites amazónicos.',
     dosesKicker: 'DOSIS RECOMENDADAS',
     doses: [
       {
@@ -176,9 +187,9 @@ export function getUsageLabelCopy(lang: Lang, whatsappPhone?: string): UsageLabe
     ],
     storageLabel: 'CONSERVACIÓN:',
     storageBody:
-      'Mantener cerrado en lugar fresco y seco (< 24 °C), lejos del sol. En clima cálido, refrigerar 20 min antes de picar.',
-    processTag: '0% FERMENTACIÓN · 0% TUESTE · GRANO PELADO',
-    reorderPrompt: '¿Se acaba tu bloque? Escanea para pedir la próxima cosecha:',
+      'Mantener cerrado en lugar fresco y seco (< 24 °C), lejos del sol. En clima cálido, refrigerar 20 min antes de partir.',
+    processTag: '0% FERMENTACIÓN · 0% TUESTE · SINERGIA AMAZÓNICA',
+    reorderPrompt: '¿Se acaba tu bloque? Escanea para pedir tu próxima cosecha:',
     qrCaption: 'PEDIR BLOQUE',
     qrUrl,
     siteDisplay,
@@ -190,12 +201,11 @@ async function ensureUsageLabelFontsLoaded(): Promise<void> {
   if (typeof document === 'undefined' || !('fonts' in document)) return;
   try {
     await Promise.all([
-      document.fonts.load('800 54px "Montserrat"'),
       document.fonts.load('800 44px "Montserrat"'),
-      document.fonts.load('700 25px "Montserrat"'),
-      document.fonts.load('600 24px "IBM Plex Sans"'),
-      document.fonts.load('500 22px "IBM Plex Sans"'),
-      document.fonts.load('700 28px "IBM Plex Mono"'),
+      document.fonts.load('700 24px "Montserrat"'),
+      document.fonts.load('600 22px "IBM Plex Sans"'),
+      document.fonts.load('500 21px "IBM Plex Sans"'),
+      document.fonts.load('700 26px "IBM Plex Mono"'),
     ]);
     await document.fonts.ready;
   } catch {
@@ -269,6 +279,27 @@ function splitFirstLineByWords(
   };
 }
 
+function fitTextFontSize(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  weight: string,
+  maxPx: number,
+  minPx: number,
+  family: string,
+): number {
+  let size = maxPx;
+  while (size > minPx) {
+    ctx.font = `${weight} ${size}px ${family}`;
+    if (ctx.measureText(text).width <= maxWidth) {
+      return size;
+    }
+    size -= 1;
+  }
+  ctx.font = `${weight} ${minPx}px ${family}`;
+  return minPx;
+}
+
 export async function renderUsageLabelCanvas(options: {
   lang: Lang;
   theme: UsageLabelTheme;
@@ -277,41 +308,10 @@ export async function renderUsageLabelCanvas(options: {
   await ensureUsageLabelFontsLoaded();
 
   const copy = getUsageLabelCopy(options.lang, options.whatsappPhone);
-  const isThermal = options.theme === 'thermal';
+  const palette = getStickerPalette(options.theme);
 
-  const palette = isThermal
-    ? {
-        bg: '#FFFFFF',
-        cardBg: '#FFFFFF',
-        calloutBg: '#FFFFFF',
-        ink: '#000000',
-        muted: '#000000',
-        border: '#000000',
-        borderSoft: '#000000',
-        purple: '#000000',
-        emerald: '#000000',
-        ochre: '#000000',
-        badgeBg: '#000000',
-        badgeInk: '#FFFFFF',
-        badgeSubInk: '#FFFFFF',
-      }
-    : {
-        bg: '#FAF9FC',
-        cardBg: '#FFFFFF',
-        calloutBg: '#EFEBF7',
-        ink: '#121016',
-        muted: '#524D5C',
-        border: '#121016',
-        borderSoft: 'rgba(18, 16, 22, 0.25)',
-        purple: '#3B0764',
-        emerald: '#065F46',
-        ochre: '#9A6B16',
-        badgeBg: '#121016',
-        badgeInk: '#FFFFFF',
-        badgeSubInk: '#E9D5FF',
-      };
-
-  const size = 1200; // 10x10 cm @ ~300 DPI
+  const size = 1200; // 10x10 cm @ 300 DPI
+  const inset = 22;
   const pad = 50;
   const innerW = size - pad * 2;
 
@@ -323,224 +323,297 @@ export async function renderUsageLabelCanvas(options: {
     throw new Error('No se pudo inicializar el lienzo 2D para generar la instrucción 10×10.');
   }
 
-  // Background + outer border
+  // Pure #FFFFFF background + thin gold outer hairline frame
   ctx.fillStyle = palette.bg;
   ctx.fillRect(0, 0, size, size);
-  ctx.strokeStyle = palette.border;
-  ctx.lineWidth = 10;
-  ctx.strokeRect(5, 5, size - 10, size - 10);
 
-  // Top accent bar
-  ctx.fillStyle = palette.purple;
-  ctx.fillRect(10, 10, size - 20, 14);
+  ctx.strokeStyle = palette.borderOuter;
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(inset, inset, size - inset * 2, size - inset * 2);
 
-  // Band 1: Header
+  // Subtle corner L-accent ticks
+  const tickLen = 18;
+  ctx.lineWidth = 3.5;
+  const corners: Array<{ x: number; y: number; dx: number; dy: number; color: string }> = [
+    { x: inset, y: inset, dx: 1, dy: 1, color: palette.purple },
+    { x: size - inset, y: inset, dx: -1, dy: 1, color: palette.emerald },
+    { x: inset, y: size - inset, dx: 1, dy: -1, color: palette.emerald },
+    { x: size - inset, y: size - inset, dx: -1, dy: -1, color: palette.purple },
+  ];
+  for (const c of corners) {
+    ctx.strokeStyle = c.color;
+    ctx.beginPath();
+    ctx.moveTo(c.x + c.dx * tickLen, c.y);
+    ctx.lineTo(c.x, c.y);
+    ctx.lineTo(c.x, c.y + c.dy * tickLen);
+    ctx.stroke();
+  }
+
+  // Top 3-color CMYK-balanced tri-stripe
+  const stripeW = (size - (inset + 2) * 2) / 3;
+  const stripeY = inset + 2;
+  const stripeH = 7;
+  palette.stripe.forEach((col, idx) => {
+    ctx.fillStyle = col;
+    ctx.fillRect(inset + 2 + idx * stripeW, stripeY, Math.ceil(stripeW), stripeH);
+  });
+
+  // Band 1: Header (Crest + ORO PÚRPURA + Outlined Gold Badge)
+  const crestImg = await loadStickerCrestImage(palette.purple);
+  if (crestImg) {
+    ctx.drawImage(crestImg, pad, 54, 50, 50);
+  }
+
+  const brandX = pad + 64;
   ctx.fillStyle = palette.purple;
-  ctx.font = `800 54px ${FONT_DISPLAY}`;
-  ctx.fillText(copy.brand, pad, 92);
+  ctx.font = `800 44px ${STICKER_FONT_DISPLAY}`;
+  ctx.fillText(copy.brand, brandX, 90);
+
+  const badgeW = 248;
+  const badgeH = 74;
+  const badgeX = size - pad - badgeW;
+  const badgeY = 50;
 
   ctx.fillStyle = palette.ink;
-  ctx.font = `700 24px ${FONT_DISPLAY}`;
-  ctx.fillText(copy.subtitle, pad, 130);
+  const subPx = fitTextFontSize(
+    ctx,
+    copy.subtitle,
+    badgeX - brandX - 18,
+    '700',
+    20,
+    15,
+    STICKER_FONT_DISPLAY,
+  );
+  ctx.font = `700 ${subPx}px ${STICKER_FONT_DISPLAY}`;
+  ctx.fillText(copy.subtitle, brandX, 120);
 
-  const badgeW = 286;
-  const badgeH = 88;
-  const badgeX = size - pad - badgeW;
-  const badgeY = 48;
-  ctx.fillStyle = palette.badgeBg;
+  // Outlined right badge (#FFFFFF interior = 0% solid black box)
+  ctx.fillStyle = palette.surface;
   ctx.fillRect(badgeX, badgeY, badgeW, badgeH);
+  ctx.strokeStyle = palette.goldStroke;
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(badgeX, badgeY, badgeW, badgeH);
 
-  ctx.fillStyle = palette.badgeInk;
-  ctx.font = `800 28px ${FONT_MONO}`;
   ctx.textAlign = 'right';
-  ctx.fillText(copy.badgeTop, size - pad - 18, badgeY + 38);
+  ctx.fillStyle = palette.gold;
+  ctx.font = `800 24px ${STICKER_FONT_MONO}`;
+  ctx.fillText(copy.badgeTop, badgeX + badgeW - 16, badgeY + 32);
 
-  ctx.fillStyle = palette.badgeSubInk;
-  ctx.font = `700 20px ${FONT_MONO}`;
-  ctx.fillText(copy.badgeBottom, size - pad - 18, badgeY + 70);
+  ctx.fillStyle = palette.purple;
+  ctx.font = `700 18px ${STICKER_FONT_MONO}`;
+  ctx.fillText(copy.badgeBottom, badgeX + badgeW - 16, badgeY + 60);
   ctx.textAlign = 'left';
 
-  // Header divider
-  ctx.strokeStyle = palette.border;
-  ctx.lineWidth = 4;
+  // Gold hairline header divider
+  ctx.strokeStyle = palette.dividerGold;
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(pad, 156);
-  ctx.lineTo(size - pad, 156);
+  ctx.moveTo(pad, 148);
+  ctx.lineTo(size - pad, 148);
   ctx.stroke();
 
-  // Band 2: 3 Preparation Steps
+  // Band 2: 3 Preparation Steps (3-color outlined squares)
   ctx.fillStyle = palette.muted;
-  ctx.font = `700 21px ${FONT_MONO}`;
-  ctx.fillText(copy.stepsKicker, pad, 194);
+  ctx.font = `700 20px ${STICKER_FONT_MONO}`;
+  ctx.fillText(copy.stepsKicker, pad, 186);
 
-  let stepY = 216;
+  let stepY = 206;
   const stepRowH = 98;
   for (const step of copy.steps) {
-    // Number square
-    const numSize = 68;
-    ctx.fillStyle = palette.badgeBg;
-    ctx.fillRect(pad, stepY + 4, numSize, numSize);
+    const strokeCol =
+      step.accentKey === 'emerald'
+        ? palette.emerald
+        : step.accentKey === 'ochre'
+          ? palette.goldStroke
+          : palette.purple;
+    const textCol =
+      step.accentKey === 'emerald'
+        ? palette.emerald
+        : step.accentKey === 'ochre'
+          ? palette.gold
+          : palette.purple;
 
-    ctx.fillStyle = palette.badgeInk;
-    ctx.font = `800 30px ${FONT_MONO}`;
+    const numSize = 62;
+    ctx.fillStyle = palette.surface;
+    ctx.fillRect(pad, stepY + 4, numSize, numSize);
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(pad, stepY + 4, numSize, numSize);
+
+    ctx.fillStyle = textCol;
+    ctx.font = `800 27px ${STICKER_FONT_MONO}`;
     ctx.textAlign = 'center';
-    ctx.fillText(step.num, pad + numSize / 2, stepY + 48);
+    ctx.fillText(step.num, pad + numSize / 2, stepY + 45);
     ctx.textAlign = 'left';
 
-    // Step title & body
     const textX = pad + numSize + 20;
     const textW = innerW - numSize - 20;
 
-    ctx.fillStyle = palette.purple;
-    ctx.font = `800 25px ${FONT_DISPLAY}`;
-    ctx.fillText(step.title, textX, stepY + 26);
+    ctx.fillStyle = textCol;
+    ctx.font = `800 24px ${STICKER_FONT_DISPLAY}`;
+    ctx.fillText(step.title, textX, stepY + 25);
 
     ctx.fillStyle = palette.ink;
-    ctx.font = `500 24px ${FONT_BODY}`;
+    ctx.font = `500 23px ${STICKER_FONT_BODY}`;
     const bodyLines = wrapTextLines(ctx, step.body, textW, 2);
-    let bodyY = stepY + 58;
+    let bodyY = stepY + 56;
     for (const line of bodyLines) {
       ctx.fillText(line, textX, bodyY);
-      bodyY += 29;
+      bodyY += 28;
     }
 
     stepY += stepRowH;
   }
 
-  // Band 3: Temperature Warning Strip
-  const warnY = 518;
+  // Band 3: Temperature Warning Strip (#FFFFFF interior + gold border & left accent bar)
+  const warnY = 510;
   const warnH = 76;
-  ctx.fillStyle = palette.calloutBg;
+  ctx.fillStyle = palette.surface;
   ctx.fillRect(pad, warnY, innerW, warnH);
 
-  ctx.strokeStyle = palette.purple;
-  ctx.lineWidth = isThermal ? 3 : 2;
+  ctx.strokeStyle = palette.goldStroke;
+  ctx.lineWidth = 2;
   ctx.strokeRect(pad, warnY, innerW, warnH);
 
-  ctx.fillStyle = palette.purple;
-  ctx.fillRect(pad, warnY, 10, warnH);
+  ctx.fillStyle = palette.goldStroke;
+  ctx.fillRect(pad, warnY, 9, warnH);
 
-  ctx.fillStyle = palette.purple;
-  ctx.font = `800 23px ${FONT_DISPLAY}`;
-  ctx.fillText(copy.warningTitle, pad + 24, warnY + 32);
+  ctx.fillStyle = palette.gold;
+  ctx.font = `800 22.5px ${STICKER_FONT_DISPLAY}`;
+  ctx.fillText(copy.warningTitle, pad + 24, warnY + 31);
 
+  const warnBodyPx = fitTextFontSize(
+    ctx,
+    copy.warningBody,
+    innerW - 36,
+    '600',
+    21,
+    16,
+    STICKER_FONT_BODY,
+  );
   ctx.fillStyle = palette.ink;
-  ctx.font = `600 22px ${FONT_BODY}`;
+  ctx.font = `600 ${warnBodyPx}px ${STICKER_FONT_BODY}`;
   ctx.fillText(copy.warningBody, pad + 24, warnY + 61);
 
-  // Band 4: Recommended Doses (3 Columns)
+  // Band 4: Recommended Doses (3 outlined cards with channel-matched top bar, title & liquid)
   ctx.fillStyle = palette.muted;
-  ctx.font = `700 21px ${FONT_MONO}`;
-  ctx.fillText(copy.dosesKicker, pad, 630);
+  ctx.font = `700 20px ${STICKER_FONT_MONO}`;
+  ctx.fillText(copy.dosesKicker, pad, 622);
 
-  const cardY = 648;
+  const cardY = 638;
   const cardH = 192;
   const cardGap = 18;
   const cardW = (innerW - cardGap * 2) / 3;
 
   copy.doses.forEach((dose, idx) => {
     const cx = pad + idx * (cardW + cardGap);
-    const accent =
+    const cardStroke =
       dose.accentKey === 'emerald'
         ? palette.emerald
         : dose.accentKey === 'ochre'
-          ? palette.ochre
+          ? palette.goldStroke
+          : palette.purple;
+    const cardTextAccent =
+      dose.accentKey === 'emerald'
+        ? palette.emerald
+        : dose.accentKey === 'ochre'
+          ? palette.gold
           : palette.purple;
 
-    ctx.fillStyle = palette.cardBg;
+    ctx.fillStyle = palette.surface;
     ctx.fillRect(cx, cardY, cardW, cardH);
 
-    ctx.strokeStyle = palette.border;
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = cardStroke;
+    ctx.lineWidth = 1.75;
     ctx.strokeRect(cx, cardY, cardW, cardH);
 
-    // Top bar inside card
-    ctx.fillStyle = accent;
-    ctx.fillRect(cx, cardY, cardW, 9);
+    // Thin top bar inside card
+    ctx.fillStyle = cardStroke;
+    ctx.fillRect(cx, cardY, cardW, 6);
 
     const innerPad = 16;
-    ctx.fillStyle = accent;
-    ctx.font = `800 20px ${FONT_DISPLAY}`;
-    ctx.fillText(dose.title, cx + innerPad, cardY + 38);
+    ctx.fillStyle = cardTextAccent;
+    ctx.font = `800 19.5px ${STICKER_FONT_DISPLAY}`;
+    ctx.fillText(dose.title, cx + innerPad, cardY + 36);
 
     ctx.fillStyle = palette.ink;
-    const amountFontPx = dose.amount.length > 4 ? 36 : 42;
-    ctx.font = `800 ${amountFontPx}px ${FONT_DISPLAY}`;
-    ctx.fillText(dose.amount, cx + innerPad, cardY + 88);
+    const amountFontPx = dose.amount.length > 4 ? 34 : 40;
+    ctx.font = `800 ${amountFontPx}px ${STICKER_FONT_DISPLAY}`;
+    ctx.fillText(dose.amount, cx + innerPad, cardY + 86);
     const amountW = ctx.measureText(dose.amount).width;
 
     ctx.fillStyle = palette.muted;
-    ctx.font = `700 20px ${FONT_MONO}`;
-    ctx.fillText(`· ${dose.measure}`, cx + innerPad + amountW + 8, cardY + 86);
+    ctx.font = `700 19px ${STICKER_FONT_MONO}`;
+    ctx.fillText(`· ${dose.measure}`, cx + innerPad + amountW + 8, cardY + 84);
 
-    ctx.fillStyle = palette.purple;
-    ctx.font = `700 20px ${FONT_MONO}`;
-    ctx.fillText(dose.liquid, cx + innerPad, cardY + 132);
+    ctx.fillStyle = cardTextAccent;
+    ctx.font = `700 19.5px ${STICKER_FONT_MONO}`;
+    ctx.fillText(dose.liquid, cx + innerPad, cardY + 130);
 
     ctx.fillStyle = palette.ink;
-    ctx.font = `500 20px ${FONT_BODY}`;
+    ctx.font = `500 19.5px ${STICKER_FONT_BODY}`;
     const [effectFit] = wrapTextLines(ctx, dose.effect, cardW - innerPad * 2, 1);
     if (effectFit) {
-      ctx.fillText(effectFit, cx + innerPad, cardY + 168);
+      ctx.fillText(effectFit, cx + innerPad, cardY + 166);
     }
   });
 
-  // Band 5: Storage Note
-  const storageY = 858;
+  // Band 5: Storage Note (#FFFFFF interior + gold border)
+  const storageY = 848;
   const storageH = 84;
-  ctx.fillStyle = palette.cardBg;
+  ctx.fillStyle = palette.surface;
   ctx.fillRect(pad, storageY, innerW, storageH);
 
-  ctx.strokeStyle = palette.borderSoft;
-  ctx.lineWidth = isThermal ? 2.5 : 2;
+  ctx.strokeStyle = palette.goldStroke;
+  ctx.lineWidth = 1.75;
   ctx.strokeRect(pad, storageY, innerW, storageH);
 
-  ctx.fillStyle = palette.purple;
-  ctx.font = `700 20px ${FONT_MONO}`;
+  ctx.fillStyle = palette.gold;
+  ctx.font = `700 19.5px ${STICKER_FONT_MONO}`;
   ctx.fillText(copy.storageLabel, pad + 16, storageY + 33);
   const labelW = ctx.measureText(`${copy.storageLabel} `).width;
 
   ctx.fillStyle = palette.ink;
-  ctx.font = `500 21px ${FONT_BODY}`;
+  ctx.font = `500 20.5px ${STICKER_FONT_BODY}`;
   const { firstLine, rest } = splitFirstLineByWords(ctx, copy.storageBody, innerW - 32 - labelW);
   ctx.fillText(firstLine, pad + 16 + labelW, storageY + 33);
 
   if (rest) {
     const secondLine = wrapTextLines(ctx, rest, innerW - 32, 1)[0] || '';
     if (secondLine) {
-      ctx.fillText(secondLine, pad + 16, storageY + 66);
+      ctx.fillText(secondLine, pad + 16, storageY + 65);
     }
   }
 
-  // Band 6: Footer Divider + Process / Reorder Contact + QR
-  const footerY = 960;
-  ctx.strokeStyle = palette.border;
-  ctx.lineWidth = 3;
+  // Band 6: Emerald Footer Divider + Process / Reorder Contact + Deep Forest QR
+  const footerY = 954;
+  ctx.strokeStyle = palette.dividerEmerald;
+  ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(pad, footerY);
   ctx.lineTo(size - pad, footerY);
   ctx.stroke();
 
-  const qrSize = 152;
+  const qrSize = 150;
   const qrX = size - pad - qrSize;
-  const qrY = footerY + 16;
+  const qrY = footerY + 18;
 
   const qrCanvas = document.createElement('canvas');
   await QRCode.toCanvas(qrCanvas, copy.qrUrl, {
     width: qrSize,
     margin: 1,
     color: {
-      dark: palette.border,
-      light: palette.bg,
+      dark: palette.qrInk,
+      light: '#FFFFFF',
     },
   });
   ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
-  ctx.strokeStyle = palette.border;
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = palette.qrInk;
+  ctx.lineWidth = 2;
   ctx.strokeRect(qrX, qrY, qrSize, qrSize);
 
-  ctx.fillStyle = palette.ink;
-  ctx.font = `700 19px ${FONT_MONO}`;
+  ctx.fillStyle = palette.gold;
+  ctx.font = `700 18.5px ${STICKER_FONT_MONO}`;
   ctx.textAlign = 'center';
   ctx.fillText(copy.qrCaption, qrX + qrSize / 2, qrY + qrSize + 24);
   ctx.textAlign = 'left';
@@ -548,25 +621,34 @@ export async function renderUsageLabelCanvas(options: {
   const footerTextW = innerW - qrSize - 26;
 
   ctx.fillStyle = palette.emerald;
-  ctx.font = `700 20px ${FONT_MONO}`;
+  const processPx = fitTextFontSize(
+    ctx,
+    copy.processTag,
+    footerTextW,
+    '700',
+    19.5,
+    15,
+    STICKER_FONT_MONO,
+  );
+  ctx.font = `700 ${processPx}px ${STICKER_FONT_MONO}`;
   ctx.fillText(copy.processTag, pad, footerY + 38);
 
   ctx.fillStyle = palette.ink;
-  ctx.font = `600 22px ${FONT_BODY}`;
+  ctx.font = `600 21.5px ${STICKER_FONT_BODY}`;
   const promptLines = wrapTextLines(ctx, copy.reorderPrompt, footerTextW, 2);
-  let promptY = footerY + 74;
+  let promptY = footerY + 72;
   for (const line of promptLines) {
     ctx.fillText(line, pad, promptY);
-    promptY += 27;
+    promptY += 26;
   }
 
   ctx.fillStyle = palette.purple;
-  ctx.font = `800 32px ${FONT_MONO}`;
-  ctx.fillText(`WA ${copy.whatsappDisplay}`, pad, footerY + 144);
+  ctx.font = `800 31px ${STICKER_FONT_MONO}`;
+  ctx.fillText(`WA ${copy.whatsappDisplay}`, pad, Math.max(footerY + 138, promptY + 16));
 
   ctx.fillStyle = palette.muted;
-  ctx.font = `600 21px ${FONT_MONO}`;
-  ctx.fillText(copy.siteDisplay, pad, footerY + 178);
+  ctx.font = `600 20px ${STICKER_FONT_MONO}`;
+  ctx.fillText(copy.siteDisplay, pad, footerY + 174);
 
   return canvas;
 }

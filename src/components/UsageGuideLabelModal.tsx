@@ -2,10 +2,17 @@ import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import type { Lang } from '../types/inventory';
 import {
+  analyzeCanvasCmykInk,
+  getStickerPalette,
+  type CmykInkReport,
+} from '../utils/labelInkPalette';
+import {
   downloadUsageLabelPng,
   getUsageLabelCopy,
+  renderUsageLabelCanvas,
   type UsageLabelTheme,
 } from '../utils/usageLabelPng';
+import { StickerCrestSvg, StickerInkPanel } from './StickerInkPanel';
 
 interface UsageGuideLabelModalProps {
   whatsappPhone?: string;
@@ -23,10 +30,12 @@ export function UsageGuideLabelModal({
   const [lang, setLang] = useState<Lang>(initialLang);
   const [theme, setTheme] = useState<UsageLabelTheme>('brand');
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
+  const [inkReport, setInkReport] = useState<CmykInkReport | null>(null);
   const [pngBusy, setPngBusy] = useState(false);
   const [feedback, setFeedback] = useState('');
 
   const copy = getUsageLabelCopy(lang, whatsappPhone);
+  const palette = getStickerPalette(theme);
 
   useEffect(() => {
     let cancelled = false;
@@ -34,8 +43,8 @@ export function UsageGuideLabelModal({
       width: 220,
       margin: 1,
       color: {
-        dark: theme === 'thermal' ? '#000000' : '#121016',
-        light: theme === 'thermal' ? '#FFFFFF' : '#FAF9FC',
+        dark: palette.qrInk,
+        light: '#FFFFFF',
       },
     }).then((url) => {
       if (!cancelled) setQrDataUrl(url);
@@ -43,7 +52,22 @@ export function UsageGuideLabelModal({
     return () => {
       cancelled = true;
     };
-  }, [copy.qrUrl, theme]);
+  }, [copy.qrUrl, palette.qrInk]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void renderUsageLabelCanvas({ lang, theme, whatsappPhone })
+      .then((canvas) => {
+        if (cancelled) return;
+        setInkReport(analyzeCanvasCmykInk(canvas, theme));
+      })
+      .catch(() => {
+        if (!cancelled) setInkReport(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [lang, theme, whatsappPhone]);
 
   const handleDownloadPng = async () => {
     setPngBusy(true);
@@ -70,7 +94,7 @@ export function UsageGuideLabelModal({
       <div className="label-modal-toolbar no-print">
         <div>
           <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--purple-raw)' }}>
-            ETIQUETA DE INSTRUCCIÓN 10 × 10 CM (100 × 100 MM)
+            ETIQUETA DE INSTRUCCIÓN 10 × 10 CM (100 × 100 MM) · ECO-CMYK
           </div>
           <h2 className="usage-label-panel-title">
             {lang === 'es'
@@ -120,7 +144,7 @@ export function UsageGuideLabelModal({
               aria-pressed={theme === 'brand'}
               onClick={() => setTheme('brand')}
             >
-              Color (Marca)
+              Eco Color (CMYK)
             </button>
             <button
               type="button"
@@ -157,6 +181,8 @@ export function UsageGuideLabelModal({
         {feedback && <span className="usage-label-feedback"> · {feedback}</span>}
       </p>
 
+      <StickerInkPanel lang={lang} theme={theme} inkReport={inkReport} />
+
       {/* Printable 10x10 cm Sticker Preview */}
       <div className="usage-label-stage">
         <div className="usage-label-scale-wrap">
@@ -164,13 +190,26 @@ export function UsageGuideLabelModal({
             id="printable-label-10x10"
             className={`usage-label-10x10 ${theme === 'thermal' ? 'is-thermal' : ''}`}
           >
-            <div className="ul-top-bar" aria-hidden="true" />
+            <div className="sticker-frame" aria-hidden="true">
+              <span className="sticker-corner is-tl" />
+              <span className="sticker-corner is-tr" />
+              <span className="sticker-corner is-bl" />
+              <span className="sticker-corner is-br" />
+              <div className="sticker-tri-stripe">
+                <span style={{ backgroundColor: palette.stripe[0] }} />
+                <span style={{ backgroundColor: palette.stripe[1] }} />
+                <span style={{ backgroundColor: palette.stripe[2] }} />
+              </div>
+            </div>
 
             {/* Band 1: Header */}
             <header className="ul-header">
-              <div>
-                <div className="ul-brand">{copy.brand}</div>
-                <div className="ul-subtitle">{copy.subtitle}</div>
+              <div className="ul-brand-wrap">
+                <StickerCrestSvg color={palette.purple} className="ul-crest" />
+                <div>
+                  <div className="ul-brand">{copy.brand}</div>
+                  <div className="ul-subtitle">{copy.subtitle}</div>
+                </div>
               </div>
               <div className="ul-badge mono">
                 <div className="ul-badge-top">{copy.badgeTop}</div>
@@ -183,7 +222,7 @@ export function UsageGuideLabelModal({
               <div className="ul-kicker mono">{copy.stepsKicker}</div>
               <ol className="ul-steps-list">
                 {copy.steps.map((step) => (
-                  <li key={step.num} className="ul-step-row">
+                  <li key={step.num} className={`ul-step-row is-${step.accentKey}`}>
                     <span className="ul-step-num mono">{step.num}</span>
                     <div className="ul-step-copy">
                       <div className="ul-step-title">{step.title}</div>

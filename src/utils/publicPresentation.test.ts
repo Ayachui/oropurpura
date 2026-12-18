@@ -19,6 +19,9 @@ import {
   resolveLotPricePerGram,
   resolveLotPricePerKg,
 } from './whatsapp';
+import { getStickerPrintGuide } from './labelInkPalette';
+import { buildBlockLabelData } from './labelPng';
+import { getUsageLabelCopy } from './usageLabelPng';
 
 const FORBIDDEN_EM_DASH_REGEX = /\u2014/;
 const FORBIDDEN_PUBLIC_KG_REGEX = /(?<!\bmg)\/kg|\$\s*\/kg|USD\s*\/kg|por kilo|per-kilo|100\/kg/i;
@@ -442,5 +445,109 @@ describe('publicPresentation - non-commodity Grand Cru positioning & no public $
     assert.equal(resolveLotPricePerKg(lotFallback, config), 100);
     assert.equal(resolveLotPricePerGram(lotFallback, config), 0.1);
     assert.equal(formatBlockPrice(340, resolveLotPricePerGram(lotFallback, config)), '$34.00');
+  });
+
+  it('keeps 10x10 usage stickers, block labels, and print guides free of em dashes, $/kg leaks, drying temps, shavings, and banned claims', () => {
+    const config: InventoryConfig = {
+      whatsappPhone: '593989857135',
+      pricePerGramUsd: 0.1,
+      b2bMinKgPerMonth: 3,
+      googleSheetsCsvUrl: '',
+    };
+    const lot: InventoryLot = {
+      lotId: 'LOTE #01',
+      active: true,
+      pricePerKgUsd: 100,
+      category: 'clasico',
+      title: {
+        es: 'Cosecha Napurak - Sinergia Ancestral',
+        en: 'Napurak Harvest - Ancestral Synergy',
+      },
+      origin: {
+        es: 'Zamora-Chinchipe, Ecuador',
+        en: 'Zamora-Chinchipe, Ecuador',
+      },
+      altitude: '1,150 m s.n.m.',
+      harvestDate: { es: 'Noviembre 2026', en: 'November 2026' },
+      tastingNotes: { es: 'Mora silvestre y especias', en: 'Wild blackberry & spices' },
+      formula: {
+        es: '70% cacao púrpura vivo pelado (sin cascarilla), panela orgánica, sal marina',
+        en: '70% peeled living purple cacao nibs (hull-free), organic panela, sea salt',
+      },
+      tznk: { badge: 'VERIFICADO', url: 'https://www.incatrailfoods.com/products' },
+      blocks: [
+        { blockId: '#01-01', weight_g: 250, status: 'disponible' },
+        { blockId: '#01-02', weight_g: 340, status: 'disponible' },
+      ],
+    };
+
+    const stickerStrings: Array<{ path: string; text: string }> = [];
+    for (const lang of ['es', 'en'] as const) {
+      stickerStrings.push(...collectAllPublicStrings(getUsageLabelCopy(lang), `usageLabel.${lang}`));
+      stickerStrings.push(
+        ...collectAllPublicStrings(getStickerPrintGuide(lang, 'brand'), `printGuide.${lang}`),
+      );
+      const blockData = buildBlockLabelData(lot, lot.blocks[1], config, {
+        lang,
+        theme: 'brand',
+        showPrice: true,
+      });
+      const { category: _cat, ...renderedFields } = blockData;
+      stickerStrings.push(...collectAllPublicStrings(renderedFields, `blockLabel.${lang}`));
+    }
+
+    for (const entry of stickerStrings) {
+      assert.equal(
+        FORBIDDEN_PUBLIC_KG_REGEX.test(entry.text),
+        false,
+        `Unexpected /kg pricing in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(/\u00AD/.test(entry.text), false, `Soft hyphen in ${entry.path}`);
+      assert.equal(
+        FORBIDDEN_EM_DASH_REGEX.test(entry.text),
+        false,
+        `Unexpected em dash in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(
+        /\bshuar\b/i.test(entry.text),
+        false,
+        `Unexpected Shuar-only template text in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(
+        FORBIDDEN_HACKNEYED_TERMS_REGEX.test(entry.text),
+        false,
+        `Hackneyed organic term in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(
+        FORBIDDEN_DRYING_TEMP_REGEX.test(entry.text),
+        false,
+        `Proprietary drying temp leaked in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(
+        FORBIDDEN_FUMIGATION_REGEX.test(entry.text),
+        false,
+        `Fumigation mention in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(
+        FORBIDDEN_OLD_ROAST_REGEX.test(entry.text),
+        false,
+        `Old roast temp in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(
+        FORBIDDEN_SUGAR_CLAIM_REGEX.test(entry.text),
+        false,
+        `Sugar claim in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(
+        FORBIDDEN_ADVERSARIAL_CHOCOLATE_REGEX.test(entry.text),
+        false,
+        `Adversarial chocolate phrasing in ${entry.path}: "${entry.text}"`,
+      );
+      assert.equal(
+        /virutas|shavings/i.test(entry.text),
+        false,
+        `Outdated shavings wording in ${entry.path}: "${entry.text}"`,
+      );
+    }
   });
 });
