@@ -276,6 +276,18 @@ export interface SiteContent {
     lotCtaLabel: string;
     shortCardBtn: string;
   };
+  club: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    ctaLabel: string;
+    chipLabel: string;
+    footerLabel: string;
+    mobileLinkLabel: string;
+    waitlistBtn: string;
+    traceBtn: string;
+    codexBtn: string;
+  };
   codexPortal: {
     navLabel: string;
     benefitsTag: string;
@@ -843,7 +855,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           id: 'agotado',
           q: 'Si un micro-lote aparece agotado, ¿puedo reservar el próximo?',
-          a: 'Sí. Cada cosecha de montaña en Zamora-Chinchipe tiene un tiraje limitado de bloques numerados. Si tu añada favorita se agotó o buscas un gramaje específico, anótate sin costo en nuestra lista prioritaria por WhatsApp y te avisamos antes del lanzamiento.',
+          a: 'Sí. Cada cosecha de montaña en Zamora-Chinchipe tiene un tiraje limitado de bloques numerados. Si tu añada favorita se agotó o buscas un gramaje específico, únete sin costo a nuestro Club ORO PÚRPURA en WhatsApp o anótate en la lista prioritaria y te avisamos antes del lanzamiento.',
         },
       ],
     },
@@ -860,6 +872,18 @@ export const CONTENT: Record<Lang, SiteContent> = {
       ctaLabel: 'Avisarme del próximo lote por WhatsApp →',
       lotCtaLabel: 'Reservar prioridad para lote similar →',
       shortCardBtn: 'Anotarme al próximo lote →',
+    },
+    club: {
+      eyebrow: 'CLUB WHATSAPP • COSECHAS Y COMUNIDAD',
+      title: 'Únete al Club ORO PÚRPURA en WhatsApp',
+      body: 'Recibe aviso anticipado de nuevos micro-lotes de Zamora antes de su publicación, recetas de sinergia amazónica, notas de cata y cupos de cosecha directa.',
+      ctaLabel: 'Unirme al Club WhatsApp →',
+      chipLabel: 'Club WhatsApp ↗',
+      footerLabel: 'Club WhatsApp',
+      mobileLinkLabel: 'Club ORO PÚRPURA (WhatsApp) ↗',
+      waitlistBtn: 'Unirme al Club WhatsApp →',
+      traceBtn: 'Unirme al Club WhatsApp →',
+      codexBtn: 'Unirme al Club WhatsApp',
     },
     codexPortal: {
       navLabel: 'Biohacker',
@@ -1451,7 +1475,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           id: 'waitlist',
           q: 'If a micro-lot is sold out, can I reserve the next harvest?',
-          a: 'Yes. Each mountain harvest in Zamora-Chinchipe yields a strictly limited run of numbered blocks. If your favorite vintage is sold out, join our free WhatsApp priority list to get early access before public release.',
+          a: 'Yes. Each mountain harvest in Zamora-Chinchipe yields a strictly limited run of numbered blocks. If your favorite vintage is sold out, join our free ORO PÚRPURA WhatsApp Club or priority list to get early access before public release.',
         },
       ],
     },
@@ -1468,6 +1492,18 @@ export const CONTENT: Record<Lang, SiteContent> = {
       ctaLabel: 'Notify me via WhatsApp for next harvest →',
       lotCtaLabel: 'Join priority list for similar lot →',
       shortCardBtn: 'Join waitlist →',
+    },
+    club: {
+      eyebrow: 'WHATSAPP CLUB • HARVEST DROPS & COMMUNITY',
+      title: 'Join the ORO PÚRPURA WhatsApp Club',
+      body: 'Get early alerts when new Zamora micro-lots are released, Amazonian synergy recipes, tasting notes, and priority harvest access.',
+      ctaLabel: 'Join WhatsApp Club →',
+      chipLabel: 'WhatsApp Club ↗',
+      footerLabel: 'WhatsApp Club',
+      mobileLinkLabel: 'ORO PÚRPURA WhatsApp Club ↗',
+      waitlistBtn: 'Join WhatsApp Club →',
+      traceBtn: 'Join WhatsApp Club →',
+      codexBtn: 'Join WhatsApp Club',
     },
     codexPortal: {
       navLabel: 'Biohacker',

@@ -6,7 +6,7 @@ import {
   readStoredAttribution,
   trackWhatsAppLead,
 } from '../utils/marketingTracking';
-import { buildWhatsAppUrl } from '../utils/whatsapp';
+import { WHATSAPP_CLUB_URL, buildWhatsAppUrl } from '../utils/whatsapp';
 
 interface ScienceCodexViewProps {
   lang: Lang;
@@ -282,6 +282,16 @@ export function ScienceCodexView({
               >
                 <span className="wa-dot" aria-hidden="true" />
                 <span>{closingWaLabel}</span>
+              </a>
+              <a
+                href={WHATSAPP_CLUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary btn-lg"
+                onClick={() => trackWhatsAppLead({ kind: 'club', source: 'science_codex_club' })}
+              >
+                <span className="wa-dot" aria-hidden="true" />
+                <span>{CONTENT[lang].club.codexBtn}</span>
               </a>
             </div>
           </div>

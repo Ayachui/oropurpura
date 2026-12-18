@@ -10,6 +10,7 @@ import {
 } from './marketingTracking.ts';
 import {
   DEFAULT_WHATSAPP_PHONE,
+  WHATSAPP_CLUB_URL,
   buildWaitlistWhatsAppMessage,
   buildWhatsAppUrl,
   resolveActiveWhatsAppPhone,
@@ -95,8 +96,12 @@ describe('waitlist messages and ingredient chips polish', () => {
     assert.ok(!vanilla.includes('ecuator…'));
   });
 
-  it('migrates legacy WhatsApp phone numbers to +593989857135 while preserving custom numbers', () => {
+  it('migrates legacy WhatsApp phone numbers to +593989857135 while preserving custom numbers and exposes club URL', () => {
     assert.equal(DEFAULT_WHATSAPP_PHONE, '593989857135');
+    assert.equal(
+      WHATSAPP_CLUB_URL,
+      'https://chat.whatsapp.com/DotHCYOsdUX4hDSUWJ0SEh?s=cl&p=a&iam=2',
+    );
     assert.equal(resolveActiveWhatsAppPhone('593982873007'), '593989857135');
     assert.equal(resolveActiveWhatsAppPhone('+593 98 287 3007'), '593989857135');
     assert.equal(resolveActiveWhatsAppPhone(''), '593989857135');

@@ -1,6 +1,8 @@
 import type { InventoryConfig, InventoryLot, Lang, WhatsAppTemplates } from '../types/inventory';
 
 export const DEFAULT_WHATSAPP_PHONE = '593989857135';
+export const WHATSAPP_CLUB_URL =
+  'https://chat.whatsapp.com/DotHCYOsdUX4hDSUWJ0SEh?s=cl&p=a&iam=2';
 
 const LEGACY_WHATSAPP_PHONES = new Set(['593982873007']);
 

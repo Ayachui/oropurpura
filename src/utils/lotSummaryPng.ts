@@ -13,6 +13,7 @@ import {
   resolveLotImageUrl,
 } from './lotCategories';
 import {
+  WHATSAPP_CLUB_URL,
   formatBlockPrice,
   resolveActiveWhatsAppPhone,
   resolveLotPricePerGram,
@@ -481,6 +482,7 @@ export function buildLotWhatsAppCaption(
       lines.push('');
       lines.push('Reply with the block # to reserve. Servientrega shipping nationwide across Ecuador.');
     }
+    lines.push(`💬 WhatsApp Club: ${WHATSAPP_CLUB_URL}`);
     return lines.join('\n');
   }
 
@@ -505,6 +507,7 @@ export function buildLotWhatsAppCaption(
     lines.push('');
     lines.push('Responde con el # de bloque para reservar. Envíos Servientrega a todo el Ecuador.');
   }
+  lines.push(`💬 Club WhatsApp: ${WHATSAPP_CLUB_URL}`);
   return lines.join('\n');
 }
 

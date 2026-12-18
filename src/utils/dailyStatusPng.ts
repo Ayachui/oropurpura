@@ -2,6 +2,7 @@ import QRCode from 'qrcode';
 import type { InventoryConfig, InventoryLot, Lang } from '../types/inventory';
 import { resolveLotCategory, resolveLotImageUrl, type LotCategoryMeta } from './lotCategories';
 import {
+  WHATSAPP_CLUB_URL,
   formatBlockPrice,
   resolveActiveWhatsAppPhone,
   resolveLotPricePerGram,
@@ -1599,7 +1600,12 @@ export function buildSlideWhatsAppCaption(
         ? '⏳ *Próxima cosecha en preparación:* escríbenos para lista prioritaria.'
         : '⏳ *Next fresh pressing in preparation:* message us for priority notice.';
 
-  return `${copy.statusCaption}\n\n${stockLine}\n📲 WA ${phoneDisplay} · ${storeUrl}`;
+  const clubLine =
+    lang === 'es'
+      ? `💬 Club WhatsApp: ${WHATSAPP_CLUB_URL}`
+      : `💬 WhatsApp Club: ${WHATSAPP_CLUB_URL}`;
+
+  return `${copy.statusCaption}\n\n${stockLine}\n📲 WA ${phoneDisplay} · ${storeUrl}\n${clubLine}`;
 }
 
 export function buildDailyPackWhatsAppCopy(
@@ -1643,6 +1649,7 @@ export function buildDailyPackWhatsAppCopy(
       '',
       `📲 Reply with the block # or message WA ${phoneDisplay}`,
       '🌐 oropurpura.incatrailfoods.com/bloques',
+      `💬 WhatsApp Club: ${WHATSAPP_CLUB_URL}`,
     ].join('\n');
   }
 
@@ -1669,6 +1676,7 @@ export function buildDailyPackWhatsAppCopy(
     '',
     `📲 Responde con el # de bloque para reservar · WA ${phoneDisplay}`,
     '🌐 oropurpura.incatrailfoods.com/bloques',
+    `💬 Club WhatsApp: ${WHATSAPP_CLUB_URL}`,
   ].join('\n');
 }
 

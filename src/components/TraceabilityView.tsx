@@ -1,7 +1,11 @@
 import { CONTENT } from '../data/content';
 import type { InventoryLot, Lang } from '../types/inventory';
 import { trackWhatsAppLead } from '../utils/marketingTracking';
-import { formatBlockPrice, resolveLotPricePerGram } from '../utils/whatsapp';
+import {
+  WHATSAPP_CLUB_URL,
+  formatBlockPrice,
+  resolveLotPricePerGram,
+} from '../utils/whatsapp';
 
 interface TraceabilityViewProps {
   lots: InventoryLot[];
@@ -226,6 +230,23 @@ export function TraceabilityView({
                 <span>{cartCopy.traceBuyCartBtn(cartTotalFormatted)}</span>
               </a>
             )}
+            <a
+              href={WHATSAPP_CLUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary"
+              onClick={() =>
+                trackWhatsAppLead({
+                  kind: 'club',
+                  source: 'trace_page_club',
+                  lotId: matchedLot.lotId,
+                  blockId: matchedBlock?.blockId,
+                })
+              }
+            >
+              <span className="wa-dot" aria-hidden="true" />
+              <span>{CONTENT[lang].club.traceBtn}</span>
+            </a>
             <a
               href={incaTraceUrl}
               target="_blank"

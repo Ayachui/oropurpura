@@ -24,7 +24,7 @@ export interface ResolvedMarketingConfig {
   appendUtmToWhatsApp: boolean;
 }
 
-export type WhatsAppLeadKind = 'block' | 'cart' | 'b2b' | 'general' | 'waitlist';
+export type WhatsAppLeadKind = 'block' | 'cart' | 'b2b' | 'general' | 'waitlist' | 'club';
 
 export interface WhatsAppLeadTrackingParams {
   kind: WhatsAppLeadKind;

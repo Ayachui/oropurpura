@@ -50,6 +50,7 @@ import {
 } from './utils/marketingTracking';
 import { sortStorefrontLots } from './utils/storefrontSort';
 import {
+  WHATSAPP_CLUB_URL,
   buildB2BWhatsAppMessage,
   buildCartWhatsAppMessage,
   buildGeneralWhatsAppMessage,
@@ -962,6 +963,19 @@ export function App() {
             >
               ◈ {t.codexPortal.footerLink} →
             </a>
+            <a
+              href={WHATSAPP_CLUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mobile-club-link"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                trackWhatsAppLead({ kind: 'club', source: 'mobile_drawer_club' });
+              }}
+            >
+              <span className="wa-dot" aria-hidden="true" />
+              <span>{t.club.mobileLinkLabel}</span>
+            </a>
             <div className="mobile-drawer-cta">
               <WhatsAppAction
                 phone={inventory.config.whatsappPhone}
@@ -1803,6 +1817,17 @@ export function App() {
                     <p className="founder-bio">{t.origin.founderBio}</p>
                     <div className="founder-links">
                       <a
+                        href={WHATSAPP_CLUB_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="social-chip social-chip-wa"
+                        onClick={() => trackWhatsAppLead({ kind: 'club', source: 'origin_founder_chip' })}
+                      >
+                        <span className="wa-dot" aria-hidden="true" />
+                        <span>{t.club.chipLabel}</span>
+                      </a>
+
+                      <a
                         href="https://facebook.com/eugenio.ec"
                         target="_blank"
                         rel="noopener noreferrer"
@@ -2009,6 +2034,26 @@ export function App() {
                     </a>
                   </div>
                 </div>
+
+                <aside className="club-wa-band" aria-label={t.club.eyebrow}>
+                  <div className="club-wa-band-copy">
+                    <p className="eyebrow">{t.club.eyebrow}</p>
+                    <h3 className="club-wa-band-title">{t.club.title}</h3>
+                    <p className="club-wa-band-body">{t.club.body}</p>
+                  </div>
+                  <div className="club-wa-band-actions">
+                    <a
+                      href={WHATSAPP_CLUB_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-secondary"
+                      onClick={() => trackWhatsAppLead({ kind: 'club', source: 'home_club_band' })}
+                    >
+                      <span className="wa-dot" aria-hidden="true" />
+                      <span>{t.club.ctaLabel}</span>
+                    </a>
+                  </div>
+                </aside>
               </div>
             </section>
           </>
@@ -2104,6 +2149,14 @@ export function App() {
                 {hasCartOrder
                   ? `WhatsApp Business (${cartSummary.totalFormatted})`
                   : 'WhatsApp Business'}
+              </a>
+              <a
+                href={WHATSAPP_CLUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackWhatsAppLead({ kind: 'club', source: 'footer_club' })}
+              >
+                {t.club.footerLabel}
               </a>
               <a href="https://facebook.com/eugenio.ec" target="_blank" rel="noopener noreferrer">
                 Facebook (@eugenio.ec)

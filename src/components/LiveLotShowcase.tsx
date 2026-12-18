@@ -9,7 +9,7 @@ import {
   resolveLotCategory,
   resolveLotImageUrl,
 } from '../utils/lotCategories';
-import { trackLotSelect } from '../utils/marketingTracking';
+import { trackLotSelect, trackWhatsAppLead } from '../utils/marketingTracking';
 import {
   collectAllAvailableBlocks,
   filterLotsByCategory,
@@ -22,6 +22,7 @@ import {
   type LotSortMode,
 } from '../utils/storefrontSort';
 import {
+  WHATSAPP_CLUB_URL,
   buildBlockWhatsAppMessage,
   buildCartWhatsAppMessage,
   buildWaitlistWhatsAppMessage,
@@ -438,6 +439,18 @@ export function LiveLotShowcase({
                 appendUtm={config.marketing?.appendUtmToWhatsApp !== false}
                 tracking={{ kind: 'waitlist', source: 'storefront_empty' }}
               />
+              <a
+                href={WHATSAPP_CLUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary"
+                onClick={() =>
+                  trackWhatsAppLead({ kind: 'club', source: 'storefront_empty_club' })
+                }
+              >
+                <span className="wa-dot" aria-hidden="true" />
+                <span>{t.club.waitlistBtn}</span>
+              </a>
             </div>
           </div>
         ) : (
@@ -460,6 +473,18 @@ export function LiveLotShowcase({
                     appendUtm={config.marketing?.appendUtmToWhatsApp !== false}
                     tracking={{ kind: 'waitlist', source: 'storefront_all_soldout' }}
                   />
+                  <a
+                    href={WHATSAPP_CLUB_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary"
+                    onClick={() =>
+                      trackWhatsAppLead({ kind: 'club', source: 'storefront_all_soldout_club' })
+                    }
+                  >
+                    <span className="wa-dot" aria-hidden="true" />
+                    <span>{t.club.waitlistBtn}</span>
+                  </a>
                 </div>
               </div>
             )}
@@ -768,6 +793,18 @@ export function LiveLotShowcase({
                           appendUtm={config.marketing?.appendUtmToWhatsApp !== false}
                           tracking={{ kind: 'waitlist', source: 'storefront_all_empty' }}
                         />
+                        <a
+                          href={WHATSAPP_CLUB_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-secondary"
+                          onClick={() =>
+                            trackWhatsAppLead({ kind: 'club', source: 'storefront_all_empty_club' })
+                          }
+                        >
+                          <span className="wa-dot" aria-hidden="true" />
+                          <span>{t.club.waitlistBtn}</span>
+                        </a>
                       </div>
                     </div>
                   ) : (
@@ -1039,6 +1076,22 @@ export function LiveLotShowcase({
                                 lotId: selectedLot.lotId,
                               }}
                             />
+                            <a
+                              href={WHATSAPP_CLUB_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn btn-secondary"
+                              onClick={() =>
+                                trackWhatsAppLead({
+                                  kind: 'club',
+                                  source: 'storefront_lot_soldout_club',
+                                  lotId: selectedLot.lotId,
+                                })
+                              }
+                            >
+                              <span className="wa-dot" aria-hidden="true" />
+                              <span>{t.club.waitlistBtn}</span>
+                            </a>
                           </div>
                         </div>
                       ) : (
@@ -1061,7 +1114,7 @@ export function LiveLotShowcase({
               ))}
             </ol>
 
-            {totalAvailable > 0 && totalAvailable <= 12 && (
+            {totalAvailable > 0 && totalAvailable <= 12 ? (
               <div className="waitlist-strip">
                 <div className="waitlist-copy">
                   <p className="eyebrow">{t.waitlist.eyebrow}</p>
@@ -1078,9 +1131,43 @@ export function LiveLotShowcase({
                     appendUtm={config.marketing?.appendUtmToWhatsApp !== false}
                     tracking={{ kind: 'waitlist', source: 'storefront_strip' }}
                   />
+                  <a
+                    href={WHATSAPP_CLUB_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary"
+                    onClick={() =>
+                      trackWhatsAppLead({ kind: 'club', source: 'storefront_strip_club' })
+                    }
+                  >
+                    <span className="wa-dot" aria-hidden="true" />
+                    <span>{t.club.waitlistBtn}</span>
+                  </a>
                 </div>
               </div>
-            )}
+            ) : totalAvailable > 12 ? (
+              <aside className="club-wa-band" aria-label={t.club.eyebrow}>
+                <div className="club-wa-band-copy">
+                  <p className="eyebrow">{t.club.eyebrow}</p>
+                  <h3 className="club-wa-band-title">{t.club.title}</h3>
+                  <p className="club-wa-band-body">{t.club.body}</p>
+                </div>
+                <div className="club-wa-band-actions">
+                  <a
+                    href={WHATSAPP_CLUB_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary"
+                    onClick={() =>
+                      trackWhatsAppLead({ kind: 'club', source: 'storefront_club_band' })
+                    }
+                  >
+                    <span className="wa-dot" aria-hidden="true" />
+                    <span>{t.club.ctaLabel}</span>
+                  </a>
+                </div>
+              </aside>
+            ) : null}
             </div>
 
             <aside className="storefront-order-rail" aria-label={t.cart.drawerTitle}>
