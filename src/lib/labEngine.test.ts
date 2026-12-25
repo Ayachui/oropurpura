@@ -33,12 +33,16 @@ function makeBaseDraft(overrides: Partial<LabDraftInput> = {}): LabDraftInput {
   };
 }
 
-describe('ORO PÚRPURA 2.1 Seed Pool Compliance', () => {
-  it('contains all 15 standard ingredients with zero added butter, milk, or vella', () => {
-    assert.equal(SEED_INGREDIENTS.length, 15);
+describe('ORO PÚRPURA 3.0 Seed Pool Compliance', () => {
+  it('contains all 20 standard ingredients (incl. FMAD fractions & aji_chili) with zero milk or vella', () => {
+    assert.equal(SEED_INGREDIENTS.length, 20);
     const ids = new Set(SEED_INGREDIENTS.map((i) => i.id));
     for (const required of [
       'purple_nibs',
+      'purple_whole_paste',
+      'fmad_butter',
+      'fmad_powder_12',
+      'fmad_powder_18',
       'panela',
       'sea_salt',
       'vanilla',
@@ -47,6 +51,7 @@ describe('ORO PÚRPURA 2.1 Seed Pool Compliance', () => {
       'guayusa',
       'ishpingo',
       'black_pepper',
+      'aji_chili',
       'moringa',
       'copaiba',
       'turmeric',
@@ -57,9 +62,13 @@ describe('ORO PÚRPURA 2.1 Seed Pool Compliance', () => {
       assert.equal(ids.has(required), true, `Missing seed ingredient: ${required}`);
     }
     for (const ing of SEED_INGREDIENTS) {
-      assert.equal(/butter|manteca|milk|leche|vella|cascarilla/i.test(ing.id), false);
+      assert.equal(/milk|leche|vella|cascarilla/i.test(ing.id), false);
       assert.equal(ing.id.startsWith('pf'), false);
     }
+    const butter = SEED_INGREDIENTS.find((i) => i.id === 'fmad_butter');
+    assert.equal(butter?.is_base_fraction, false);
+    assert.equal(butter?.lipophilic, true);
+    assert.equal(butter?.nutrition_per_100g.fat, 99.8);
     const rd = SEED_INGREDIENTS.find((i) => i.id === 'rd_thermo_fungi');
     assert.equal(rd?.private_lab_only, true);
     assert.equal(rd?.addition_stage, 'thermo_36');
@@ -351,3 +360,119 @@ describe('labEngine - All 10 Dynamic Guardrails & Compliance Block', () => {
     );
   });
 });
+
+describe('labEngine v3.0 — FMAD Fractions, Powder Physics, Tempering & Self-Learning', () => {
+  it('evaluates inca_silk_butter with Golden FMAD butter, Spice Blooming 60 °C, Silk tempering, and TRPV1 aji_chili', () => {
+    const items = buildTemplateItemsFromNibs('inca_silk_butter', 1000, DEFAULT_LAB_SETTINGS);
+    const res = evaluateLabRecipe(
+      makeBaseDraft({
+        productFormat: 'chocolate_butter',
+        baseFractionId: 'purple_whole_paste',
+        nibsMassG: 1000,
+        nibsPriceIsWholeBean: false,
+        nibsPriceInputUsd: 26,
+        items,
+      }),
+    );
+
+    assert.equal(res.productFormat, 'chocolate_butter');
+    assert.equal(res.baseFractionId, 'purple_whole_paste');
+    assert.ok(res.freeButterPct > 8);
+    assert.ok(res.temperingProfile !== null);
+    assert.equal(res.temperingProfile?.spiceBloomingActive, true);
+    assert.equal(res.bioavailability.trpv1Active, true);
+    assert.ok(res.bioavailability.capsaicinMg > 0);
+  });
+
+  it('computes powder blend FFCS concentration, custom residual fat override, wettability, caking risk, and 4-liquid flavylium pH shifts', () => {
+    const items12 = buildTemplateItemsFromNibs('powder_elixir_12', 1000, DEFAULT_LAB_SETTINGS);
+    const eval12 = evaluateLabRecipe(
+      makeBaseDraft({
+        productFormat: 'powder_blend',
+        baseFractionId: 'fmad_powder_12',
+        servingSizeG: 15,
+        nibsMassG: 1000,
+        nibsPriceIsWholeBean: false,
+        nibsPriceInputUsd: 38,
+        items: items12,
+      }),
+    );
+
+    assert.equal(eval12.productFormat, 'powder_blend');
+    assert.equal(eval12.servingSizeG, 15);
+    assert.ok(eval12.powderMetrics !== null);
+    assert.ok(eval12.powderMetrics!.activeConcentrationFactor > 1.7);
+    assert.equal(eval12.powderMetrics!.liquidProfiles.length, 4);
+    assert.equal(eval12.texts.ingredientsRu.includes('порошок'), true);
+
+    const acidic = eval12.powderMetrics!.liquidProfiles.find((l) => l.id === 'acidic_water')!;
+    const dairy = eval12.powderMetrics!.liquidProfiles.find((l) => l.id === 'dairy_milk')!;
+    assert.ok(
+      acidic.flavyliumStabilityPct > dairy.flavyliumStabilityPct,
+      `Expected acidic_water (${acidic.flavyliumStabilityPct}) > dairy_milk (${dairy.flavyliumStabilityPct})`,
+    );
+
+    // Custom fat % override (lower fat -> higher FFCS concentration)
+    const evalCustomFat = evaluateLabRecipe(
+      makeBaseDraft({
+        productFormat: 'powder_blend',
+        baseFractionId: 'fmad_powder_18',
+        powderFatOverridePct: 9.5,
+        servingSizeG: 15,
+        nibsMassG: 1000,
+        nibsPriceIsWholeBean: false,
+        nibsPriceInputUsd: 34,
+        items: buildTemplateItemsFromNibs('powder_ceremonial_18', 1000, DEFAULT_LAB_SETTINGS),
+      }),
+    );
+    assert.equal(evalCustomFat.powderMetrics?.baseFatPct, 9.5);
+    assert.ok(
+      evalCustomFat.powderMetrics!.activeConcentrationFactor > 1.85,
+      `Expected higher FFCS at 9.5% fat, got ${evalCustomFat.powderMetrics?.activeConcentrationFactor}`,
+    );
+  });
+
+  it('applies self-learning active_calibrations radar offsets and ingredient limit overrides', () => {
+    const baseDraft = makeBaseDraft({
+      nibsMassG: 2100,
+      items: buildTemplateItemsFromNibs('edicion_pura', 2100, DEFAULT_LAB_SETTINGS),
+    });
+    const baseline = evaluateLabRecipe(baseDraft, SEED_INGREDIENTS, DEFAULT_LAB_SETTINGS);
+
+    const calibratedSettings = {
+      ...DEFAULT_LAB_SETTINGS,
+      active_calibrations: {
+        radarOffsets: {
+          bitterness: -1.5,
+          sweetness: 0.5,
+          acidity: 0,
+          spiceAroma: 0,
+          fluiditySilk: 0,
+        },
+        ingredientLimitOverrides: {
+          vanilla: { optMaxPct: 0.9 },
+        },
+        ingredientTasteOverrides: {},
+        fractionActivesMultiplier: {},
+        customGuardrailNotes: [
+          {
+            id: 'note_1',
+            ruleCode: 'CUSTOM-01',
+            titleRu: 'Тестовая калибровка',
+            conditionSummaryRu: 'Ваниль смягчает танинность осеннего сбора',
+            active: true,
+            appliedAt: 1700000000000,
+          },
+        ],
+      },
+    };
+
+    const calibrated = evaluateLabRecipe(baseDraft, SEED_INGREDIENTS, calibratedSettings);
+    assert.ok(calibrated.flavorRadar.bitterness < baseline.flavorRadar.bitterness);
+    const vanilla = calibrated.evaluatedItems.find((i) => i.ingredient.id === 'vanilla')!;
+    assert.equal(vanilla.dynamicLimits.optMaxPct, 0.9);
+    assert.ok(calibrated.appliedCalibrationNotes.length >= 2);
+    assert.ok(calibrated.bioavailability.appliedCalibrationsCount >= 2);
+  });
+});
+

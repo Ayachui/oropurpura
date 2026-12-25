@@ -73,6 +73,9 @@ interface AdminViewProps {
   onResetToDefault: () => void;
   onBackToHome: () => void;
   onGoToShop: () => void;
+  onOpenStandaloneLab?: () => void;
+  pendingLabTransfer?: RecipeToLotPayload | null;
+  onConsumePendingLabTransfer?: () => void;
 }
 
 function parseWeightList(raw: string, extraFields: string[]): number[] {
@@ -100,6 +103,9 @@ export function AdminView({
   onResetToDefault,
   onBackToHome,
   onGoToShop,
+  onOpenStandaloneLab,
+  pendingLabTransfer,
+  onConsumePendingLabTransfer,
 }: AdminViewProps) {
   const [sessionWallet, setSessionWallet] = useState<string>('');
   const [authChecking, setAuthChecking] = useState<boolean>(true);
@@ -385,6 +391,36 @@ export function AdminView({
     setLotsError('');
     setLotsRefreshKey((k) => k + 1);
   };
+
+  useEffect(() => {
+    if (!sessionWallet || !pendingLabTransfer) return;
+    const payload = pendingLabTransfer;
+    setLabTransferPayload(payload);
+    setCustomTitle(payload.sourceRecipeName);
+    setLotPricePerKgInput(String(payload.suggestedPricePerKgUsd));
+    setCategoryOverride(payload.rarityTier);
+    setRecipeText(payload.ingredientsEs);
+    setRecipeTextEn(payload.ingredientsEn);
+    setTastingNotesInput(payload.tastingNotesEs);
+    setTastingNotesEnInput(payload.tastingNotesEn);
+    setDescriptionEsInput(payload.descriptionEs);
+    setDescriptionEnInput(payload.descriptionEn);
+    setLotProductionCostInput(String(payload.batchCogsUsd));
+    setLotCostNotesInput(
+      `COGS Lab: $${payload.cogsPerKgUsd.toFixed(2)}/kg (${payload.cacaoPercentage.toFixed(1)}% cacao · ${Math.round(payload.totalMassG)} g)`,
+    );
+    if (
+      payload.almacenBatchId &&
+      incaLots.some((lot) => lot.sourceBatchId === payload.almacenBatchId)
+    ) {
+      setSelectedIncaId(payload.almacenBatchId);
+    }
+    setFeedbackMsg(
+      `✓ Рецепт «${payload.sourceRecipeName}» перенесён из Лаборатории 3.0. Укажите фактические веса блоков ниже и сохраните лот.`,
+    );
+    setActiveTab('produccion');
+    onConsumePendingLabTransfer?.();
+  }, [sessionWallet, pendingLabTransfer, incaLots, onConsumePendingLabTransfer]);
 
   const selectedIncaLot =
     incaLots.find((l) => l.sourceBatchId === selectedIncaId) ?? incaLots[0] ?? null;
@@ -815,7 +851,7 @@ export function AdminView({
                   type="button"
                   className={walletDetected ? 'btn btn-secondary' : 'btn btn-primary'}
                   disabled={authBusy}
-                  onClick={openBaseAdminSso}
+                  onClick={() => openBaseAdminSso('/admin')}
                   style={{ width: '100%' }}
                 >
                   {walletDetected
@@ -840,6 +876,10 @@ export function AdminView({
   }
 
   const handleSelectTab = (tab: AdminTabId) => {
+    if (tab === 'lab' && onOpenStandaloneLab) {
+      onOpenStandaloneLab();
+      return;
+    }
     setActiveTab(tab);
     if (typeof window !== 'undefined') {
       const targetPath = tab === 'lab' ? '/admin/lab' : '/admin';
@@ -1048,7 +1088,7 @@ export function AdminView({
             onClick={() => handleSelectTab('lab')}
           >
             <span>🧪 Лаборатория (Lab)</span>
-            <span className="office-tab-badge">2.1</span>
+            <span className="office-tab-badge">3.0 R&amp;D</span>
           </button>
 
           <button
@@ -2147,14 +2187,29 @@ export function AdminView({
           <AdminRetentionTab inventory={inventory} />
         )}
 
-        {/* TAB 5: ЛАБОРАТОРИЯ РЕЦЕПТОВ (LAB 2.1) */}
+        {/* TAB 5: ЛАБОРАТОРИЯ РЕЦЕПТОВ (LAB 3.0 R&D) */}
         {activeTab === 'lab' && (
-          <LabModule
-            almacenLots={incaLots}
-            refreshSignal={labRefreshSignal}
-            onExitToOffice={() => handleSelectTab('resumen')}
-            onTransferToSection01={handleTransferRecipeToSection01}
-          />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {onOpenStandaloneLab && (
+              <div className="admin-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                <div>
+                  <strong className="mono" style={{ fontSize: '0.82rem' }}>ORO PÚRPURA · FLAVOR LAB OS 3.0</strong>
+                  <div style={{ fontSize: '0.88rem', color: '#524B5E' }}>
+                    Отдельное R&amp;D-приложение на <code>/lab</code> с 4 фракциями FMAD, ИИ-собеседником, библиотекой знаний и голосовой оценкой.
+                  </div>
+                </div>
+                <button type="button" className="btn btn-primary mono" onClick={onOpenStandaloneLab}>
+                  Открыть /lab →
+                </button>
+              </div>
+            )}
+            <LabModule
+              almacenLots={incaLots}
+              refreshSignal={labRefreshSignal}
+              onExitToOffice={() => handleSelectTab('resumen')}
+              onTransferToSection01={handleTransferRecipeToSection01}
+            />
+          </div>
         )}
 
         {/* TAB 6: AJUSTES & DATOS */}

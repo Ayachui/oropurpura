@@ -26,6 +26,7 @@ const PICKER_GROUPS: Array<{
   titleRu: string;
   subtitleRu: string;
 }> = [
+  { id: 'base', titleRu: 'Фракции FMAD', subtitleRu: 'Масло Golden FMAD для текучести и блуминга специй' },
   { id: 'balance', titleRu: 'Балансировка базы', subtitleRu: 'Панела, морская соль, ваниль' },
   {
     id: 'botanical',
@@ -206,7 +207,13 @@ export function LabRecipeTab({
   const filteredAddable = useMemo(() => {
     const q = pickerSearch.trim().toLowerCase();
     return ingredients.filter((ing) => {
-      if (ing.id === 'purple_nibs') return false;
+      if (ing.id === evaluation.baseFractionId) return false;
+      if (ing.category === 'base' && ing.id !== 'fmad_butter' && evaluation.productFormat !== 'powder_blend') {
+        return false;
+      }
+      if (ing.id === 'fmad_butter' && evaluation.productFormat === 'powder_blend') {
+        return false;
+      }
       if (!q) return true;
       return (
         ing.name_ru.toLowerCase().includes(q) ||
@@ -215,21 +222,28 @@ export function LabRecipeTab({
         (ing.role_ru || '').toLowerCase().includes(q)
       );
     });
-  }, [ingredients, pickerSearch]);
+  }, [ingredients, pickerSearch, evaluation.baseFractionId, evaluation.productFormat]);
 
   // Global (non-item-specific) critical/warning banners so operator sees rheology/rarity warnings live
   const globalAlerts = evaluation.warnings.filter(
     (w) => !w.ingredientId && (w.level === 'critical' || w.level === 'warning'),
   );
 
+  const baseEyebrow =
+    evaluation.productFormat === 'powder_blend'
+      ? 'БАЗА ПОРОШКОВОГО БЛЕНДА FMAD · FFCS'
+      : evaluation.freeButterPct > 0
+        ? `БАЗА ЗАМЕСА · +${evaluation.freeButterPct.toFixed(1)}% GOLDEN FMAD`
+        : 'БАЗА ЗАМЕСА · 0% ДОБАВЛЕННОГО МАСЛА';
+
   return (
     <div className="lab-stack">
-      {/* Pinned Base Card: Purple Nibs */}
+      {/* Pinned Base Card: Active FMAD Fraction */}
       <section className="lab-card lab-nibs-pinned">
         <div className="lab-nibs-top">
           <div>
-            <span className="lab-card-eyebrow mono">БАЗА ЗАМЕСА · 0% ДОБАВЛЕННОГО МАСЛА</span>
-            <h2 className="lab-nibs-title">Очищенная фиолетовая крупка</h2>
+            <span className="lab-card-eyebrow mono">{baseEyebrow}</span>
+            <h2 className="lab-nibs-title">{evaluation.baseFractionLabelRu}</h2>
           </div>
           <span className={`lab-pill-status mono is-${evaluation.nibsZone}`}>
             {evaluation.cacaoPct.toFixed(1)}%
@@ -238,11 +252,19 @@ export function LabRecipeTab({
 
         <div className="lab-nibs-stats mono">
           <div>
-            <span>МАССА ЯДРА</span>
+            <span>МАССА БАЗЫ</span>
             <strong>{evaluation.nibsMassG.toFixed(1)} г</strong>
           </div>
           <div>
-            <span>ЖИР ИЗ ЯДРА (53%)</span>
+            <span>
+              ЖИР ИЗ БАЗЫ (
+              {evaluation.powderMetrics
+                ? `${evaluation.powderMetrics.baseFatPct.toFixed(1)}%`
+                : evaluation.baseFractionId === 'purple_whole_paste'
+                  ? '47%'
+                  : '53%'}
+              )
+            </span>
             <strong>{evaluation.nibsFatContributionPct.toFixed(1)}%</strong>
           </div>
           <div>

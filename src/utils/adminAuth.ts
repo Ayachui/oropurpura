@@ -50,9 +50,10 @@ export function clearStoredAdminToken(): void {
   window.sessionStorage.removeItem(STORAGE_KEY);
 }
 
-export function openBaseAdminSso(): void {
+export function openBaseAdminSso(returnPath = '/admin'): void {
   if (typeof window === 'undefined') return;
-  const ret = encodeURIComponent(`${window.location.origin}/admin`);
+  const safePath = returnPath.startsWith('/') ? returnPath : `/${returnPath}`;
+  const ret = encodeURIComponent(`${window.location.origin}${safePath}`);
   window.location.href = `https://www.tzunki.com/base/ops?returnTo=${ret}`;
 }
 
@@ -84,10 +85,12 @@ export async function checkAdminSession(
   return { valid: false };
 }
 
-export async function signInAdminWithWallet(): Promise<{ token: string; wallet: string }> {
+export async function signInAdminWithWallet(
+  returnPath = '/admin',
+): Promise<{ token: string; wallet: string }> {
   const eth = getEthereumProvider();
   if (!eth) {
-    openBaseAdminSso();
+    openBaseAdminSso(returnPath);
     throw new Error('NO_INJECTED_WALLET');
   }
 

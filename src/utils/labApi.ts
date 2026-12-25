@@ -1,15 +1,29 @@
 import type {
+  LabChatSessionRecord,
+  LabCitation,
+  LabEvaluationRecord,
+  LabHypothesisRecord,
   LabIngredient,
+  LabKnowledgeEntry,
+  LabProductFormat,
   LabRecipe,
+  LabRulePatchRecord,
   LabSettings,
+  LabTriggerSource,
 } from '../types/lab';
 import { DEFAULT_LAB_SETTINGS } from '../types/lab';
 import { SEED_INGREDIENTS } from '../lib/seedIngredients';
+import { SEED_KNOWLEDGE } from '../lib/seedKnowledge';
 import { readStoredAdminToken } from './adminAuth';
 
 const CACHE_INGREDIENTS_KEY = 'oro_purpura_lab_ingredients_cache_v1';
 const CACHE_RECIPES_KEY = 'oro_purpura_lab_recipes_cache_v1';
 const CACHE_SETTINGS_KEY = 'oro_purpura_lab_settings_cache_v1';
+const CACHE_KNOWLEDGE_KEY = 'oro_purpura_lab_knowledge_cache_v3';
+const CACHE_HYPOTHESES_KEY = 'oro_purpura_lab_hypotheses_cache_v3';
+const CACHE_EVALUATIONS_KEY = 'oro_purpura_lab_evaluations_cache_v3';
+const CACHE_PATCHES_KEY = 'oro_purpura_lab_patches_cache_v3';
+const CACHE_CHATS_KEY = 'oro_purpura_lab_chats_cache_v3';
 
 export interface LabApiResult<T> {
   ok: boolean;
@@ -390,3 +404,449 @@ export async function saveLabSettingsApi(
     error: res.ok ? 'Пустой ответ сервера' : res.error,
   };
 }
+
+/* ==========================================================================
+   FLAVOR LAB OS 3.0 — R&D, Knowledge, Hypotheses, Evaluations, Patches, AI
+   ========================================================================== */
+
+export interface LabRdBootstrapResult {
+  knowledge: LabKnowledgeEntry[];
+  hypotheses: LabHypothesisRecord[];
+  evaluations: LabEvaluationRecord[];
+  patches: LabRulePatchRecord[];
+  chatSessions: LabChatSessionRecord[];
+  source: 'cloud' | 'local_cache';
+  error?: string;
+}
+
+const DEFAULT_SEED_KNOWLEDGE_LIST: LabKnowledgeEntry[] = SEED_KNOWLEDGE.map((k) => ({
+  ...k,
+  created_at: 0,
+  updated_at: 0,
+}));
+
+export async function fetchLabRdBootstrap(signal?: AbortSignal): Promise<LabRdBootstrapResult> {
+  const [kbRes, hypRes, evRes, patchRes, chatRes] = await Promise.all([
+    requestLabEndpoint<{ ok: boolean; entries: LabKnowledgeEntry[] }>('/api/admin/lab/knowledge', { signal }),
+    requestLabEndpoint<{ ok: boolean; hypotheses: LabHypothesisRecord[] }>('/api/admin/lab/hypotheses', { signal }),
+    requestLabEndpoint<{ ok: boolean; evaluations: LabEvaluationRecord[] }>('/api/admin/lab/evaluations', { signal }),
+    requestLabEndpoint<{ ok: boolean; patches: LabRulePatchRecord[] }>('/api/admin/lab/patches', { signal }),
+    requestLabEndpoint<{ ok: boolean; sessions: LabChatSessionRecord[] }>('/api/admin/lab/chat', { signal }),
+  ]);
+
+  if (kbRes.ok && hypRes.ok && evRes.ok && patchRes.ok && chatRes.ok) {
+    const knowledge =
+      Array.isArray(kbRes.json.entries) && kbRes.json.entries.length > 0
+        ? kbRes.json.entries
+        : DEFAULT_SEED_KNOWLEDGE_LIST;
+    const hypotheses = Array.isArray(hypRes.json.hypotheses) ? hypRes.json.hypotheses : [];
+    const evaluations = Array.isArray(evRes.json.evaluations) ? evRes.json.evaluations : [];
+    const patches = Array.isArray(patchRes.json.patches) ? patchRes.json.patches : [];
+    const chatSessions = Array.isArray(chatRes.json.sessions) ? chatRes.json.sessions : [];
+
+    writeJsonCache(CACHE_KNOWLEDGE_KEY, knowledge);
+    writeJsonCache(CACHE_HYPOTHESES_KEY, hypotheses);
+    writeJsonCache(CACHE_EVALUATIONS_KEY, evaluations);
+    writeJsonCache(CACHE_PATCHES_KEY, patches);
+    writeJsonCache(CACHE_CHATS_KEY, chatSessions);
+
+    return { knowledge, hypotheses, evaluations, patches, chatSessions, source: 'cloud' };
+  }
+
+  const cachedKnowledge = readJsonCache<LabKnowledgeEntry[]>(CACHE_KNOWLEDGE_KEY, DEFAULT_SEED_KNOWLEDGE_LIST);
+  return {
+    knowledge: cachedKnowledge.length > 0 ? cachedKnowledge : DEFAULT_SEED_KNOWLEDGE_LIST,
+    hypotheses: readJsonCache<LabHypothesisRecord[]>(CACHE_HYPOTHESES_KEY, []),
+    evaluations: readJsonCache<LabEvaluationRecord[]>(CACHE_EVALUATIONS_KEY, []),
+    patches: readJsonCache<LabRulePatchRecord[]>(CACHE_PATCHES_KEY, []),
+    chatSessions: readJsonCache<LabChatSessionRecord[]>(CACHE_CHATS_KEY, []),
+    source: 'local_cache',
+    error: (!kbRes.ok && kbRes.error) || (!hypRes.ok && hypRes.error) || (!evRes.ok && evRes.error) || undefined,
+  };
+}
+
+export async function createLabKnowledgeApi(
+  input: Omit<LabKnowledgeEntry, 'id' | 'is_seed' | 'created_at' | 'updated_at'>,
+): Promise<LabApiResult<LabKnowledgeEntry>> {
+  const res = await requestLabEndpoint<{ ok: boolean; entry: LabKnowledgeEntry }>(
+    '/api/admin/lab/knowledge',
+    { method: 'POST', body: input },
+  );
+  if (res.ok && res.json.entry) {
+    const cached = readJsonCache<LabKnowledgeEntry[]>(CACHE_KNOWLEDGE_KEY, DEFAULT_SEED_KNOWLEDGE_LIST);
+    writeJsonCache(CACHE_KNOWLEDGE_KEY, [res.json.entry, ...cached.filter((k) => k.id !== res.json.entry.id)]);
+    return { ok: true, data: res.json.entry, source: 'cloud' };
+  }
+  const now = Date.now();
+  const local: LabKnowledgeEntry = {
+    ...input,
+    id: `kb_local_${now.toString(36)}`,
+    is_seed: false,
+    created_at: now,
+    updated_at: now,
+  };
+  const cached = readJsonCache<LabKnowledgeEntry[]>(CACHE_KNOWLEDGE_KEY, DEFAULT_SEED_KNOWLEDGE_LIST);
+  writeJsonCache(CACHE_KNOWLEDGE_KEY, [local, ...cached]);
+  return { ok: false, data: local, source: 'local_cache', error: res.ok ? 'Empty response' : res.error };
+}
+
+export async function updateLabKnowledgeApi(
+  id: string,
+  patch: Partial<LabKnowledgeEntry>,
+  current: LabKnowledgeEntry,
+): Promise<LabApiResult<LabKnowledgeEntry>> {
+  const res = await requestLabEndpoint<{ ok: boolean; entry: LabKnowledgeEntry }>(
+    `/api/admin/lab/knowledge/${encodeURIComponent(id)}`,
+    { method: 'PATCH', body: patch },
+  );
+  if (res.ok && res.json.entry) {
+    const cached = readJsonCache<LabKnowledgeEntry[]>(CACHE_KNOWLEDGE_KEY, DEFAULT_SEED_KNOWLEDGE_LIST);
+    writeJsonCache(CACHE_KNOWLEDGE_KEY, cached.map((k) => (k.id === id ? res.json.entry : k)));
+    return { ok: true, data: res.json.entry, source: 'cloud' };
+  }
+  const local: LabKnowledgeEntry = { ...current, ...patch, updated_at: Date.now() };
+  return { ok: false, data: local, source: 'local_cache', error: res.ok ? 'Empty response' : res.error };
+}
+
+export async function deleteLabKnowledgeApi(id: string): Promise<{ ok: boolean; error?: string }> {
+  const res = await requestLabEndpoint<{ ok: boolean }>(`/api/admin/lab/knowledge/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+  const cached = readJsonCache<LabKnowledgeEntry[]>(CACHE_KNOWLEDGE_KEY, DEFAULT_SEED_KNOWLEDGE_LIST);
+  writeJsonCache(CACHE_KNOWLEDGE_KEY, cached.filter((k) => k.id !== id));
+  return res.ok ? { ok: true } : { ok: false, error: res.error };
+}
+
+export async function createLabHypothesisApi(
+  input: Partial<LabHypothesisRecord> & { title: string },
+): Promise<LabApiResult<LabHypothesisRecord>> {
+  const res = await requestLabEndpoint<{ ok: boolean; hypothesis: LabHypothesisRecord }>(
+    '/api/admin/lab/hypotheses',
+    { method: 'POST', body: input },
+  );
+  if (res.ok && res.json.hypothesis) {
+    const cached = readJsonCache<LabHypothesisRecord[]>(CACHE_HYPOTHESES_KEY, []);
+    writeJsonCache(CACHE_HYPOTHESES_KEY, [res.json.hypothesis, ...cached]);
+    return { ok: true, data: res.json.hypothesis, source: 'cloud' };
+  }
+  const now = Date.now();
+  const local: LabHypothesisRecord = {
+    id: `hyp_local_${now.toString(36)}`,
+    title: input.title,
+    pillar_tags: input.pillar_tags ?? ['synergy'],
+    status: input.status ?? 'proposed',
+    trigger_source: input.trigger_source ?? 'manual',
+    trigger_summary: input.trigger_summary ?? '',
+    hypothesis_statement: input.hypothesis_statement ?? '',
+    control_spec: input.control_spec ?? '',
+    variant_spec: input.variant_spec ?? '',
+    metrics_to_measure: input.metrics_to_measure ?? [],
+    expected_outcome: input.expected_outcome ?? '',
+    linked_recipe_id: input.linked_recipe_id ?? null,
+    almacen_batch_id: input.almacen_batch_id ?? null,
+    external_citations: input.external_citations ?? [],
+    conclusion: input.conclusion,
+    created_at: now,
+    updated_at: now,
+  };
+  const cached = readJsonCache<LabHypothesisRecord[]>(CACHE_HYPOTHESES_KEY, []);
+  writeJsonCache(CACHE_HYPOTHESES_KEY, [local, ...cached]);
+  return { ok: false, data: local, source: 'local_cache', error: res.ok ? 'Empty response' : res.error };
+}
+
+export async function updateLabHypothesisApi(
+  id: string,
+  patch: Partial<LabHypothesisRecord>,
+  current: LabHypothesisRecord,
+): Promise<LabApiResult<LabHypothesisRecord>> {
+  const res = await requestLabEndpoint<{ ok: boolean; hypothesis: LabHypothesisRecord }>(
+    `/api/admin/lab/hypotheses/${encodeURIComponent(id)}`,
+    { method: 'PATCH', body: patch },
+  );
+  if (res.ok && res.json.hypothesis) {
+    const cached = readJsonCache<LabHypothesisRecord[]>(CACHE_HYPOTHESES_KEY, []);
+    writeJsonCache(CACHE_HYPOTHESES_KEY, cached.map((h) => (h.id === id ? res.json.hypothesis : h)));
+    return { ok: true, data: res.json.hypothesis, source: 'cloud' };
+  }
+  const local: LabHypothesisRecord = { ...current, ...patch, updated_at: Date.now() };
+  return { ok: false, data: local, source: 'local_cache', error: res.ok ? 'Empty response' : res.error };
+}
+
+export async function deleteLabHypothesisApi(id: string): Promise<{ ok: boolean; error?: string }> {
+  const res = await requestLabEndpoint<{ ok: boolean }>(`/api/admin/lab/hypotheses/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+  const cached = readJsonCache<LabHypothesisRecord[]>(CACHE_HYPOTHESES_KEY, []);
+  writeJsonCache(CACHE_HYPOTHESES_KEY, cached.filter((h) => h.id !== id));
+  return res.ok ? { ok: true } : { ok: false, error: res.error };
+}
+
+export async function createLabEvaluationApi(
+  payload: Record<string, unknown>,
+): Promise<{
+  ok: boolean;
+  evaluation?: LabEvaluationRecord;
+  suggestedPatches?: LabRulePatchRecord[];
+  suggestedHypotheses?: LabHypothesisRecord[];
+  error?: string;
+}> {
+  const res = await requestLabEndpoint<{
+    ok: boolean;
+    evaluation: LabEvaluationRecord;
+    suggestedPatches: LabRulePatchRecord[];
+    suggestedHypotheses: LabHypothesisRecord[];
+  }>('/api/admin/lab/evaluations', { method: 'POST', body: payload });
+  if (res.ok) {
+    const cachedEv = readJsonCache<LabEvaluationRecord[]>(CACHE_EVALUATIONS_KEY, []);
+    writeJsonCache(CACHE_EVALUATIONS_KEY, [res.json.evaluation, ...cachedEv]);
+    if (res.json.suggestedPatches?.length) {
+      const cachedP = readJsonCache<LabRulePatchRecord[]>(CACHE_PATCHES_KEY, []);
+      writeJsonCache(CACHE_PATCHES_KEY, [...res.json.suggestedPatches, ...cachedP]);
+    }
+    if (res.json.suggestedHypotheses?.length) {
+      const cachedH = readJsonCache<LabHypothesisRecord[]>(CACHE_HYPOTHESES_KEY, []);
+      writeJsonCache(CACHE_HYPOTHESES_KEY, [...res.json.suggestedHypotheses, ...cachedH]);
+    }
+    return {
+      ok: true,
+      evaluation: res.json.evaluation,
+      suggestedPatches: res.json.suggestedPatches,
+      suggestedHypotheses: res.json.suggestedHypotheses,
+    };
+  }
+  return { ok: false, error: res.error };
+}
+
+export async function createLabPatchApi(
+  input: Partial<LabRulePatchRecord> & { title: string },
+): Promise<LabApiResult<LabRulePatchRecord>> {
+  const res = await requestLabEndpoint<{ ok: boolean; patch: LabRulePatchRecord }>(
+    '/api/admin/lab/patches',
+    { method: 'POST', body: input },
+  );
+  if (res.ok && res.json.patch) {
+    const cached = readJsonCache<LabRulePatchRecord[]>(CACHE_PATCHES_KEY, []);
+    writeJsonCache(CACHE_PATCHES_KEY, [res.json.patch, ...cached]);
+    return { ok: true, data: res.json.patch, source: 'cloud' };
+  }
+  const now = Date.now();
+  const local: LabRulePatchRecord = {
+    id: `patch_local_${now.toString(36)}`,
+    status: 'pending',
+    source_type: input.source_type ?? 'manual',
+    source_id: input.source_id ?? null,
+    title: input.title,
+    rationale: input.rationale ?? '',
+    evidence_summary: input.evidence_summary ?? '',
+    target_type: input.target_type ?? 'guardrail_note',
+    target_id: input.target_id ?? 'general',
+    payload: input.payload ?? {},
+    created_at: now,
+  };
+  return { ok: false, data: local, source: 'local_cache', error: res.ok ? 'Empty response' : res.error };
+}
+
+export async function decideLabPatchApi(
+  id: string,
+  decision: 'approve' | 'reject' | 'revert',
+): Promise<{
+  ok: boolean;
+  patch?: LabRulePatchRecord;
+  settings?: LabSettings;
+  knowledgeEntry?: LabKnowledgeEntry;
+  error?: string;
+}> {
+  const res = await requestLabEndpoint<{
+    ok: boolean;
+    patch: LabRulePatchRecord;
+    settings?: LabSettings;
+    knowledgeEntry?: LabKnowledgeEntry;
+  }>(`/api/admin/lab/patches/${encodeURIComponent(id)}/decision`, {
+    method: 'POST',
+    body: { decision },
+  });
+  if (!res.ok) return { ok: false, error: res.error };
+  if (res.json.settings) {
+    writeJsonCache(CACHE_SETTINGS_KEY, { ...DEFAULT_LAB_SETTINGS, ...res.json.settings });
+  }
+  return {
+    ok: true,
+    patch: res.json.patch,
+    settings: res.json.settings,
+    knowledgeEntry: res.json.knowledgeEntry,
+  };
+}
+
+export async function sendLabChatApi(payload: {
+  sessionId?: string;
+  message: string;
+  recipeId?: string | null;
+  recipeContext?: Record<string, unknown> | null;
+  evaluationContext?: Record<string, unknown> | null;
+  almacenLotContext?: Record<string, unknown> | null;
+  useExternalSearch?: boolean;
+  pubmedQuery?: string;
+}): Promise<{
+  ok: boolean;
+  session?: LabChatSessionRecord;
+  error?: string;
+}> {
+  const res = await requestLabEndpoint<{ ok: boolean; session: LabChatSessionRecord }>(
+    '/api/admin/lab/chat',
+    { method: 'POST', body: payload },
+  );
+  if (!res.ok) return { ok: false, error: res.error };
+  const cached = readJsonCache<LabChatSessionRecord[]>(CACHE_CHATS_KEY, []);
+  writeJsonCache(CACHE_CHATS_KEY, [
+    res.json.session,
+    ...cached.filter((s) => s.id !== res.json.session.id),
+  ]);
+  return { ok: true, session: res.json.session };
+}
+
+export async function deleteLabChatSessionApi(id: string): Promise<{ ok: boolean; error?: string }> {
+  const res = await requestLabEndpoint<{ ok: boolean }>(`/api/admin/lab/chat/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+  const cached = readJsonCache<LabChatSessionRecord[]>(CACHE_CHATS_KEY, []);
+  writeJsonCache(CACHE_CHATS_KEY, cached.filter((s) => s.id !== id));
+  return res.ok ? { ok: true } : { ok: false, error: res.error };
+}
+
+export async function submitLabVoiceEvaluateApi(params: {
+  audioBlob?: Blob;
+  text?: string;
+  recipeId: string;
+  recipeName: string;
+  productFormat: LabProductFormat;
+  predictedRadar?: Record<string, number>;
+  recipeContext?: Record<string, unknown>;
+}): Promise<{
+  ok: boolean;
+  parsed?: {
+    transcript: string;
+    scores: Record<string, number>;
+    liquid_tested?: string;
+    operator_notes: string;
+    ai_summary: string;
+    suggested_patches?: Array<Record<string, unknown>>;
+  };
+  error?: string;
+}> {
+  const token = readStoredAdminToken();
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let body: BodyInit;
+  if (params.audioBlob) {
+    const fd = new FormData();
+    fd.append('audio', params.audioBlob, 'tasting.webm');
+    if (params.text) fd.append('text', params.text);
+    fd.append('recipeId', params.recipeId);
+    fd.append('recipeName', params.recipeName);
+    fd.append('productFormat', params.productFormat);
+    if (params.predictedRadar) fd.append('predictedRadarJson', JSON.stringify(params.predictedRadar));
+    if (params.recipeContext) fd.append('recipeJson', JSON.stringify(params.recipeContext));
+    body = fd;
+    // IMPORTANT: do NOT set Content-Type for FormData so browser sets multipart boundary
+  } else {
+    headers['Content-Type'] = 'application/json';
+    body = JSON.stringify({
+      text: params.text || '',
+      recipeId: params.recipeId,
+      recipeName: params.recipeName,
+      productFormat: params.productFormat,
+      predictedRadar: params.predictedRadar,
+      recipeContext: params.recipeContext,
+    });
+  }
+
+  let lastError = 'Ошибка голосового разбора';
+  for (const url of buildEndpoints('/api/admin/lab/voice-evaluate')) {
+    try {
+      const res = await fetch(url, { method: 'POST', headers, credentials: 'include', body });
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        parsed?: {
+          transcript: string;
+          scores: Record<string, number>;
+          liquid_tested?: string;
+          operator_notes: string;
+          ai_summary: string;
+          suggested_patches?: Array<Record<string, unknown>>;
+        };
+        error?: string;
+      };
+      if (res.ok && json.ok && json.parsed) {
+        return { ok: true, parsed: json.parsed };
+      }
+      lastError = json.error || `HTTP ${res.status}`;
+      if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 503) break;
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : 'Network error';
+    }
+  }
+  return { ok: false, error: lastError };
+}
+
+export async function proposeLabResearchApi(payload: {
+  triggerSource: LabTriggerSource;
+  recipeId?: string | null;
+  recipeName?: string;
+  productFormat?: LabProductFormat;
+  cacaoPct?: number;
+  items?: Array<{ ingredientId: string; weightPct?: number; amountGrams?: number }>;
+  almacenLot?: {
+    sourceBatchId?: string;
+    altitudeM?: number;
+    mucilageBrix?: number;
+    finalMoisturePercent?: number;
+    community?: string;
+  } | null;
+  useAi?: boolean;
+}): Promise<{ ok: boolean; hypotheses?: LabHypothesisRecord[]; error?: string }> {
+  const res = await requestLabEndpoint<{ ok: boolean; hypotheses: LabHypothesisRecord[] }>(
+    '/api/admin/lab/propose-research',
+    { method: 'POST', body: payload },
+  );
+  if (!res.ok) return { ok: false, error: res.error };
+  const cached = readJsonCache<LabHypothesisRecord[]>(CACHE_HYPOTHESES_KEY, []);
+  writeJsonCache(CACHE_HYPOTHESES_KEY, [...res.json.hypotheses, ...cached]);
+  return { ok: true, hypotheses: res.json.hypotheses };
+}
+
+export interface ExternalResearchResult {
+  query: string;
+  briefRu: string;
+  papers: Array<{
+    pmid: string;
+    title: string;
+    authors: string;
+    journal: string;
+    year: string;
+    url: string;
+    snippet: string;
+  }>;
+  citations: LabCitation[];
+}
+
+export async function searchLabLiteratureApi(
+  query: string,
+  pubmedQuery?: string,
+): Promise<{ ok: boolean; data?: ExternalResearchResult; error?: string }> {
+  const res = await requestLabEndpoint<{ ok: boolean } & ExternalResearchResult>(
+    '/api/admin/lab/research-search',
+    { method: 'POST', body: { query, pubmedQuery } },
+  );
+  if (!res.ok) return { ok: false, error: res.error };
+  return {
+    ok: true,
+    data: {
+      query: res.json.query,
+      briefRu: res.json.briefRu,
+      papers: res.json.papers ?? [],
+      citations: res.json.citations ?? [],
+    },
+  };
+}
+

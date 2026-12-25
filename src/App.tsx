@@ -8,11 +8,13 @@ import { ScienceCodexView } from './components/ScienceCodexView';
 import { TraceabilityView } from './components/TraceabilityView';
 import { UsageGuideLabelModal } from './components/UsageGuideLabelModal';
 import { WhatsAppAction } from './components/WhatsAppAction';
+import { LabStandaloneApp } from './components/lab/LabStandaloneApp';
 import { CONTENT } from './data/content';
 import rawInventory from './data/inventory.json';
 import { LEGACY_RELEASED_LOTS } from './data/legacyBatches';
 import { SCIENCE_CODEX_CONTENT } from './data/scienceCodexContent';
 import type { InventoryData, Lang } from './types/inventory';
+import type { RecipeToLotPayload } from './types/lab';
 import {
   CART_STORAGE_KEY,
   addCartRef,
@@ -73,8 +75,21 @@ import {
 
 const INITIAL_INVENTORY = rawInventory as InventoryData;
 const ADMIN_STORAGE_KEY = 'oro_purpura_admin_inventory_v2';
+const PENDING_LAB_TRANSFER_KEY = 'oro_purpura_pending_lab_transfer_v3';
 
-type PageView = 'home' | 'storefront' | 'admin' | 'trace' | 'guide' | 'science';
+type PageView = 'home' | 'storefront' | 'admin' | 'lab' | 'trace' | 'guide' | 'science';
+
+function readPendingLabTransfer(): RecipeToLotPayload | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(PENDING_LAB_TRANSFER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as RecipeToLotPayload;
+    return parsed && typeof parsed.sourceRecipeId === 'string' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
 function normalizeInventoryData(data: InventoryData): InventoryData {
   const normalizedPhone = resolveActiveWhatsAppPhone(data.config.whatsappPhone);
@@ -129,6 +144,7 @@ function detectInitialPage(): PageView {
   if (typeof window === 'undefined') return 'home';
   const path = window.location.pathname.toLowerCase();
   const params = new URLSearchParams(window.location.search);
+  if (path.startsWith('/lab') || path.startsWith('/admin/lab')) return 'lab';
   if (path.startsWith('/admin') || params.get('admin') === '1') return 'admin';
   if (
     path.startsWith('/instruccion') ||
@@ -156,6 +172,9 @@ function detectInitialPage(): PageView {
 export function App() {
   const [lang, setLang] = useState<Lang>('es');
   const [page, setPage] = useState<PageView>(detectInitialPage);
+  const [pendingLabTransfer, setPendingLabTransfer] = useState<RecipeToLotPayload | null>(
+    readPendingLabTransfer,
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showFloatingCta, setShowFloatingCta] = useState(false);
   const [inventory, setInventory] = useState<InventoryData>(loadInitialInventory);
@@ -376,6 +395,8 @@ export function App() {
       document.title = `${t.showcase.title} - ORO PÚRPURA`;
     } else if (page === 'science') {
       document.title = SCIENCE_CODEX_CONTENT[lang].meta.title;
+    } else if (page === 'lab') {
+      document.title = 'Flavor Lab OS 3.0 — ORO PÚRPURA';
     } else if (page === 'admin') {
       document.title = 'Admin Producción - ORO PÚRPURA';
     } else if (page === 'guide') {
@@ -457,13 +478,15 @@ export function App() {
         ? '/bloques'
         : nextPage === 'science'
           ? '/ciencia'
-          : nextPage === 'admin'
-            ? '/admin'
-            : nextPage === 'guide'
-              ? '/instruccion'
-              : nextPage === 'trace'
-                ? '/trace'
-                : '/';
+          : nextPage === 'lab'
+            ? '/lab'
+            : nextPage === 'admin'
+              ? '/admin'
+              : nextPage === 'guide'
+                ? '/instruccion'
+                : nextPage === 'trace'
+                  ? '/trace'
+                  : '/';
     if (typeof window !== 'undefined' && window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
@@ -481,6 +504,31 @@ export function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
+
+  const handleLabStandaloneTransfer = useCallback((payload: RecipeToLotPayload) => {
+    setPendingLabTransfer(payload);
+    try {
+      window.sessionStorage.setItem(PENDING_LAB_TRANSFER_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore storage errors
+    }
+    setPage('admin');
+    setMobileMenuOpen(false);
+    setCartDrawerOpen(false);
+    if (typeof window !== 'undefined' && window.location.pathname !== '/admin') {
+      window.history.pushState({}, '', '/admin');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleConsumePendingLabTransfer = useCallback(() => {
+    setPendingLabTransfer(null);
+    try {
+      window.sessionStorage.removeItem(PENDING_LAB_TRANSFER_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const activeLots = sortStorefrontLots(
     inventory.lots.filter((lot) => lot.active),
@@ -507,7 +555,7 @@ export function App() {
   useEffect(() => {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
 
-    const isAdminRoute = page === 'admin';
+    const isAdminRoute = page === 'admin' || page === 'lab';
     const isNoIndexRoute = isAdminRoute || page === 'guide';
     const canonicalUrl =
       page === 'storefront'
@@ -516,24 +564,28 @@ export function App() {
           ? 'https://oropurpura.incatrailfoods.com/ciencia'
           : page === 'trace'
             ? `https://oropurpura.incatrailfoods.com${window.location.pathname}`
-            : page === 'admin'
-              ? 'https://oropurpura.incatrailfoods.com/admin'
-              : page === 'guide'
-                ? 'https://oropurpura.incatrailfoods.com/instruccion'
-                : 'https://oropurpura.incatrailfoods.com/';
+            : page === 'lab'
+              ? 'https://oropurpura.incatrailfoods.com/lab'
+              : page === 'admin'
+                ? 'https://oropurpura.incatrailfoods.com/admin'
+                : page === 'guide'
+                  ? 'https://oropurpura.incatrailfoods.com/instruccion'
+                  : 'https://oropurpura.incatrailfoods.com/';
 
     const pageTitle =
       page === 'storefront'
         ? `${t.showcase.title} - ORO PÚRPURA`
         : page === 'science'
           ? SCIENCE_CODEX_CONTENT[lang].meta.title
-          : page === 'admin'
-            ? 'Admin Producción - ORO PÚRPURA'
-            : page === 'guide'
-              ? 'Instrucción de Uso 10×10 cm - ORO PÚRPURA'
-              : page === 'trace'
-                ? 'Trazabilidad de Lotes - ORO PÚRPURA'
-                : t.meta.title;
+          : page === 'lab'
+            ? 'Flavor Lab OS 3.0 — ORO PÚRPURA'
+            : page === 'admin'
+              ? 'Admin Producción - ORO PÚRPURA'
+              : page === 'guide'
+                ? 'Instrucción de Uso 10×10 cm - ORO PÚRPURA'
+                : page === 'trace'
+                  ? 'Trazabilidad de Lotes - ORO PÚRPURA'
+                  : t.meta.title;
 
     const pageDescription =
       page === 'storefront'
@@ -548,11 +600,13 @@ export function App() {
               : 'Public origin passport from Zamora-Chinchipe, chakra harvest provenance, proprietary gentle vacuum stabilization, and Base L2 blockchain traceability.'
             : page === 'guide'
               ? 'Etiqueta imprimible 10×10 cm de instrucciones de preparación y conservación para envases de cacao púrpura vivo ORO PÚRPURA.'
-              : page === 'admin'
-                ? 'Oficina privada de gestión de inventario, lotes y etiquetas ORO PÚRPURA.'
-                : lang === 'es'
-                  ? 'Pasta viva de cacao púrpura de Zamora-Chinchipe (700–1,400 m) con sinergia de especias amazónicas para máxima absorción, 0% fermentación y 0% tueste. Sellado al vacío en origen y Trato Directo. Envíos Servientrega a todo el Ecuador.'
-                  : 'Unfermented, unroasted intact-forest heirloom purple cacao paste from Zamora-Chinchipe (700–1,400 m) paired with Amazonian spices for maximum absorption. Vacuum-sealed at origin with Servientrega shipping.';
+              : page === 'lab'
+                ? 'Estudio privado de I+D, formulación de cacao púrpura FMAD, biblioteca científica y evaluación sensorial.'
+                : page === 'admin'
+                  ? 'Oficina privada de gestión de inventario, lotes y etiquetas ORO PÚRPURA.'
+                  : lang === 'es'
+                    ? 'Pasta viva de cacao púrpura de Zamora-Chinchipe (700–1,400 m) con sinergia de especias amazónicas para máxima absorción, 0% fermentación y 0% tueste. Sellado al vacío en origen y Trato Directo. Envíos Servientrega a todo el Ecuador.'
+                    : 'Unfermented, unroasted intact-forest heirloom purple cacao paste from Zamora-Chinchipe (700–1,400 m) paired with Amazonian spices for maximum absorption. Vacuum-sealed at origin with Servientrega shipping.';
 
     document.title = pageTitle;
 
@@ -776,6 +830,15 @@ export function App() {
   ]
     .filter(Boolean)
     .join(' ');
+
+  if (page === 'lab') {
+    return (
+      <LabStandaloneApp
+        onExitToAdmin={() => navigateTo('admin')}
+        onTransferToSection01={handleLabStandaloneTransfer}
+      />
+    );
+  }
 
   return (
     <div id="top" className={rootClasses}>
@@ -1093,6 +1156,9 @@ export function App() {
             onResetToDefault={handleResetInventory}
             onBackToHome={() => navigateTo('home')}
             onGoToShop={() => navigateTo('storefront')}
+            onOpenStandaloneLab={() => navigateTo('lab')}
+            pendingLabTransfer={pendingLabTransfer}
+            onConsumePendingLabTransfer={handleConsumePendingLabTransfer}
           />
         ) : page === 'trace' ? (
           <TraceabilityView

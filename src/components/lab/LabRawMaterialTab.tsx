@@ -196,16 +196,20 @@ export function LabRawMaterialTab({
         {batchMode === 'from_nibs' ? (
           <div className="lab-field" style={{ marginTop: '14px' }}>
             <label htmlFor="lab-nibs-mass" className="lab-label mono">
-              Фактическая масса очищенной фиолетовой крупки (г)
+              {evaluation.productFormat === 'powder_blend'
+                ? `Масса базового порошка (${evaluation.baseFractionLabelRu}), г`
+                : evaluation.baseFractionId === 'purple_whole_paste'
+                  ? 'Масса цельнобобовой пасты (г)'
+                  : 'Фактическая масса очищенной фиолетовой крупки (г)'}
             </label>
             <div className="lab-stepper-row">
               <button
                 type="button"
                 className="lab-step-btn mono"
-                aria-label="Уменьшить крупку на 100 г"
+                aria-label="Уменьшить базу на 100 г"
                 onClick={() => {
                   setNibsInputRaw(null);
-                  onUpdateDraft({ nibsMassG: Math.max(100, Math.round(draft.nibsMassG - 100)) });
+                  onUpdateDraft({ nibsMassG: Math.max(50, Math.round(draft.nibsMassG - 100)) });
                 }}
               >
                 −100
@@ -231,7 +235,7 @@ export function LabRawMaterialTab({
               <button
                 type="button"
                 className="lab-step-btn mono"
-                aria-label="Увеличить крупку на 100 г"
+                aria-label="Увеличить базу на 100 г"
                 onClick={() => {
                   setNibsInputRaw(null);
                   onUpdateDraft({ nibsMassG: Math.round(draft.nibsMassG + 100) });
@@ -243,7 +247,7 @@ export function LabRawMaterialTab({
             <p className="lab-hint">
               Итоговая масса партии растёт по мере добавления ингредиентов. Сейчас выход:{' '}
               <strong className="mono">{Math.round(evaluation.totalMassG).toLocaleString('ru-RU')} г</strong>{' '}
-              (<span className="mono">{evaluation.cacaoPct}%</span> какао-ядра).
+              (<span className="mono">{evaluation.cacaoPct}%</span> какао-фракции).
             </p>
           </div>
         ) : (
@@ -312,35 +316,40 @@ export function LabRawMaterialTab({
                 onChange={(e) => onChangeTargetBatch(targetTotalMassG, Number(e.target.value))}
               />
               <p className="lab-hint">
-                Требуется очищенной крупки:{' '}
-                <strong className="mono">{evaluation.nibsMassG.toFixed(1)} г</strong> (0% добавленного масла).
+                Требуется базы ({evaluation.baseFractionLabelRu}):{' '}
+                <strong className="mono">{evaluation.nibsMassG.toFixed(1)} г</strong>
+                {evaluation.freeButterPct === 0 && evaluation.productFormat !== 'powder_blend'
+                  ? ' (0% добавленного масла).'
+                  : '.'}
               </p>
             </div>
           </div>
         )}
 
         {/* Mill capacity indicator */}
-        <div
-          className={`lab-mill-box is-${evaluation.millLoadStatus}`}
-          role="status"
-          aria-live="polite"
-        >
-          <div className="lab-mill-head mono">
-            <span>{millStatusLabel}</span>
-            <span>{millBarPct}%</span>
+        {evaluation.productFormat !== 'powder_blend' && (
+          <div
+            className={`lab-mill-box is-${evaluation.millLoadStatus}`}
+            role="status"
+            aria-live="polite"
+          >
+            <div className="lab-mill-head mono">
+              <span>{millStatusLabel}</span>
+              <span>{millBarPct}%</span>
+            </div>
+            <div className="lab-mill-track">
+              <div className="lab-mill-fill" style={{ width: `${millBarPct}%` }} />
+            </div>
           </div>
-          <div className="lab-mill-track">
-            <div className="lab-mill-fill" style={{ width: `${millBarPct}%` }} />
-          </div>
-        </div>
+        )}
       </section>
 
       {/* 3. Quick Start Templates */}
       <section className="lab-card">
         <div className="lab-card-eyebrow mono">03 // БЫСТРЫЙ СТАРТ (СБОРКА С НУЛЯ, БЕЗ ПФ)</div>
         <p className="lab-hint" style={{ marginTop: 0, marginBottom: '12px' }}>
-          Мгновенно расставить базовые навески под текущую массу крупки ({evaluation.nibsMassG} г).
-          Дальше можно менять любые пропорции свободно.
+          Мгновенно расставить базовые навески под текущую массу базы ({evaluation.nibsMassG} г).
+          Шаблоны автоматически переключают фракцию FMAD, формат и размер порции.
         </p>
         <div className="lab-template-grid">
           {LAB_QUICK_TEMPLATES.map((tpl) => (
@@ -359,7 +368,7 @@ export function LabRawMaterialTab({
 
       {/* 4. 4-Tier Rarity Matrix */}
       <section className="lab-card">
-        <div className="lab-card-eyebrow mono">04 // КАТЕГОРИЯ РЕДКОСТИ КРУПКИ (МАТРИЦА 2.1)</div>
+        <div className="lab-card-eyebrow mono">04 // КАТЕГОРИЯ РЕДКОСТИ СЫРЬЯ (МАТРИЦА 3.0)</div>
         <div className="lab-rarity-grid">
           {LOT_CATEGORY_ORDER.map((catId) => {
             const meta = LOT_CATEGORIES[catId];
@@ -393,33 +402,39 @@ export function LabRawMaterialTab({
       {/* 5. Raw Material Cost Input */}
       <section className="lab-card">
         <div className="lab-card-eyebrow mono">05 // ЗАКУПОЧНАЯ ЦЕНА СЫРЬЯ (USD/КГ)</div>
-        <div className="lab-segmented" role="tablist" aria-label="Источник цены сырья">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={draft.nibsPriceIsWholeBean}
-            className={`lab-seg-btn ${draft.nibsPriceIsWholeBean ? 'is-active' : ''}`}
-            onClick={() => onUpdateDraft({ nibsPriceIsWholeBean: true })}
-          >
-            Цена цельного ВМС-боба
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!draft.nibsPriceIsWholeBean}
-            className={`lab-seg-btn ${!draft.nibsPriceIsWholeBean ? 'is-active' : ''}`}
-            onClick={() => onUpdateDraft({ nibsPriceIsWholeBean: false })}
-          >
-            Цена очищенной крупки
-          </button>
-        </div>
+        {evaluation.productFormat !== 'powder_blend' && evaluation.baseFractionId === 'purple_nibs' ? (
+          <div className="lab-segmented" role="tablist" aria-label="Источник цены сырья">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={draft.nibsPriceIsWholeBean}
+              className={`lab-seg-btn ${draft.nibsPriceIsWholeBean ? 'is-active' : ''}`}
+              onClick={() => onUpdateDraft({ nibsPriceIsWholeBean: true })}
+            >
+              Цена цельного боба
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!draft.nibsPriceIsWholeBean}
+              className={`lab-seg-btn ${!draft.nibsPriceIsWholeBean ? 'is-active' : ''}`}
+              onClick={() => onUpdateDraft({ nibsPriceIsWholeBean: false })}
+            >
+              Цена очищенной крупки
+            </button>
+          </div>
+        ) : null}
 
         <div className="lab-price-row" style={{ marginTop: '12px' }}>
           <div className="lab-field" style={{ flex: 1, marginBottom: 0 }}>
             <label htmlFor="lab-nibs-price" className="lab-label mono">
-              {draft.nibsPriceIsWholeBean
-                ? 'Цена цельного боба ($/кг)'
-                : 'Цена очищенной крупки ($/кг)'}
+              {evaluation.productFormat === 'powder_blend'
+                ? 'Цена порошковой фракции ($/кг)'
+                : evaluation.baseFractionId === 'purple_whole_paste'
+                  ? 'Цена цельнобобовой пасты ($/кг)'
+                  : draft.nibsPriceIsWholeBean
+                    ? 'Цена цельного боба ($/кг)'
+                    : 'Цена очищенной крупки ($/кг)'}
             </label>
             <input
               id="lab-nibs-price"
@@ -442,12 +457,14 @@ export function LabRawMaterialTab({
           </div>
 
           <div className="lab-effective-price mono">
-            <span className="lab-effective-k">ЧИСТАЯ КРУПКА</span>
+            <span className="lab-effective-k">
+              {evaluation.productFormat === 'powder_blend' ? 'БАЗА ПОРОШКА' : 'ЭФФ. ЦЕНА БАЗЫ'}
+            </span>
             <strong className="lab-effective-v">
               ${evaluation.economics.nibsEffectivePricePerKgUsd.toFixed(2)}/кг
             </strong>
             <span className="lab-effective-sub">
-              {draft.nibsPriceIsWholeBean
+              {draft.nibsPriceIsWholeBean && evaluation.baseFractionId === 'purple_nibs'
                 ? `÷ ${(1 - settings.winnow_loss_pct / 100).toFixed(3)} (−${settings.winnow_loss_pct}% веяние)`
                 : 'прямой ввод без потерь'}
             </span>

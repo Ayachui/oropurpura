@@ -415,6 +415,170 @@ export const SEED_INGREDIENTS: readonly LabIngredient[] = [
     taste_weights: { bitter: 2, sweet: 0, acid: 0, spice: 0 },
     synergy_tags: ['UGT1A9_10', 'thermolabile'],
   },
+  {
+    id: 'purple_whole_paste',
+    is_system: true,
+    private_lab_only: false,
+    is_base_fraction: true,
+    name_ru: 'Цельнобобовая фиолетовая паста FMAD (с веллой, 18 мкм)',
+    name_es: 'Pasta integral de cacao púrpura FMAD sin fermentar (18 µm)',
+    name_en: 'Whole-bean unfermented purple cacao paste FMAD (18 µm)',
+    role_ru: 'Цельный боб с природной веллой: больше клетчатки и минералов, 47% жира, плотная текстура для плиток и INCA Silk',
+    category: 'base',
+    unit_mode: 'grams',
+    drops_per_gram: null,
+    addition_stage: 'grind',
+    price_per_kg_usd: 28.0,
+    nutrition_per_100g: {
+      kcal: 580,
+      protein: 12.8,
+      fat: 47.0,
+      satFat: 28.2,
+      carbs: 28.0,
+      sugars: 0.8,
+      fiber: 9.2,
+      sodiumMg: 12,
+    },
+    limits: { optMinPct: 60.0, optMaxPct: 78.0, hardMaxPct: 100.0, hardMinPct: 45.0 },
+    taste_weights: { bitter: 3.5, sweet: 0, acid: 2.2, spice: 0 },
+    synergy_tags: ['DP1-DP7', 'epicatechin', 'theobromine', 'whole_bean', 'lipid_matrix'],
+    base_fat_free_actives: {
+      epicatechinMgPerG: 18.5,
+      procyanidinsDp2Dp7MgPerG: 45.0,
+      polyphenolsGaeMgPerG: 89.0,
+      theobromineMgPerG: 26.0,
+      caffeineMgPerG: 3.8,
+    },
+  },
+  {
+    id: 'fmad_butter',
+    is_system: true,
+    private_lab_only: false,
+    is_base_fraction: false,
+    lipophilic: true,
+    name_ru: 'Масло холодного отжима Golden FMAD',
+    name_es: 'Manteca virgen prensada en frío Golden FMAD',
+    name_en: 'Golden FMAD cold-pressed virgin cacao butter',
+    role_ru: 'Свободная липидная фаза (99.8% жира, 0 мг флаванолов): Spice Blooming 60 °C, глянец и текучесть INCA Silk',
+    category: 'base',
+    unit_mode: 'grams',
+    drops_per_gram: null,
+    addition_stage: 'grind',
+    price_per_kg_usd: 42.0,
+    nutrition_per_100g: {
+      kcal: 884,
+      protein: 0.0,
+      fat: 99.8,
+      satFat: 60.0,
+      carbs: 0.0,
+      sugars: 0.0,
+      fiber: 0.0,
+      sodiumMg: 0,
+    },
+    limits: { optMinPct: 2.5, optMaxPct: 16.0, hardMaxPct: 35.0 },
+    taste_weights: { bitter: 0, sweet: 0.5, acid: 0, spice: 0 },
+    synergy_tags: ['lipid_matrix', 'spice_blooming', 'silk_tempering'],
+  },
+  {
+    id: 'fmad_powder_12',
+    is_system: true,
+    private_lab_only: false,
+    is_base_fraction: true,
+    hygroscopicity_weight: 0.65,
+    name_ru: 'Обезжиренный фиолетовый порошок FMAD (10–12% жира)',
+    name_es: 'Polvo de cacao púrpura vivo desgrasado FMAD (10–12% grasa)',
+    name_en: 'Defatted living purple cacao powder FMAD (10–12% fat)',
+    role_ru: 'Концентрат полифенолов (~1.85× к ядру): ~33.6 мг/г эпикатехина, ~160 мг GAE/г, яркий рубиново-фиолетовый цвет напитка',
+    category: 'base',
+    unit_mode: 'grams',
+    drops_per_gram: null,
+    addition_stage: 'grind',
+    price_per_kg_usd: 36.0,
+    nutrition_per_100g: {
+      kcal: 378,
+      protein: 24.5,
+      fat: 11.5,
+      satFat: 6.9,
+      carbs: 46.0,
+      sugars: 2.5,
+      fiber: 22.0,
+      sodiumMg: 26,
+    },
+    limits: { optMinPct: 55.0, optMaxPct: 85.0, hardMaxPct: 100.0, hardMinPct: 35.0 },
+    taste_weights: { bitter: 3.8, sweet: 0, acid: 2.6, spice: 0 },
+    synergy_tags: ['DP1-DP7', 'epicatechin', 'theobromine', 'powder_ffcs', 'flavylium'],
+    base_fat_free_actives: {
+      epicatechinMgPerG: 33.6,
+      procyanidinsDp2Dp7MgPerG: 82.0,
+      polyphenolsGaeMgPerG: 160.0,
+      theobromineMgPerG: 42.0,
+      caffeineMgPerG: 6.4,
+    },
+  },
+  {
+    id: 'fmad_powder_18',
+    is_system: true,
+    private_lab_only: false,
+    is_base_fraction: true,
+    hygroscopicity_weight: 0.55,
+    name_ru: 'Натуральный фиолетовый порошок FMAD (16–20% жира)',
+    name_es: 'Polvo natural de cacao púrpura vivo FMAD (16–20% grasa)',
+    name_en: 'Natural living purple cacao powder FMAD (16–20% fat)',
+    role_ru: 'Мягкий ароматный порошок (~1.65× активов к ядру): бархатистое тело напитка, ~30 мг/г эпикатехина, ниже терпкость',
+    category: 'base',
+    unit_mode: 'grams',
+    drops_per_gram: null,
+    addition_stage: 'grind',
+    price_per_kg_usd: 34.0,
+    nutrition_per_100g: {
+      kcal: 415,
+      protein: 22.0,
+      fat: 18.0,
+      satFat: 10.8,
+      carbs: 42.5,
+      sugars: 2.3,
+      fiber: 19.5,
+      sodiumMg: 24,
+    },
+    limits: { optMinPct: 55.0, optMaxPct: 85.0, hardMaxPct: 100.0, hardMinPct: 35.0 },
+    taste_weights: { bitter: 3.3, sweet: 0.3, acid: 2.3, spice: 0 },
+    synergy_tags: ['DP1-DP7', 'epicatechin', 'theobromine', 'powder_ffcs', 'flavylium'],
+    base_fat_free_actives: {
+      epicatechinMgPerG: 30.0,
+      procyanidinsDp2Dp7MgPerG: 73.0,
+      polyphenolsGaeMgPerG: 144.0,
+      theobromineMgPerG: 37.5,
+      caffeineMgPerG: 5.8,
+    },
+  },
+  {
+    id: 'aji_chili',
+    is_system: true,
+    private_lab_only: false,
+    lipophilic: true,
+    name_ru: 'Амазонский острый перец Ахи (Capsicum)',
+    name_es: 'ají amazónico en polvo',
+    name_en: 'Amazonian ají chili powder',
+    role_ru: 'Микродоза капсаицина (~2.5 мг/г): активация TRPV1, усиление микроциркуляции (+10–18% перфузии)',
+    category: 'botanical',
+    unit_mode: 'grams',
+    drops_per_gram: null,
+    addition_stage: 'aroma_45',
+    price_per_kg_usd: 32.0,
+    nutrition_per_100g: {
+      kcal: 282,
+      protein: 13.0,
+      fat: 14.0,
+      satFat: 2.5,
+      carbs: 50.0,
+      sugars: 7.0,
+      fiber: 34.0,
+      sodiumMg: 30,
+    },
+    limits: { optMinPct: 0.05, optMaxPct: 0.18, hardMaxPct: 0.35 },
+    taste_weights: { bitter: 0.5, sweet: 0, acid: 0.5, spice: 5 },
+    synergy_tags: ['TRPV1', 'perfusion'],
+  },
 ];
 
 export const CUSTOM_NUTRITION_PRESETS: Record<'spice_herb' | 'berry_fruit' | 'sweetener' | 'oil_resin', LabNutrition> = {
@@ -460,13 +624,22 @@ export const CUSTOM_NUTRITION_PRESETS: Record<'spice_herb' | 'berry_fruit' | 'sw
   },
 };
 
-export type LabTemplateId = 'blank_100' | 'edicion_pura' | 'edicion_alquimia';
+export type LabTemplateId =
+  | 'blank_100'
+  | 'edicion_pura'
+  | 'edicion_alquimia'
+  | 'inca_silk_butter'
+  | 'powder_elixir_12'
+  | 'powder_ceremonial_18';
 
 export interface LabQuickTemplateMeta {
   id: LabTemplateId;
   titleRu: string;
   subtitleRu: string;
   cacaoTargetPct: number;
+  productFormat: 'paste_raw' | 'paste_whole' | 'chocolate_butter' | 'powder_blend';
+  baseFractionId: 'purple_nibs' | 'purple_whole_paste' | 'fmad_powder_12' | 'fmad_powder_18';
+  servingSizeG: number;
 }
 
 export const LAB_QUICK_TEMPLATES: readonly LabQuickTemplateMeta[] = [
@@ -475,18 +648,54 @@ export const LAB_QUICK_TEMPLATES: readonly LabQuickTemplateMeta[] = [
     titleRu: 'Чистый лист',
     subtitleRu: '100% очищенная крупка',
     cacaoTargetPct: 100,
+    productFormat: 'paste_raw',
+    baseFractionId: 'purple_nibs',
+    servingSizeG: 20,
   },
   {
     id: 'edicion_pura',
     titleRu: 'Терруар + Ваниль',
     subtitleRu: 'Edición Pura · 70% крупка',
     cacaoTargetPct: 70,
+    productFormat: 'paste_raw',
+    baseFractionId: 'purple_nibs',
+    servingSizeG: 20,
   },
   {
     id: 'edicion_alquimia',
     titleRu: 'Синергия INCA',
     subtitleRu: 'Edición Alquimia · 67% крупка',
     cacaoTargetPct: 67,
+    productFormat: 'paste_raw',
+    baseFractionId: 'purple_nibs',
+    servingSizeG: 20,
+  },
+  {
+    id: 'inca_silk_butter',
+    titleRu: 'INCA Silk (+Golden FMAD)',
+    subtitleRu: 'Цельный боб + масло 60 °C blooming',
+    cacaoTargetPct: 60,
+    productFormat: 'chocolate_butter',
+    baseFractionId: 'purple_whole_paste',
+    servingSizeG: 20,
+  },
+  {
+    id: 'powder_elixir_12',
+    titleRu: 'Порошковый эликсир 12%',
+    subtitleRu: 'FMAD 10–12% · яркий флавилий',
+    cacaoTargetPct: 68,
+    productFormat: 'powder_blend',
+    baseFractionId: 'fmad_powder_12',
+    servingSizeG: 15,
+  },
+  {
+    id: 'powder_ceremonial_18',
+    titleRu: 'Бархатный порошок 18%',
+    subtitleRu: 'FMAD 16–20% · ишпинго и мака',
+    cacaoTargetPct: 72,
+    productFormat: 'powder_blend',
+    baseFractionId: 'fmad_powder_18',
+    servingSizeG: 15,
   },
 ];
 
@@ -495,7 +704,7 @@ function round1(n: number): number {
 }
 
 /**
- * Generates from-scratch ingredient weights for a given nibs mass (zero PF-1/PF-2).
+ * Generates from-scratch ingredient weights for a given base mass.
  */
 export function buildTemplateItemsFromNibs(
   templateId: LabTemplateId,
@@ -514,6 +723,46 @@ export function buildTemplateItemsFromNibs(
       { ingredientId: 'panela', amountGrams: round1(total * 0.29) },
       { ingredientId: 'sea_salt', amountGrams: round1(total * 0.0045) },
       { ingredientId: 'vanilla', amountGrams: round1(total * 0.0055) },
+    ];
+  }
+
+  if (templateId === 'inca_silk_butter') {
+    // Base whole paste 100%, butter 15.85%, panela 48%, hibiscus 1.5%, maca 1.3%, vanilla 0.7%, salt 0.6%, ishpingo 0.5%, black_pepper 0.45%, aji 0.14%
+    return [
+      { ingredientId: 'fmad_butter', amountGrams: round1(safeNibs * 0.1585) },
+      { ingredientId: 'panela', amountGrams: round1(safeNibs * 0.48) },
+      { ingredientId: 'hibiscus', amountGrams: round1(safeNibs * 0.015) },
+      { ingredientId: 'maca', amountGrams: round1(safeNibs * 0.013) },
+      { ingredientId: 'vanilla', amountGrams: round1(safeNibs * 0.007) },
+      { ingredientId: 'sea_salt', amountGrams: round1(safeNibs * 0.006) },
+      { ingredientId: 'ishpingo', amountGrams: round1(safeNibs * 0.005) },
+      { ingredientId: 'black_pepper', amountGrams: round1(safeNibs * 0.0045) },
+      { ingredientId: 'aji_chili', amountGrams: round1(safeNibs * 0.0014) },
+    ];
+  }
+
+  if (templateId === 'powder_elixir_12') {
+    // 68% powder_12, 29.5% panela, 1.0% hibiscus, 0.45% sea_salt, 0.55% vanilla, 0.5% ishpingo
+    const total = safeNibs / 0.68;
+    return [
+      { ingredientId: 'panela', amountGrams: round1(total * 0.295) },
+      { ingredientId: 'hibiscus', amountGrams: round1(total * 0.01) },
+      { ingredientId: 'sea_salt', amountGrams: round1(total * 0.0045) },
+      { ingredientId: 'vanilla', amountGrams: round1(total * 0.0055) },
+      { ingredientId: 'ishpingo', amountGrams: round1(total * 0.005) },
+    ];
+  }
+
+  if (templateId === 'powder_ceremonial_18') {
+    // 72% powder_18, 25% panela, 1.4% maca, 0.55% sea_salt, 0.4% ishpingo, 0.35% black_pepper, 0.3% moringa
+    const total = safeNibs / 0.72;
+    return [
+      { ingredientId: 'panela', amountGrams: round1(total * 0.25) },
+      { ingredientId: 'maca', amountGrams: round1(total * 0.014) },
+      { ingredientId: 'sea_salt', amountGrams: round1(total * 0.0055) },
+      { ingredientId: 'ishpingo', amountGrams: round1(total * 0.004) },
+      { ingredientId: 'black_pepper', amountGrams: round1(total * 0.0035) },
+      { ingredientId: 'moringa', amountGrams: round1(total * 0.003) },
     ];
   }
 

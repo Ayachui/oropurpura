@@ -201,6 +201,20 @@ function main() {
         url: `${SITE_URL}/admin`,
       },
     },
+    {
+      filename: 'lab.html',
+      path: '/lab',
+      title: 'Flavor Lab OS 3.0 — ORO PÚRPURA',
+      description: 'Estudio privado de I+D, formulación de cacao púrpura FMAD, biblioteca científica y evaluación sensorial.',
+      robots: 'noindex, nofollow',
+      noHreflang: true,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'Flavor Lab OS 3.0 — ORO PÚRPURA',
+        url: `${SITE_URL}/lab`,
+      },
+    },
   ];
 
   for (const route of routes) {
