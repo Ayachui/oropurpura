@@ -1,11 +1,13 @@
 import { CONTENT } from '../data/content';
 import type { InventoryLot, Lang } from '../types/inventory';
 import { trackWhatsAppLead } from '../utils/marketingTracking';
+import type { ActiveReferral } from '../utils/passportClient';
 import {
   WHATSAPP_CLUB_URL,
   formatBlockPrice,
   resolveLotPricePerGram,
 } from '../utils/whatsapp';
+import { PassportExperiencePanel } from './PassportExperiencePanel';
 
 interface TraceabilityViewProps {
   lots: InventoryLot[];
@@ -14,6 +16,8 @@ interface TraceabilityViewProps {
   blockParam: string | null;
   onBackToShop: () => void;
   lang?: Lang;
+  whatsappPhone: string;
+  activeReferral?: ActiveReferral | null;
   isBlockInCart?: (lotId: string, blockId: string) => boolean;
   onToggleCartBlock?: (lotId: string, blockId: string) => void;
   cartCount?: number;
@@ -31,6 +35,8 @@ export function TraceabilityView({
   blockParam,
   onBackToShop,
   lang = 'es',
+  whatsappPhone,
+  activeReferral,
   isBlockInCart,
   onToggleCartBlock,
   cartCount = 0,
@@ -40,6 +46,7 @@ export function TraceabilityView({
   cartBlockIds = [],
   cartTotalUsd = 0,
 }: TraceabilityViewProps) {
+  const isEs = lang === 'es';
   const matchedLot =
     (lotParam
       ? lots.find((l) => l.lotId.toUpperCase() === lotParam.toUpperCase())
@@ -58,10 +65,10 @@ export function TraceabilityView({
       <section className="section">
         <div className="container">
           <button type="button" className="btn-back-home mono" onClick={onBackToShop}>
-            ← Ir a la vitrina de bloques
+            {isEs ? '← Ir a la vitrina de bloques' : '← Back to block storefront'}
           </button>
           <div className="empty-lot-card" style={{ marginTop: '20px' }}>
-            <p>Lote no encontrado.</p>
+            <p>{isEs ? 'Lote no encontrado.' : 'Lot not found.'}</p>
           </div>
         </div>
       </section>
@@ -71,7 +78,11 @@ export function TraceabilityView({
   const harvestDate =
     typeof matchedLot.harvestDate === 'string'
       ? matchedLot.harvestDate
-      : matchedLot.harvestDate.es;
+      : matchedLot.harvestDate[lang] || matchedLot.harvestDate.es;
+  const lotTitle = matchedLot.title[lang] || matchedLot.title.es;
+  const originText = matchedLot.origin[lang] || matchedLot.origin.es;
+  const formulaText = matchedLot.formula[lang] || matchedLot.formula.es;
+  const notesText = matchedLot.tastingNotes[lang] || matchedLot.tastingNotes.es;
   const inca = matchedLot.incaTrailLot;
   const incaTraceUrl = inca?.traceUrl || 'https://www.incatrailfoods.com/products';
   const lotPricePerGram = resolveLotPricePerGram(matchedLot, { pricePerGramUsd });
@@ -89,42 +100,52 @@ export function TraceabilityView({
       <div className="container">
         <div className="storefront-page-bar">
           <button type="button" className="btn-back-home mono" onClick={onBackToShop}>
-            ← Ir a la vitrina de bloques
+            {isEs ? '← Ir a la vitrina de bloques' : '← Back to block storefront'}
           </button>
           <span className="storefront-live-pill mono">
             <span className="status-dot-emerald" aria-hidden="true" />
-            PASAPORTE DE TRAZABILIDAD • TZNK / INCA TRAIL
+            {isEs
+              ? 'PASAPORTE DE TRAZABILIDAD · TZNK / INCA TRAIL'
+              : 'TRACEABILITY PASSPORT · TZNK / INCA TRAIL'}
           </span>
         </div>
 
         <div className="trace-summary-card">
           <div className="trace-header-row">
             <div>
-              <p className="eyebrow">RESUMEN DE TRAZABILIDAD DEL BLOQUE</p>
-              <h1>{matchedLot.title.es}</h1>
+              <p className="eyebrow">
+                {isEs ? 'RESUMEN DE TRAZABILIDAD DEL BLOQUE' : 'BLOCK TRACEABILITY SUMMARY'}
+              </p>
+              <h1>{lotTitle}</h1>
             </div>
             <div className="trace-id-pill mono">
               {matchedLot.lotId}
-              {matchedBlock ? ` • ${matchedBlock.blockId}` : ''}
+              {matchedBlock ? ` · ${matchedBlock.blockId}` : ''}
             </div>
           </div>
 
           {matchedBlock && (
             <div className="trace-block-highlight">
               <div>
-                <div className="mono trace-k">PESO NETO REAL</div>
+                <div className="mono trace-k">{isEs ? 'PESO NETO REAL' : 'EXACT NET WEIGHT'}</div>
                 <div className="trace-v-big">{matchedBlock.weight_g} g</div>
               </div>
               <div>
-                <div className="mono trace-k">VALOR DEL BLOQUE</div>
+                <div className="mono trace-k">{isEs ? 'VALOR DEL BLOQUE' : 'BLOCK VALUE'}</div>
                 <div className="trace-v-big mono">
                   {formatBlockPrice(matchedBlock.weight_g, lotPricePerGram)} USD
                 </div>
               </div>
               <div>
-                <div className="mono trace-k">ESTADO</div>
+                <div className="mono trace-k">{isEs ? 'ESTADO' : 'STATUS'}</div>
                 <div className="trace-v-status mono">
-                  {matchedBlock.status === 'disponible' ? 'DISPONIBLE' : 'RESERVADO / VENDIDO'}
+                  {matchedBlock.status === 'disponible'
+                    ? isEs
+                      ? 'DISPONIBLE'
+                      : 'AVAILABLE'
+                    : isEs
+                      ? 'RESERVADO / VENDIDO'
+                      : 'RESERVED / SOLD'}
                 </div>
               </div>
             </div>
@@ -132,58 +153,72 @@ export function TraceabilityView({
 
           <div className="trace-steps-grid">
             <article className="trace-step-card">
-              <div className="mono trace-step-num">01 // ORIGEN CHAKRA (ZAMORA-CHINCHIPE)</div>
+              <div className="mono trace-step-num">
+                {isEs
+                  ? '01 // ORIGEN CHAKRA (ZAMORA-CHINCHIPE)'
+                  : '01 // CHAKRA ORIGIN (ZAMORA-CHINCHIPE)'}
+              </div>
               <dl className="trace-dl">
                 <div>
-                  <dt>Comunidad / Origen</dt>
-                  <dd>{inca?.community || matchedLot.origin.es}</dd>
+                  <dt>{isEs ? 'Comunidad / Origen' : 'Origin / Forest'}</dt>
+                  <dd>{originText}</dd>
                 </div>
                 {inca?.farmerName && (
                   <div>
-                    <dt>Productor</dt>
+                    <dt>{isEs ? 'Productor' : 'Grower'}</dt>
                     <dd>{inca.farmerName}</dd>
                   </div>
                 )}
                 <div>
-                  <dt>Altitud / Cosecha</dt>
+                  <dt>{isEs ? 'Altitud / Cosecha' : 'Altitude / Harvest'}</dt>
                   <dd>
-                    {matchedLot.altitude} • {inca?.harvestDate || harvestDate}
+                    {matchedLot.altitude} · {inca?.harvestDate || harvestDate}
                   </dd>
                 </div>
                 <div>
-                  <dt>Edición / Modelo</dt>
+                  <dt>{isEs ? 'Edición / Modelo' : 'Edition / Model'}</dt>
                   <dd>
-                    Tiraje limitado de {matchedLot.blocks.length}{' '}
-                    {matchedLot.blocks.length === 1 ? 'bloque' : 'bloques'} · Chakra de Bosque
-                    Intacto · Direct Trade Zamora-Chinchipe
+                    {isEs
+                      ? `Tiraje limitado de ${matchedLot.blocks.length} ${matchedLot.blocks.length === 1 ? 'bloque' : 'bloques'} · Chakra de Bosque Intacto · Direct Trade Zamora-Chinchipe`
+                      : `Limited run of ${matchedLot.blocks.length} ${matchedLot.blocks.length === 1 ? 'block' : 'blocks'} · Intact Forest Chakra · Direct Trade Zamora-Chinchipe`}
                   </dd>
                 </div>
               </dl>
             </article>
 
             <article className="trace-step-card">
-              <div className="mono trace-step-num">02 // PROCESO VIVO & LOTE INCA TRAIL</div>
+              <div className="mono trace-step-num">
+                {isEs
+                  ? '02 // PROCESO VIVO & LOTE INCA TRAIL'
+                  : '02 // LIVING PROCESS & INCA TRAIL LOT'}
+              </div>
               <dl className="trace-dl">
                 <div>
-                  <dt>Lote Materia Prima (Inca Trail)</dt>
+                  <dt>{isEs ? 'Lote Materia Prima (Inca Trail)' : 'Source Lot (Inca Trail)'}</dt>
                   <dd className="mono">{inca?.sourceBatchId || matchedLot.lotId}</dd>
                 </div>
                 <div>
-                  <dt>Estabilización</dt>
+                  <dt>{isEs ? 'Estabilización' : 'Stabilization'}</dt>
                   <dd>
-                    0 días fermentación • Estabilización suave al vacío (tecnología propia)
-                    {inca?.finalMoisturePercent ? ` • ${inca.finalMoisturePercent}% humedad` : ''}
+                    {isEs
+                      ? '0 días fermentación · Estabilización suave al vacío (tecnología propia)'
+                      : '0 days fermentation · Gentle vacuum stabilization (proprietary tech)'}
+                    {inca?.finalMoisturePercent
+                      ? ` · ${inca.finalMoisturePercent}% ${isEs ? 'humedad' : 'moisture'}`
+                      : ''}
                   </dd>
                 </div>
                 <div>
-                  <dt>Pureza y Empaque</dt>
+                  <dt>{isEs ? 'Pureza y Empaque' : 'Purity & Packaging'}</dt>
                   <dd>
-                    Sellado hermético al vacío en Zamora que preserva aromas volátiles, aceites esenciales y polifenoles • Cacao Nacional de montaña (700–1,400 m)
+                    {isEs
+                      ? 'Sellado hermético al vacío en Zamora que preserva aromas volátiles, aceites esenciales y polifenoles · Cacao Nacional de montaña (700-1,400 m)'
+                      : 'Vacuum-sealed at origin in Zamora preserving volatile aromatics, native oils, and polyphenols · Mountain Cacao Nacional (700-1,400 m)'}
                   </dd>
                 </div>
                 {inca?.nftTokenId && (
                   <div>
-                    <dt>Registro Base L2</dt>
+                    <dt>{isEs ? 'Registro Base L2' : 'Base L2 Record'}</dt>
                     <dd className="mono">NFT #{inca.nftTokenId}</dd>
                   </div>
                 )}
@@ -191,10 +226,12 @@ export function TraceabilityView({
             </article>
 
             <article className="trace-step-card">
-              <div className="mono trace-step-num">03 // FÓRMULA ORO PÚRPURA</div>
-              <p className="trace-formula-p">{matchedLot.formula.es}</p>
+              <div className="mono trace-step-num">
+                {isEs ? '03 // FÓRMULA ORO PÚRPURA' : '03 // ORO PÚRPURA FORMULA'}
+              </div>
+              <p className="trace-formula-p">{formulaText}</p>
               <p className="trace-notes-p">
-                <strong>Notas:</strong> {matchedLot.tastingNotes.es}
+                <strong>{isEs ? 'Notas:' : 'Notes:'}</strong> {notesText}
               </p>
             </article>
           </div>
@@ -255,7 +292,9 @@ export function TraceabilityView({
                 blockAvailable && onToggleCartBlock ? 'btn btn-secondary' : 'btn btn-primary'
               }
             >
-              Ver trazabilidad detallada en Inca Trail Foods ↗
+              {isEs
+                ? 'Ver trazabilidad detallada en Inca Trail Foods ↗'
+                : 'View detailed traceability on Inca Trail Foods ↗'}
             </a>
             {inca?.basescanNftUrl && (
               <a
@@ -264,11 +303,24 @@ export function TraceabilityView({
                 rel="noopener noreferrer"
                 className="btn btn-secondary"
               >
-                Verificar en BaseScan ↗
+                {isEs ? 'Verificar en BaseScan ↗' : 'Verify on BaseScan ↗'}
               </a>
             )}
           </div>
         </div>
+
+        <PassportExperiencePanel
+          lot={matchedLot}
+          allLots={lots}
+          matchedBlock={matchedBlock}
+          pricePerGramUsd={pricePerGramUsd}
+          whatsappPhone={whatsappPhone}
+          lang={lang}
+          activeReferral={activeReferral}
+          onToggleCartBlock={onToggleCartBlock}
+          isBlockInCart={isBlockInCart}
+          onBackToShop={onBackToShop}
+        />
       </div>
     </section>
   );

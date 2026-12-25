@@ -51,6 +51,7 @@ import {
 } from '../utils/marketingTracking';
 import type { StatusPillar } from '../utils/dailyStatusPng';
 import { AdminAnalyticsTab, type AdminTabId } from './AdminAnalyticsTab';
+import { AdminRetentionTab } from './AdminRetentionTab';
 import { DailyStatusModal } from './DailyStatusModal';
 import { LabelPrintModal } from './LabelPrintModal';
 import { LotWhatsAppCardModal } from './LotWhatsAppCardModal';
@@ -1016,6 +1017,17 @@ export function AdminView({
           >
             <span>📲 Marketing WA</span>
             <span className="office-tab-badge">9:16</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'comunidad'}
+            className={`office-tab mono ${activeTab === 'comunidad' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('comunidad')}
+          >
+            <span>🔁 QR &amp; Retención</span>
+            <span className="office-tab-badge">CRM</span>
           </button>
 
           <button
@@ -2130,6 +2142,11 @@ export function AdminView({
           </form>
         )}
 
+        {/* TAB: QR & RETENCIÓN (CRM) */}
+        {activeTab === 'comunidad' && (
+          <AdminRetentionTab inventory={inventory} />
+        )}
+
         {/* TAB 5: ЛАБОРАТОРИЯ РЕЦЕПТОВ (LAB 2.1) */}
         {activeTab === 'lab' && (
           <LabModule
@@ -2621,6 +2638,17 @@ export function AdminView({
               📲
             </span>
             <span className="office-dock-label mono">WA</span>
+          </button>
+
+          <button
+            type="button"
+            className={`office-dock-btn ${activeTab === 'comunidad' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('comunidad')}
+          >
+            <span className="office-dock-icon" aria-hidden="true">
+              🔁
+            </span>
+            <span className="office-dock-label mono">QR</span>
           </button>
 
           <button

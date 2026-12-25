@@ -2,6 +2,7 @@ import type { SiteContent } from '../data/content';
 import type { Lang } from '../types/inventory';
 import type { ResolvedCartSummary } from '../utils/cart';
 import { appendAttributionToMessage, readStoredAttribution, trackWhatsAppLead } from '../utils/marketingTracking';
+import type { ActiveReferral } from '../utils/passportClient';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { WhatsAppAction } from './WhatsAppAction';
 
@@ -21,6 +22,7 @@ interface CartOrderContentProps {
   onClearCart: () => void;
   onGoToShop?: () => void;
   onSelectLot?: (lotId: string) => void;
+  activeReferral?: ActiveReferral | null;
   trackingSource: string;
   variant?: 'rail' | 'drawer';
 }
@@ -41,6 +43,7 @@ export function CartOrderContent({
   onClearCart,
   onGoToShop,
   onSelectLot,
+  activeReferral,
   trackingSource,
   variant = 'drawer',
 }: CartOrderContentProps) {
@@ -259,6 +262,21 @@ export function CartOrderContent({
               />
             </div>
 
+            {activeReferral && (
+              <div className="cart-referral-gift-row">
+                <span className="cart-referral-gift-title">
+                  {lang === 'es'
+                    ? '🎁 +30 g granos púrpura vivos gratis (5 Bean Challenge)'
+                    : '🎁 Free +30 g living purple beans (5 Bean Challenge)'}
+                </span>
+                <span className="mono cart-referral-gift-meta">
+                  {lang === 'es'
+                    ? `Invitado por ${activeReferral.referrerFirstName} · ${activeReferral.code}`
+                    : `Invited by ${activeReferral.referrerFirstName} · ${activeReferral.code}`}
+                </span>
+              </div>
+            )}
+
             <div className="cart-total-row">
               <div className="cart-total-copy">
                 <span className="cart-total-label">{t.cart.totalLabel}</span>
@@ -280,6 +298,7 @@ export function CartOrderContent({
                 fullWidth
                 compactCopy
                 appendUtm={appendUtm}
+                lang={lang}
                 tracking={{
                   kind: 'cart',
                   source: trackingSource,

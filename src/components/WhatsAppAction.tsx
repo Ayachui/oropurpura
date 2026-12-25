@@ -5,6 +5,11 @@ import {
   trackWhatsAppLead,
   type WhatsAppLeadTrackingParams,
 } from '../utils/marketingTracking';
+import {
+  appendReferralToMessage,
+  readStoredActiveReferral,
+} from '../utils/passportClient';
+import type { Lang } from '../types/inventory';
 import { buildWhatsAppUrl, copyOrderText } from '../utils/whatsapp';
 
 interface WhatsAppActionProps {
@@ -19,6 +24,7 @@ interface WhatsAppActionProps {
   compact?: boolean;
   tracking?: Omit<WhatsAppLeadTrackingParams, 'copied'>;
   appendUtm?: boolean;
+  lang?: Lang;
   onBeforeOpen?: () => void;
 }
 
@@ -34,12 +40,18 @@ export function WhatsAppAction({
   compact = false,
   tracking,
   appendUtm = true,
+  lang = 'es',
   onBeforeOpen,
 }: WhatsAppActionProps) {
   const [copied, setCopied] = useState(false);
 
-  const enrichedMessage = appendAttributionToMessage(
+  const referralEnriched = appendReferralToMessage(
     message,
+    readStoredActiveReferral(),
+    lang,
+  );
+  const enrichedMessage = appendAttributionToMessage(
+    referralEnriched,
     readStoredAttribution(),
     appendUtm,
   );

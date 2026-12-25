@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import type { SiteContent } from '../data/content';
 import type { Lang } from '../types/inventory';
 import type { ResolvedCartSummary } from '../utils/cart';
+import type { ActiveReferral } from '../utils/passportClient';
 import { CartOrderContent } from './CartOrderContent';
 
 interface CartDrawerProps {
@@ -22,6 +23,7 @@ interface CartDrawerProps {
   onClearCart: () => void;
   onGoToShop?: () => void;
   onSelectLot?: (lotId: string) => void;
+  activeReferral?: ActiveReferral | null;
 }
 
 export function CartDrawer({
@@ -42,6 +44,7 @@ export function CartDrawer({
   onClearCart,
   onGoToShop,
   onSelectLot,
+  activeReferral,
 }: CartDrawerProps) {
   useEffect(() => {
     if (!isOpen || typeof document === 'undefined') return;
@@ -132,6 +135,7 @@ export function CartDrawer({
                   }
                 : undefined
             }
+            activeReferral={activeReferral}
             trackingSource="cart_drawer"
             variant="drawer"
           />

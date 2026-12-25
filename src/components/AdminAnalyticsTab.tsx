@@ -7,7 +7,14 @@ import {
 } from '../utils/adminAnalytics';
 import { resolveLotCategory } from '../utils/lotCategories';
 
-export type AdminTabId = 'resumen' | 'stock' | 'marketing' | 'produccion' | 'lab' | 'ajustes';
+export type AdminTabId =
+  | 'resumen'
+  | 'stock'
+  | 'marketing'
+  | 'comunidad'
+  | 'produccion'
+  | 'lab'
+  | 'ajustes';
 
 interface AdminAnalyticsTabProps {
   summary: BusinessSummary;

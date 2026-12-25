@@ -48,6 +48,16 @@ import {
   trackViewStorefront,
   trackWhatsAppLead,
 } from './utils/marketingTracking';
+import {
+  appendReferralToMessage,
+  captureAndTrackReferralFromUrl,
+  clearStoredActiveReferral,
+  fetchAllOroLotSummaries,
+  normalizeLotKey,
+  readStoredActiveReferral,
+  type ActiveReferral,
+  type LotPassportSummary,
+} from './utils/passportClient';
 import { sortStorefrontLots } from './utils/storefrontSort';
 import {
   WHATSAPP_CLUB_URL,
@@ -174,6 +184,13 @@ export function App() {
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [cartToast, setCartToast] = useState<string | null>(null);
   const [reconciledRemovedCount, setReconciledRemovedCount] = useState(0);
+  const [activeReferral, setActiveReferral] = useState<ActiveReferral | null>(
+    readStoredActiveReferral,
+  );
+  const [referralBannerDismissed, setReferralBannerDismissed] = useState(false);
+  const [lotRatingSummaries, setLotRatingSummaries] = useState<
+    Record<string, LotPassportSummary>
+  >({});
   const toastTimerRef = useRef<number | null>(null);
 
   const showCartToast = useCallback((message: string) => {
@@ -194,6 +211,23 @@ export function App() {
       if (toastTimerRef.current !== null && typeof window !== 'undefined') {
         window.clearTimeout(toastTimerRef.current);
       }
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void captureAndTrackReferralFromUrl().then((ref) => {
+      if (!cancelled && ref) {
+        setActiveReferral(ref);
+      }
+    });
+    void fetchAllOroLotSummaries().then((summaries) => {
+      if (!cancelled) {
+        setLotRatingSummaries(summaries);
+      }
+    });
+    return () => {
+      cancelled = true;
     };
   }, []);
 
@@ -670,8 +704,13 @@ export function App() {
       })
     : null;
   const effectiveWaMessage = cartWaMessage ?? generalWaMessage;
-  const trackedEffectiveWaMessage = appendAttributionToMessage(
+  const referralEffectiveWaMessage = appendReferralToMessage(
     effectiveWaMessage,
+    activeReferral,
+    lang,
+  );
+  const trackedEffectiveWaMessage = appendAttributionToMessage(
+    referralEffectiveWaMessage,
     readStoredAttribution(),
     appendUtmEnabled,
   );
@@ -997,6 +1036,45 @@ export function App() {
       </header>
 
       <main>
+        {isBuyerPage && activeReferral && !referralBannerDismissed && (
+          <div className="referral-invite-bar" role="status">
+            <div className="container referral-invite-bar-inner">
+              <div className="referral-invite-copy">
+                <span className="referral-invite-badge mono">5 BEAN CHALLENGE</span>
+                <span>
+                  {lang === 'es'
+                    ? `${activeReferral.referrerFirstName} te invitó: recibe +30 g de granos púrpura vivos gratis en tu primer bloque (${activeReferral.code}).`
+                    : `${activeReferral.referrerFirstName} invited you: get +30 g of free living purple cacao beans on your first block (${activeReferral.code}).`}
+                </span>
+              </div>
+              <div className="referral-invite-actions">
+                {page !== 'storefront' && (
+                  <a
+                    href="/bloques"
+                    className="referral-invite-cta mono"
+                    onClick={(e) => openStorefront(e)}
+                  >
+                    {lang === 'es' ? 'Ver bloques →' : 'View blocks →'}
+                  </a>
+                )}
+                <button
+                  type="button"
+                  className="referral-invite-dismiss"
+                  aria-label={lang === 'es' ? 'Cerrar aviso' : 'Dismiss banner'}
+                  onClick={() => {
+                    setReferralBannerDismissed(true);
+                  }}
+                  onDoubleClick={() => {
+                    clearStoredActiveReferral();
+                    setActiveReferral(null);
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         {page === 'admin' ? (
           <AdminView
             inventory={inventory}
@@ -1024,6 +1102,8 @@ export function App() {
             blockParam={traceParams.bloque}
             onBackToShop={() => navigateTo('storefront')}
             lang={lang}
+            whatsappPhone={inventory.config.whatsappPhone}
+            activeReferral={activeReferral}
             isBlockInCart={(lotId, blockId) => hasCartRef(cartSummary.items, lotId, blockId)}
             onToggleCartBlock={handleToggleCartBlock}
             cartCount={cartSummary.itemCount}
@@ -1077,6 +1157,8 @@ export function App() {
             onRemoveCartBlock={handleRemoveCartBlock}
             onClearCart={handleClearCart}
             onOpenCartDrawer={() => setCartDrawerOpen(true)}
+            lotRatingSummaries={lotRatingSummaries}
+            activeReferral={activeReferral}
           />
         ) : (
           <>
@@ -1394,11 +1476,23 @@ export function App() {
                               <span>
                                 {category.stars} {category.name[lang]}
                               </span>
-                              <span>·</span>
-                              <span>{lot.altitude}</span>
-                              <span>·</span>
-                              <span>{t.homeLots.editionSize(lot.blocks.length)}</span>
-                            </div>
+                                <span>·</span>
+                                <span>{lot.altitude}</span>
+                                <span>·</span>
+                                <span>{t.homeLots.editionSize(lot.blocks.length)}</span>
+                                {(() => {
+                                  const rating = lotRatingSummaries?.[normalizeLotKey(lot.lotId)];
+                                  if (!rating || rating.reviewCount === 0) return null;
+                                  return (
+                                    <>
+                                      <span>·</span>
+                                      <span className="lot-rating-pill mono">
+                                        ★ {rating.avgRating.toFixed(1)} ({rating.reviewCount})
+                                      </span>
+                                    </>
+                                  );
+                                })()}
+                              </div>
 
                             <h3 className="home-lot-title">{lot.title[lang]}</h3>
                             <p className="home-lot-origin">{lot.origin[lang]}</p>
@@ -2112,6 +2206,7 @@ export function App() {
           onClearCart={handleClearCart}
           onGoToShop={page !== 'storefront' ? () => openStorefront() : undefined}
           onSelectLot={(lotId) => openStorefront(undefined, lotId)}
+          activeReferral={activeReferral}
         />
       )}
 

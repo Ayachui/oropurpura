@@ -11,6 +11,11 @@ import {
 } from '../utils/lotCategories';
 import { trackLotSelect, trackWhatsAppLead } from '../utils/marketingTracking';
 import {
+  normalizeLotKey,
+  type ActiveReferral,
+  type LotPassportSummary,
+} from '../utils/passportClient';
+import {
   collectAllAvailableBlocks,
   filterLotsByCategory,
   getAvailableBlocks,
@@ -53,6 +58,8 @@ interface LiveLotShowcaseProps {
   onRemoveCartBlock: (lotId: string, blockId: string) => void;
   onClearCart: () => void;
   onOpenCartDrawer?: () => void;
+  lotRatingSummaries?: Record<string, LotPassportSummary>;
+  activeReferral?: ActiveReferral | null;
 }
 
 function resolveHarvestDate(date: InventoryLot['harvestDate'], lang: Lang): string {
@@ -80,6 +87,8 @@ export function LiveLotShowcase({
   onRemoveCartBlock,
   onClearCart,
   onOpenCartDrawer,
+  lotRatingSummaries,
+  activeReferral,
 }: LiveLotShowcaseProps) {
   const activeLots = lots.filter((lot) => lot.active);
 
@@ -704,6 +713,18 @@ export function LiveLotShowcase({
                           <span>{resolveHarvestDate(lot.harvestDate, lang)}</span>
                           <span>·</span>
                           <span>{t.showcase.editionShort(lot.blocks.length)}</span>
+                          {(() => {
+                            const rating = lotRatingSummaries?.[normalizeLotKey(lot.lotId)];
+                            if (!rating || rating.reviewCount === 0) return null;
+                            return (
+                              <>
+                                <span>·</span>
+                                <span className="lot-rating-pill">
+                                  ★ {rating.avgRating.toFixed(1)} ({rating.reviewCount})
+                                </span>
+                              </>
+                            );
+                          })()}
                         </div>
                         <div className="lot-tile-title">{lot.title[lang]}</div>
                         <div className="lot-tile-origin">{lot.origin[lang]}</div>
@@ -860,6 +881,16 @@ export function LiveLotShowcase({
                               <span className="lot-harvest-pill mono">
                                 {t.showcase.editionBadge(selectedLot.blocks.length)}
                               </span>
+                              {(() => {
+                                const rating =
+                                  lotRatingSummaries?.[normalizeLotKey(selectedLot.lotId)];
+                                if (!rating || rating.reviewCount === 0) return null;
+                                return (
+                                  <span className="lot-rating-pill mono">
+                                    ★ {rating.avgRating.toFixed(1)} · {rating.reviewCount}
+                                  </span>
+                                );
+                              })()}
                             </div>
 
                             <div className="lot-spotlight-top-right">
@@ -1192,6 +1223,7 @@ export function LiveLotShowcase({
                     handleSelectLot(found);
                   }
                 }}
+                activeReferral={activeReferral}
                 trackingSource="storefront_rail"
                 variant="rail"
               />
