@@ -3,10 +3,13 @@ import type {
   LabChatMessage,
   LabChatProposedAction,
   LabChatSessionRecord,
+  LabCitation,
   LabDraftInput,
   LabEvaluation,
+  LabKnowledgeCategory,
 } from '../../types/lab';
 import { deleteLabChatSessionApi, sendLabChatApi } from '../../utils/labApi';
+import { copyOrderText } from '../../utils/whatsapp';
 
 interface LabAiChatPanelProps {
   sessions: LabChatSessionRecord[];
@@ -18,6 +21,20 @@ interface LabAiChatPanelProps {
   onSessionUpdated: (session: LabChatSessionRecord) => void;
   onSessionDeleted: (id: string) => void;
   onApplyProposedAction: (action: LabChatProposedAction, sessionId: string, messageId: string) => Promise<void>;
+  onSaveToKnowledge?: (payload: {
+    category: LabKnowledgeCategory;
+    title: string;
+    summary: string;
+    content_md: string;
+    tags: string[];
+    sources: LabCitation[];
+  }) => Promise<void>;
+  onSaveToHypothesis?: (payload: {
+    title: string;
+    statement: string;
+    triggerSummary: string;
+    citations: LabCitation[];
+  }) => Promise<void>;
   onCloseMobile?: () => void;
 }
 
@@ -28,38 +45,80 @@ const QUICK_PROMPTS = [
   'Что наука говорит про стабильность антоцианов и pH?',
 ];
 
+function renderInlineMarkdown(text: string): React.ReactNode[] {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((seg, i) => {
+    if (seg.startsWith('**') && seg.endsWith('**') && seg.length > 4) {
+      return <strong key={i}>{seg.slice(2, -2)}</strong>;
+    }
+    if (seg.startsWith('`') && seg.endsWith('`') && seg.length > 2) {
+      return (
+        <code key={i} className="lab3-chat-code mono">
+          {seg.slice(1, -1)}
+        </code>
+      );
+    }
+    return <span key={i}>{seg}</span>;
+  });
+}
+
 function formatSimpleMarkdown(text: string): React.ReactNode[] {
   const lines = text.split('\n');
   return lines.map((line, idx) => {
     const trimmed = line.trim();
     if (!trimmed) return <div key={idx} style={{ height: 6 }} />;
-    const parts = trimmed.split(/(\*\*[^*]+\*\*)/g).map((seg, i) =>
-      seg.startsWith('**') && seg.endsWith('**') ? (
-        <strong key={i}>{seg.slice(2, -2)}</strong>
-      ) : (
-        <span key={i}>{seg}</span>
-      ),
-    );
-    if (trimmed.startsWith('### ')) {
+    if (/^-{3,}$/.test(trimmed) || /^\*{3,}$/.test(trimmed)) {
+      return <hr key={idx} className="lab3-chat-hr" />;
+    }
+    if (/^#{1,4}\s+/.test(trimmed)) {
       return (
         <h4 key={idx} className="lab3-chat-h4">
-          {trimmed.slice(4)}
+          {renderInlineMarkdown(trimmed.replace(/^#{1,4}\s+/, ''))}
         </h4>
       );
     }
-    if (trimmed.startsWith('• ') || trimmed.startsWith('- ')) {
+    if (trimmed.startsWith('• ') || trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
       return (
         <div key={idx} className="lab3-chat-bullet">
-          • {trimmed.slice(2)}
+          <span>•</span>
+          <div>{renderInlineMarkdown(trimmed.slice(2))}</div>
         </div>
       );
     }
     return (
       <p key={idx} className="lab3-chat-p">
-        {parts}
+        {renderInlineMarkdown(trimmed)}
       </p>
     );
   });
+}
+
+function deriveTitleFromMessage(
+  msgText: string,
+  prevUserText?: string,
+  fallback = 'Заметка из диалога',
+): string {
+  const headingMatch = /^#{1,4}\s+(.+)$/m.exec(msgText);
+  if (headingMatch?.[1]) {
+    return headingMatch[1].replace(/[*`]/g, '').trim().slice(0, 96);
+  }
+  if (prevUserText?.trim()) {
+    return prevUserText.trim().slice(0, 96);
+  }
+  const firstLine = msgText
+    .split('\n')
+    .map((l) => l.replace(/[#*`]/g, '').trim())
+    .find((l) => l.length > 6);
+  return firstLine ? firstLine.slice(0, 96) : fallback;
+}
+
+function deriveSummary(msgText: string): string {
+  return msgText
+    .replace(/[#*`]/g, '')
+    .replace(/^-{3,}$/gm, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 240);
 }
 
 export function LabAiChatPanel({
@@ -72,6 +131,8 @@ export function LabAiChatPanel({
   onSessionUpdated,
   onSessionDeleted,
   onApplyProposedAction,
+  onSaveToKnowledge,
+  onSaveToHypothesis,
   onCloseMobile,
 }: LabAiChatPanelProps) {
   const [input, setInput] = useState('');
@@ -80,6 +141,12 @@ export function LabAiChatPanel({
   const [error, setError] = useState('');
   const [dictating, setDictating] = useState(false);
   const [appliedLocalIds, setAppliedLocalIds] = useState<Set<string>>(new Set());
+  const [copiedId, setCopiedId] = useState<string>('');
+  const [savedKbIds, setSavedKbIds] = useState<Set<string>>(new Set());
+  const [savedHypIds, setSavedHypIds] = useState<Set<string>>(new Set());
+  const [savingKbId, setSavingKbId] = useState<string>('');
+  const [savingHypId, setSavingHypId] = useState<string>('');
+  const [savingSessionKb, setSavingSessionKb] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const recogRef = useRef<{ stop: () => void } | null>(null);
 
@@ -91,6 +158,86 @@ export function LabAiChatPanel({
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages.length, sending]);
+
+  const handleCopyMessage = async (msgId: string, text: string) => {
+    const ok = await copyOrderText(text);
+    if (ok) {
+      setCopiedId(msgId);
+      window.setTimeout(() => setCopiedId((prev) => (prev === msgId ? '' : prev)), 2200);
+    }
+  };
+
+  const handleSaveMsgToKb = async (m: LabChatMessage, idx: number) => {
+    if (!onSaveToKnowledge || savingKbId) return;
+    const prevUser = idx > 0 && messages[idx - 1]?.role === 'user' ? messages[idx - 1].text : undefined;
+    const hasCitations = Boolean(m.citations && m.citations.length > 0);
+    setSavingKbId(m.id);
+    try {
+      await onSaveToKnowledge({
+        category: hasCitations ? 'external_paper' : 'experiment_finding',
+        title: deriveTitleFromMessage(m.text, prevUser),
+        summary: deriveSummary(m.text),
+        content_md: prevUser ? `### Вопрос\n${prevUser}\n\n### Разбор лаборатории\n${m.text}` : m.text,
+        tags: ['диалог_ии', evaluation.productFormat, ...(hasCitations ? ['источники'] : [])],
+        sources: m.citations ?? [],
+      });
+      setSavedKbIds((prev) => new Set(prev).add(m.id));
+    } finally {
+      setSavingKbId('');
+    }
+  };
+
+  const handleSaveMsgToHyp = async (m: LabChatMessage, idx: number) => {
+    if (!onSaveToHypothesis || savingHypId) return;
+    const prevUser = idx > 0 && messages[idx - 1]?.role === 'user' ? messages[idx - 1].text : undefined;
+    setSavingHypId(m.id);
+    try {
+      await onSaveToHypothesis({
+        title: deriveTitleFromMessage(m.text, prevUser, 'Гипотеза из диалога с ИИ'),
+        statement: deriveSummary(m.text),
+        triggerSummary: prevUser
+          ? `Из диалога: «${prevUser.slice(0, 80)}»`
+          : 'Сохранено из диалога с ИИ-лабораторией',
+        citations: m.citations ?? [],
+      });
+      setSavedHypIds((prev) => new Set(prev).add(m.id));
+    } finally {
+      setSavingHypId('');
+    }
+  };
+
+  const handleArchiveSessionToKb = async () => {
+    if (!onSaveToKnowledge || !activeSession || messages.length === 0 || savingSessionKb) return;
+    setSavingSessionKb(true);
+    try {
+      const mergedCitations: LabCitation[] = [];
+      const seen = new Set<string>();
+      for (const m of messages) {
+        for (const c of m.citations ?? []) {
+          const k = c.url || c.pmid || c.title;
+          if (!seen.has(k)) {
+            seen.add(k);
+            mergedCitations.push(c);
+          }
+        }
+      }
+      const lastAssistant = [...messages].reverse().find((m) => m.role === 'assistant');
+      const transcript = messages
+        .map((m) => `### ${m.role === 'user' ? 'Вопрос' : 'Лаборатория'}\n${m.text}`)
+        .join('\n\n---\n\n');
+      await onSaveToKnowledge({
+        category: mergedCitations.length > 0 ? 'external_paper' : 'experiment_finding',
+        title: `Диалог: ${activeSession.title}`.slice(0, 120),
+        summary: lastAssistant ? deriveSummary(lastAssistant.text) : `Архив диалога (${messages.length} сообщ.)`,
+        content_md: transcript,
+        tags: ['диалог_ии', 'архив_сессии', evaluation.productFormat],
+        sources: mergedCitations,
+      });
+      setSavedKbIds((prev) => new Set(prev).add(`session_${activeSession.id}`));
+    } finally {
+      setSavingSessionKb(false);
+    }
+  };
 
   const handleSend = async (overrideText?: string) => {
     const text = (overrideText ?? input).trim();
@@ -261,14 +408,27 @@ export function LabAiChatPanel({
             ))}
           </select>
           {activeSession && (
-            <button
-              type="button"
-              className="lab3-icon-btn mono"
-              title="Удалить диалог"
-              onClick={() => void handleDeleteCurrent()}
-            >
-              🗑
-            </button>
+            <>
+              {onSaveToKnowledge && messages.length > 0 && (
+                <button
+                  type="button"
+                  className="lab3-icon-btn mono"
+                  title="Сохранить весь диалог в Библиотеку знаний"
+                  disabled={savingSessionKb || savedKbIds.has(`session_${activeSession.id}`)}
+                  onClick={() => void handleArchiveSessionToKb()}
+                >
+                  {savedKbIds.has(`session_${activeSession.id}`) ? '✓' : savingSessionKb ? '…' : '📚'}
+                </button>
+              )}
+              <button
+                type="button"
+                className="lab3-icon-btn mono"
+                title="Удалить диалог"
+                onClick={() => void handleDeleteCurrent()}
+              >
+                🗑
+              </button>
+            </>
           )}
         </div>
       )}
@@ -301,53 +461,101 @@ export function LabAiChatPanel({
             </div>
           </div>
         ) : (
-          messages.map((m) => (
-            <div key={m.id} className={`lab3-msg is-${m.role}`}>
-              <div className="lab3-msg-meta mono">
-                {m.role === 'user' ? 'ВЫ' : 'ЛАБОРАТОРИЯ'}
+          messages.map((m, idx) => {
+            const isCopied = copiedId === m.id;
+            const isSavedKb = savedKbIds.has(m.id);
+            const isSavedHyp = savedHypIds.has(m.id);
+            return (
+              <div key={m.id} className={`lab3-msg is-${m.role}`}>
+                <div className="lab3-msg-head">
+                  <span className="lab3-msg-meta mono">
+                    {m.role === 'user' ? 'ВЫ' : 'ЛАБОРАТОРИЯ'}
+                  </span>
+                  <button
+                    type="button"
+                    className="lab3-msg-mini-btn mono"
+                    onClick={() => void handleCopyMessage(m.id, m.text)}
+                  >
+                    {isCopied ? '✓ Скопировано' : 'Копировать'}
+                  </button>
+                </div>
+                <div className="lab3-msg-body">{formatSimpleMarkdown(m.text)}</div>
+
+                {m.citations && m.citations.length > 0 && (
+                  <div className="lab3-citations">
+                    <span className="lab3-citations-label mono">ИСТОЧНИКИ</span>
+                    {m.citations.map((c, cIdx) => (
+                      <a
+                        key={`${c.url || c.pmid || cIdx}`}
+                        href={c.url || (c.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${c.pmid}/` : '#')}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="lab3-citation-link mono"
+                      >
+                        ↗ {c.title.slice(0, 68)}
+                      </a>
+                    ))}
+                  </div>
+                )}
+
+                {m.role === 'assistant' && (onSaveToKnowledge || onSaveToHypothesis) && (
+                  <div className="lab3-msg-actions">
+                    {onSaveToKnowledge && (
+                      <button
+                        type="button"
+                        className={`lab3-msg-action-btn mono ${isSavedKb ? 'is-done' : ''}`}
+                        disabled={isSavedKb || savingKbId === m.id}
+                        onClick={() => void handleSaveMsgToKb(m, idx)}
+                      >
+                        {isSavedKb
+                          ? '✓ В библиотеке'
+                          : savingKbId === m.id
+                            ? 'Сохраняю…'
+                            : '📚 В библиотеку'}
+                      </button>
+                    )}
+                    {onSaveToHypothesis && (
+                      <button
+                        type="button"
+                        className={`lab3-msg-action-btn mono ${isSavedHyp ? 'is-done' : ''}`}
+                        disabled={isSavedHyp || savingHypId === m.id}
+                        onClick={() => void handleSaveMsgToHyp(m, idx)}
+                      >
+                        {isSavedHyp
+                          ? '✓ В гипотезах'
+                          : savingHypId === m.id
+                            ? 'Сохраняю…'
+                            : '🔬 В гипотезы'}
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {m.proposed_actions && m.proposed_actions.length > 0 && (
+                  <div className="lab3-actions-list">
+                    {m.proposed_actions.map((act) => {
+                      const isApplied =
+                        appliedLocalIds.has(act.id) ||
+                        (m.applied_action_ids?.includes(act.id) ?? false);
+                      return (
+                        <div key={act.id} className="lab3-action-card">
+                          <div className="lab3-action-summary">{act.summary || act.label}</div>
+                          <button
+                            type="button"
+                            disabled={isApplied}
+                            className={`lab3-action-btn mono ${isApplied ? 'is-applied' : ''}`}
+                            onClick={() => void handleActionClick(act, m.id)}
+                          >
+                            {isApplied ? '✓ Применено' : `→ ${act.label}`}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-              <div className="lab3-msg-body">{formatSimpleMarkdown(m.text)}</div>
-
-              {m.citations && m.citations.length > 0 && (
-                <div className="lab3-citations">
-                  {m.citations.map((c, idx) => (
-                    <a
-                      key={`${c.url || c.pmid || idx}`}
-                      href={c.url || (c.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${c.pmid}/` : '#')}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="lab3-citation-link mono"
-                    >
-                      ↗ {c.title.slice(0, 62)}
-                    </a>
-                  ))}
-                </div>
-              )}
-
-              {m.proposed_actions && m.proposed_actions.length > 0 && (
-                <div className="lab3-actions-list">
-                  {m.proposed_actions.map((act) => {
-                    const isApplied =
-                      appliedLocalIds.has(act.id) ||
-                      (m.applied_action_ids?.includes(act.id) ?? false);
-                    return (
-                      <div key={act.id} className="lab3-action-card">
-                        <div className="lab3-action-summary">{act.summary || act.label}</div>
-                        <button
-                          type="button"
-                          disabled={isApplied}
-                          className={`lab3-action-btn mono ${isApplied ? 'is-applied' : ''}`}
-                          onClick={() => void handleActionClick(act, m.id)}
-                        >
-                          {isApplied ? '✓ Применено' : `→ ${act.label}`}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          ))
+            );
+          })
         )}
         {sending && (
           <div className="lab3-msg is-assistant">

@@ -1428,6 +1428,34 @@ export function LabStandaloneApp({
               setChatSessions((prev) => prev.filter((s) => s.id !== id))
             }
             onApplyProposedAction={handleApplyProposedAction}
+            onSaveToKnowledge={async (payload) => {
+              const res = await createLabKnowledgeApi({
+                ...payload,
+                key_metrics: [],
+                linked_recipe_ids: draft.id ? [draft.id] : [],
+                confidence: 'working',
+              });
+              setKnowledge((prev) => [res.data, ...prev]);
+              showToast(`✓ Сохранено в Библиотеку: «${res.data.title}»`);
+            }}
+            onSaveToHypothesis={async (payload) => {
+              const res = await createLabHypothesisApi({
+                title: payload.title,
+                pillar_tags: ['synergy', 'flavor'],
+                status: 'proposed',
+                trigger_source: 'chat_ai',
+                trigger_summary: payload.triggerSummary,
+                hypothesis_statement: payload.statement,
+                control_spec: `Текущий рецепт «${draft.name}»`,
+                variant_spec: 'Уточнить вариант B по итогам разбора',
+                metrics_to_measure: ['Баланс (1–10)', 'Цвет', 'Терпкость', 'Эффект'],
+                expected_outcome: 'Проверить гипотезу из диалога с лабораторией',
+                linked_recipe_id: draft.id ?? null,
+                external_citations: payload.citations,
+              });
+              setHypotheses((prev) => [res.data, ...prev]);
+              showToast(`✓ Добавлено в Исследования: «${res.data.title}»`);
+            }}
             onCloseMobile={() => setChatDrawerOpen(false)}
           />
         </div>

@@ -146,17 +146,17 @@ export function LabKnowledgeTab({ entries, onCreated, onDeleted }: LabKnowledgeT
       {mode === 'local' ? (
         <>
           <section className="lab-card">
-            <div className="lab3-section-head">
-              <div className="lab-two-col" style={{ flex: 1 }}>
-                <input
-                  type="search"
-                  className="lab-input"
-                  placeholder="Поиск по исследованиям, тегам, молекулам..."
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
+            <div className="lab3-kb-toolbar">
+              <input
+                type="search"
+                className="lab-input lab3-kb-search"
+                placeholder="Поиск по исследованиям, тегам, молекулам..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <div className="lab3-kb-toolbar-row">
                 <select
-                  className="lab-input mono"
+                  className="lab-input mono lab3-kb-cat-select"
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value as LabKnowledgeCategory | 'all')}
                 >
@@ -167,14 +167,14 @@ export function LabKnowledgeTab({ entries, onCreated, onDeleted }: LabKnowledgeT
                     </option>
                   ))}
                 </select>
+                <button
+                  type="button"
+                  className="lab-btn-primary mono lab3-kb-add-btn"
+                  onClick={() => setCreating((v) => !v)}
+                >
+                  + Запись
+                </button>
               </div>
-              <button
-                type="button"
-                className="lab-btn-primary mono"
-                onClick={() => setCreating((v) => !v)}
-              >
-                + Запись
-              </button>
             </div>
 
             {creating && (
@@ -231,18 +231,30 @@ export function LabKnowledgeTab({ entries, onCreated, onDeleted }: LabKnowledgeT
                 <>
                   <div className="lab3-eval-head">
                     <span className="lab3-badge mono">{CAT_LABELS[activeEntry.category]}</span>
-                    {!activeEntry.is_seed && (
+                    <div className="lab3-row-actions">
                       <button
                         type="button"
                         className="lab3-icon-btn mono"
-                        onClick={async () => {
-                          await deleteLabKnowledgeApi(activeEntry.id);
-                          onDeleted(activeEntry.id);
+                        onClick={() => {
+                          void navigator.clipboard?.writeText(`${activeEntry.title}\n\n${activeEntry.summary}\n\n${activeEntry.content_md}`);
+                          setToast('✓ Скопировано из библиотеки');
                         }}
                       >
-                        Удалить
+                        Копировать
                       </button>
-                    )}
+                      {!activeEntry.is_seed && (
+                        <button
+                          type="button"
+                          className="lab3-icon-btn mono"
+                          onClick={async () => {
+                            await deleteLabKnowledgeApi(activeEntry.id);
+                            onDeleted(activeEntry.id);
+                          }}
+                        >
+                          Удалить
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <h2 className="lab-card-h2" style={{ marginTop: 8 }}>{activeEntry.title}</h2>
                   <p className="lab3-kb-summary">{activeEntry.summary}</p>
@@ -261,10 +273,28 @@ export function LabKnowledgeTab({ entries, onCreated, onDeleted }: LabKnowledgeT
                   <div className="lab3-kb-content">
                     {activeEntry.content_md.split('\n').map((line, idx) => {
                       const t = line.trim();
-                      if (!t) return <div key={idx} style={{ height: 8 }} />;
-                      if (t.startsWith('### ')) return <h3 key={idx}>{t.slice(4)}</h3>;
-                      if (t.startsWith('- ')) return <div key={idx} className="lab3-chat-bullet">• {t.slice(2)}</div>;
-                      return <p key={idx}>{t.replace(/\*\*/g, '')}</p>;
+                      if (!t) return <div key={idx} style={{ height: 6 }} />;
+                      if (/^-{3,}$/.test(t) || /^\*{3,}$/.test(t)) return <hr key={idx} className="lab3-chat-hr" />;
+                      if (/^#{1,4}\s+/.test(t)) return <h3 key={idx}>{t.replace(/^#{1,4}\s+/, '').replace(/\*\*/g, '')}</h3>;
+                      const renderSegs = (raw: string) =>
+                        raw.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((seg, sIdx) => {
+                          if (seg.startsWith('**') && seg.endsWith('**') && seg.length > 4) {
+                            return <strong key={sIdx}>{seg.slice(2, -2)}</strong>;
+                          }
+                          if (seg.startsWith('`') && seg.endsWith('`') && seg.length > 2) {
+                            return <code key={sIdx} className="lab3-chat-code mono">{seg.slice(1, -1)}</code>;
+                          }
+                          return <span key={sIdx}>{seg}</span>;
+                        });
+                      if (t.startsWith('- ') || t.startsWith('• ') || t.startsWith('* ')) {
+                        return (
+                          <div key={idx} className="lab3-chat-bullet">
+                            <span>•</span>
+                            <div>{renderSegs(t.slice(2))}</div>
+                          </div>
+                        );
+                      }
+                      return <p key={idx}>{renderSegs(t)}</p>;
                     })}
                   </div>
 
