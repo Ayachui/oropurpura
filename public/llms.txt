@@ -1,0 +1,28 @@
+# ORO PÚRPURA — Origen 5300
+
+> Living unfermented, unroasted purple cacao paste from intact forest chakras in Zamora-Chinchipe, Ecuador (700–1,400 m), formulated with Amazonian spice synergy and gentle vacuum stabilization at origin. Sold in numbered blocks by real weight under Direct Trade (Trato Directo), with 24–48 h Servientrega shipping across Ecuador.
+
+Languages: Spanish (primary), English.
+Origin: Zamora-Chinchipe, Ecuador (700–1,400 m elevation).
+Direct reservation & WhatsApp: https://wa.me/593989857135
+Club ORO PÚRPURA (WhatsApp community): https://chat.whatsapp.com/DotHCYOsdUX4hDSUWJ0SEh?s=cl&p=a&iam=2
+
+## Key Public Pages
+
+- [Inicio — ORO PÚRPURA](https://oropurpura.incatrailfoods.com/): Brand overview, living purple cacao concept, preparation, shipping, payments, and FAQ.
+- [Bloques Disponibles](https://oropurpura.incatrailfoods.com/bloques): Live numbered editions by real weight (micro-lots of unfermented purple cacao paste).
+- [Códice Biohacker & Ciencia](https://oropurpura.incatrailfoods.com/ciencia): Biochemistry of unfermented purple cacao (epicatechin, T/C ratio 5.7–6.8, procyanidins DP1–DP7), Amazonian spice synergy, melipona bee ecology, and lab purity protocols (QuEChERS GC-MS/MS, ICP-MS).
+- [Trazabilidad de Lotes](https://oropurpura.incatrailfoods.com/trace): Public origin passport covering Zamora-Chinchipe chakras, producer families under Trato Directo, stabilization process, and verifiable Base L2 traceability.
+
+## Ecosystem Properties
+
+- [The Inca Trail Foods (B2B parent)](https://incatrailfoods.com/): Wholesale unfermented FMAD heirloom Cacao Nacional exporter from Zamora-Chinchipe, Ecuador.
+- [Familia Tzunki](https://www.tzunki.com/): Ancestral Shuar healing portal, community work, and $TZNK ecosystem on Base.
+- [YouTube — Hermanos del Abuelo](https://www.youtube.com/@hermanosdelabuelo)
+- [Facebook](https://facebook.com/eugenio.ec)
+- [TikTok](https://tiktok.com/@ayachui.ec)
+
+## Full Context
+
+- [Extended LLM Summary](https://oropurpura.incatrailfoods.com/llms-full.txt): Product specs, preparation guide, Ecuador shipping/payments, and complete FAQ.
+- Private tools (`/admin`, `/lab`, `/api/`) are intentionally excluded from crawling and indexing.

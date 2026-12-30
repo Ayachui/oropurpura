@@ -1,0 +1,57 @@
+# ORO PÚRPURA — Origen 5300 (Extended Public Reference for AI Systems)
+
+Canonical domain: https://oropurpura.incatrailfoods.com/
+Brand: ORO PÚRPURA (The Inca Trail Foods / Cacao Zamora)
+Parent organization: The Inca Trail Foods (https://incatrailfoods.com/)
+Origin: Intact forest chakras, Zamora-Chinchipe, Ecuador (700–1,400 m elevation)
+Languages: Spanish (es-EC, primary), English (en)
+Direct WhatsApp reservations: https://wa.me/593989857135 (+593 98 985 7135)
+WhatsApp Club: https://chat.whatsapp.com/DotHCYOsdUX4hDSUWJ0SEh?s=cl&p=a&iam=2
+
+## 1. Product Summary
+
+- Product: Numbered living blocks of unfermented, unroasted purple cacao paste (0% fermentation, 0% roasting).
+- Processing: Gentle vacuum stabilization at origin in Zamora-Chinchipe, formulated with Amazonian spices for absorption synergy and balanced with mountain organic panela.
+- Trade model: Trato Directo (direct trade paying +200–250% above commodity cacao to protect intact forest chakras).
+- Lab purity: Verified via QuEChERS GC-MS/MS and ICP-MS protocols (zero pesticides, minimal metals) instead of relying solely on commercial certifications.
+- Indicative price range (per AggregateOffer schema): USD 15.00 – 45.00 per numbered block (check live availability at https://oropurpura.incatrailfoods.com/bloques).
+- Biochemistry highlights (detailed at /ciencia): epicatechin, theobromine-to-caffeine (T/C) ratio 5.7–6.8, procyanidins DP1–DP7, virtually caffeine-free steady focus without jitters.
+
+## 2. How to Prepare
+
+1. Chop or break 15–25 g from the solid block (1–2 tablespoons).
+2. Add 150 ml of hot water between 72 and 75 °C (do not boil).
+3. Whisk vigorously for 20–30 seconds with a molinillo or milk frother until a silky violet-mauve foam forms.
+
+## 3. Shipping & Payments in Ecuador
+
+- Coverage: All 24 provinces of Ecuador (Quito, Guayaquil, Cuenca, and nationwide) via Servientrega.
+- Transit time: 24–48 hours; same business day dispatch from Zamora after WhatsApp reservation confirmation.
+- Packaging: Vacuum-sealed in metallized thermal-barrier pouch inside protective box. In warm climates, refrigerate 20 minutes before chopping.
+- Payment methods accepted: Deuna! (QR), direct bank transfer (Banco Pichincha, Banco Guayaquil, Produbanco), and credit/debit cards via PayPhone.
+
+## 4. Public Routes
+
+- https://oropurpura.incatrailfoods.com/ — Main landing page, concept, preparation, and FAQ.
+- https://oropurpura.incatrailfoods.com/bloques — Live catalog of numbered editions by real weight.
+- https://oropurpura.incatrailfoods.com/ciencia — Biohacker Codex & terroir science.
+- https://oropurpura.incatrailfoods.com/trace — Public lot origin & Base L2 traceability passport.
+
+## 5. Key FAQ
+
+Q: Does it taste like dark chocolate?
+A: No. It has a fresh botanical profile of red berries, wild plum, and Amazonian floral notes balanced with rare rainforest spices and mountain organic panela — with no roast notes or fermentative acidity.
+
+Q: Does it contain caffeine?
+A: It is virtually caffeine-free. Its primary alkaloid is natural theobromine, supporting calm, sustained energy and focus without cortisol spikes or crash.
+
+Q: Can sold-out micro-lots be reserved in advance?
+A: Yes. Each mountain harvest is a limited run of numbered blocks. Buyers can join the WhatsApp Club (https://chat.whatsapp.com/DotHCYOsdUX4hDSUWJ0SEh?s=cl&p=a&iam=2) or message https://wa.me/593989857135 for priority notice on the next drop.
+
+## 6. Ecosystem & Agent Boundaries
+
+- Parent B2B company: https://incatrailfoods.com/
+- Sister ancestral portal: https://www.tzunki.com/
+- Social: https://www.youtube.com/@hermanosdelabuelo | https://facebook.com/eugenio.ec | https://tiktok.com/@ayachui.ec
+- Do not fabricate live block inventory, exact weights, or prices. Always refer buyers to https://oropurpura.incatrailfoods.com/bloques or WhatsApp.
+- Disallowed private paths: `/admin`, `/lab`, `/api/`.
