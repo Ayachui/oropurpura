@@ -102,6 +102,46 @@ export function LabelPrintModal({ lot, block, config, onClose }: LabelPrintModal
       aria-label="Etiqueta 10x10 cm"
     >
       <div className="usage-label-modal-card">
+        <style>{`
+          @media print {
+            @page {
+              size: 100mm 100mm;
+              margin: 0;
+            }
+            html, body {
+              width: 100mm !important;
+              height: 100mm !important;
+              margin: 0 !important;
+              padding: 0 !important;
+              background: #FFFFFF !important;
+            }
+            body * {
+              visibility: hidden !important;
+            }
+            .label-scale-wrap,
+            .usage-label-scale-wrap {
+              width: 100mm !important;
+              height: 100mm !important;
+            }
+            #printable-label-10x10,
+            #printable-label-10x10 * {
+              visibility: visible !important;
+              print-color-adjust: exact;
+              -webkit-print-color-adjust: exact;
+            }
+            #printable-label-10x10 {
+              position: fixed !important;
+              left: 0 !important;
+              top: 0 !important;
+              width: 100mm !important;
+              height: 100mm !important;
+              transform: none !important;
+              border: none !important;
+              margin: 0 !important;
+              background: #FFFFFF !important;
+            }
+          }
+        `}</style>
         <div className="label-modal-toolbar no-print">
           <div>
             <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--purple-raw)' }}>
